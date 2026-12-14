@@ -10,7 +10,7 @@ Datebook is built spec first (C6) and changes reach `main` in small, reviewed, b
 4. **Commit in logical steps** (below). Each commit builds and passes `flutter analyze` and `flutter test`.
 5. **Open a pull request** using the template. Keep it to one spec or one fix. Under 400 changed lines of hand-written code is a good size; split anything much bigger.
 6. **Review.** The owner reviews every pull request. Continuous integration must be green.
-7. **Merge with "Rebase and merge"**, so `main` keeps a linear history of meaningful commits. Squash only a pull request that is a single logical change anyway.
+7. **Merge with "Rebase and merge"**, the only merge method Datebook uses. Every commit in the pull request lands on `main` as it is, so each one must stand on its own (see below), and `main` stays a linear history.
 
 ## Commits
 
@@ -53,6 +53,13 @@ Each new package needs an entry in [decisions](docs/architecture/decisions.md) f
 - Each fact has one home. Link to it instead of repeating it.
 - Every external claim links its source. Prefer the platform's own documentation.
 - Write for someone who has never seen the project, including a coding agent. If they would need to ask, the doc is missing something.
+
+## Repository settings
+
+These GitHub settings back the workflow above:
+
+- **Settings → General → Pull Requests:** allow rebase merging only (merge commits and squash merging off), and automatically delete head branches.
+- **Settings → Rules (or Branches) for `main`:** require a pull request before merging, require linear history, and require the CI checks to pass.
 
 ## Changing the constitution
 
