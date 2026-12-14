@@ -23,7 +23,7 @@ Rules:
 - Secondary text is ink at 75% alpha; with Increase Contrast it is full ink. Every pair passes WCAG AA in both themes; the measured ratios are in the [colour table](../reference/ux-decision-log.md#type-colour-themes-shape-and-depth) ([D04](../reference/ux-decision-log.md#decision-log), [D05](../reference/ux-decision-log.md#decision-log)).
 - The app follows the system light or dark setting ([D07](../reference/ux-decision-log.md#decision-log)). The iOS dark background is pure black ([D08](../reference/ux-decision-log.md#decision-log)); Android uses Material's dark surface.
 - No wallpaper-based dynamic colour ([D09](../reference/ux-decision-log.md#decision-log)).
-- The closing card uses the page neutral `#FBFAF7`, dark `#1C1C1E` ([D64](../reference/ux-decision-log.md#decision-log)).
+- The page uses the neutral `#FBFAF7` in light and `#1C1C1E` in dark on Android (`AppColors.pageLight`, `pageDark`), the same neutral as the closing card ([D64](../reference/ux-decision-log.md#decision-log)); text on the page is the opposite neutral (`inkOnPageLight`, `inkOnPageDark`). Derived from D64.
 - Colour never carries meaning alone: a circle mark is a dot plus the circle's name ([D61](../reference/ux-decision-log.md#decision-log)).
 
 ## Type
@@ -38,6 +38,9 @@ Rules:
 | `dateTileDay` | 30 | Bold | Day number in the date tile |
 | `dateTileMonth` | 12 | Bold, uppercase, +12% tracking | Month in the date tile; the smallest text ([D02](../reference/ux-decision-log.md#decision-log)) |
 | `screenTitle` | 28 | Bold | Screen titles |
+| `body` | 17 | Regular | Plain screens such as settings; Apple's default text size ([typography](../reference/ux-decision-log.md#type-colour-themes-shape-and-depth)) |
+
+"Tight tracking" on `cardName` is −2% of the size (−0.8); the date tile month's +12% is 1.44. Both derived from the log's wording.
 
 ## Space, size and shape
 
@@ -51,7 +54,7 @@ Rules:
 | `AppSizes.cardMargin` | 28 each side on compact windows | [D73](../reference/ux-decision-log.md#decision-log) |
 | `AppSizes.sphere` | 196 on phones, shrinking at large text sizes | [The card](../reference/ux-decision-log.md#the-card) |
 
-Window size classes come from one helper: compact under 600, medium 600 to 840, expanded 840 and above ([D15](../reference/ux-decision-log.md#decision-log)).
+Window size classes come from one helper using `AppBreakpoints`: compact under 600, medium 600 to 840, expanded 840 and above ([D15](../reference/ux-decision-log.md#decision-log)).
 
 ## Motion
 

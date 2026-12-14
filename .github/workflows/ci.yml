@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check (TZ=${{ matrix.tz }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Run under three process time zones so code that depends on the
+        # machine's zone fails (docs/guides/date-and-time.md#testing-dates).
+        tz: [UTC, Pacific/Kiritimati, America/Los_Angeles]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build
+      - name: Check formatting
+        if: matrix.tz == 'UTC'
+        run: dart format --output=none --set-exit-if-changed lib test testing
+      - name: Analyze
+        if: matrix.tz == 'UTC'
+        run: flutter analyze
+      - name: Test
+        run: flutter test --coverage
+        env:
+          TZ: ${{ matrix.tz }}

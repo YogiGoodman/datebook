@@ -18,8 +18,8 @@ Datebook is a Flutter app for iPhone, iPad, Mac (as the iPad app) and Android th
 
 ```sh
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # after changing freezed models or drift tables
-dart format lib test testing integration_test
+dart run build_runner build                                # after changing freezed models or drift tables
+dart format lib test testing
 flutter analyze                                            # must report no issues
 flutter test                                               # all tests
 flutter test test/domain/dates/date_rules_test.dart        # one file
@@ -36,4 +36,4 @@ flutter test test/domain/dates/date_rules_test.dart        # one file
 - Never add a package without an entry in `docs/architecture/decisions.md`.
 - Add or update tests with every behaviour change; a bug fix starts with a failing test (C12).
 - Update the spec and docs in the same change as the behaviour (C6).
-- Commits: `area: imperative summary`, body says why, one logical change each. See [`CONTRIBUTING.md`](CONTRIBUTING.md#commits).
+- One logical change per pull request; it is squash-merged into one commit. Title `area: imperative summary`, description says why. See [`CONTRIBUTING.md`](CONTRIBUTING.md#the-commit-on-main).

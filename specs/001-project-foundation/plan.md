@@ -18,6 +18,8 @@ flutter pub add flutter_riverpod go_router intl \
 flutter pub add dev:build_runner
 ```
 
+`cupertino_icons`, which the template adds, is removed: Datebook uses Material icons only (C1). Current `build_runner` has removed `--delete-conflicting-outputs`, so no command passes it.
+
 `freezed`, `drift` and the notification packages arrive with the specs that use them (002 to 004), so each dependency lands with its first user.
 
 ## Files
@@ -43,7 +45,8 @@ flutter pub add dev:build_runner
 | `lib/ui/core/themes/app_theme.dart` | `ThemeData light()` and `dark()` from the tokens |
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | Placeholder `ComingUpScreen` showing the two strings |
 | `test/utils/result_test.dart`, `test/utils/clock_test.dart` | Unit tests |
-| `test/ui/coming_up/coming_up_screen_test.dart` | Smoke test in light, dark and 200% text with the accessibility guidelines |
+| `test/config/dependencies_test.dart`, `test/ui/core/themes/app_theme_test.dart` | Clock provider and theme tests |
+| `test/ui/coming_up/widgets/coming_up_screen_test.dart` | Smoke test in light, dark and 200% text with the accessibility guidelines |
 | `test/architecture_test.dart` | Import and pattern rules |
 | `testing/fakes/fixed_clock.dart` | `FixedClock(DateTime)` |
 | `.github/workflows/ci.yml` | Below |
@@ -100,6 +103,7 @@ nullable-getter: false
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 jobs:
   check:
@@ -115,7 +119,7 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: dart run build_runner build
       - run: dart format --output=none --set-exit-if-changed lib test testing
         if: matrix.tz == 'UTC'
       - run: flutter analyze

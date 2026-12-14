@@ -2,7 +2,7 @@
 
 **Plan:** [plan.md](plan.md)
 
-Each task is one commit. `[P]` marks tasks that can be done in parallel with the one before. Tick a task when its commit lands.
+Each task is a small step that leaves the build green. `[P]` marks tasks that can be done in parallel with the one before. Tick a task when it lands on `main`.
 
 ## Setup
 

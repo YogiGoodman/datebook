@@ -2,8 +2,6 @@
 
 From a fresh clone to the app running on a phone. If a step here doesn't work, that's a bug in this page: fix it in the same pull request as whatever you learned.
 
-> The app code arrives with [spec 001](../specs/001-project-foundation/spec.md). Until then, only the documentation steps apply.
-
 ## What you need
 
 | Tool | Version | Why |
@@ -25,22 +23,25 @@ Run `flutter doctor` until every check you need passes.
 git clone https://github.com/YogiGoodman/datebook.git
 cd datebook
 flutter pub get                                              # packages, and generates localisations
-dart run build_runner build --delete-conflicting-outputs     # freezed and drift code
+dart run build_runner build                                 # freezed and drift code
 flutter test                                                 # should be all green
 flutter run                                                  # picks a connected device or simulator
 ```
 
-Generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) are not in git ([A10](architecture/decisions.md#a10-generated-code-is-git-ignored)). Run the `build_runner` line again after you change a freezed model or a drift table, or leave `dart run build_runner watch --delete-conflicting-outputs` running while you work. Localisations regenerate on `flutter pub get` and on every build.
+Generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) are not in git ([A10](architecture/decisions.md#a10-generated-code-is-git-ignored)). Run the `build_runner` line again after you change a freezed model or a drift table, or leave `dart run build_runner watch` running while you work. Localisations regenerate on `flutter pub get` and on every build.
 
 ## Before you push
 
 The same checks continuous integration runs:
 
 ```sh
-dart format --output=none --set-exit-if-changed lib test testing integration_test
+dart format --output=none --set-exit-if-changed lib test testing
 flutter analyze
 flutter test
+TZ=Pacific/Kiritimati flutter test   # CI also runs UTC and America/Los_Angeles
 ```
+
+Add `integration_test` to the format command once that folder exists.
 
 ## Running on your own devices
 
@@ -67,6 +68,7 @@ flutter test
 | Symptom | Fix |
 |---|---|
 | `Target of URI hasn't been generated` or missing `*.g.dart` | Run the `build_runner` command above |
+| `Removed option: --delete-conflicting-outputs` | Drop the flag; current build_runner removed it |
 | `The current Flutter SDK version is ... but ... is required` | Switch to the version pinned in `pubspec.yaml` |
 | iOS build fails after changing plugins | `cd ios && pod install --repo-update`, then rebuild |
 | Golden tests fail only on your Mac | Goldens are generated on Linux in CI; check the image diff in the pull request instead of updating them locally |
