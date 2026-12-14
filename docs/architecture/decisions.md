@@ -1,0 +1,125 @@
+# Architecture decisions
+
+Each entry records one decision: what was chosen, why, and what it costs. The format is a compact [architecture decision record](https://adr.github.io/). Entries are never edited after they are accepted, except to mark them superseded; a change of mind is a new entry that names the one it replaces. Product and design decisions live in the [UX decision log](../reference/ux-decision-log.md#decision-log) (D01 to D79), so this file covers code and tooling only.
+
+| ID | Decision | Status |
+|---|---|---|
+| A1 | Flutter, one codebase for iOS and Android | Accepted |
+| A2 | Layers from the Flutter architecture guide, with a pure Dart domain | Accepted |
+| A3 | Riverpod for state and dependency injection, without code generation | Accepted |
+| A4 | drift for the local database | Accepted |
+| A5 | freezed for immutable models | Accepted |
+| A6 | go_router for navigation and notification deep links | Accepted |
+| A7 | flutter_local_notifications with inexact alarms | Accepted |
+| A8 | Errors as values with `Result<T>` | Accepted |
+| A9 | First released file format is `formatVersion` 1 | Accepted |
+| A10 | Generated code is git-ignored | Accepted |
+| A11 | The Flutter version is pinned in `pubspec.yaml` | Accepted |
+| A12 | US spelling in code, British in prose and copy | Accepted |
+| A13 | Lightweight spec-driven development | Accepted |
+| A14 | Flutter's own localisation tooling (ARB and gen-l10n) | Accepted |
+| A15 | Fakes, not a mocking library | Accepted |
+| A16 | App identifiers | Accepted |
+| A17 | path_provider and uuid for storage location and ids | Accepted |
+| A18 | Notification text is written by a localised copy port | Accepted |
+
+---
+
+### A1. Flutter, one codebase for iOS and Android
+
+- **Context.** Datebook targets iPhone, iPad, Mac and Android, built by one person.
+- **Decision.** Flutter and Dart. The Mac runs the iPad app, so there is no macOS target. Platforms are `ios` and `android` only.
+- **Consequences.** Native code only where Flutter can't reach: home screen widgets (WidgetKit, Glance) and iOS haptic preparation.
+- **Source.** [v1 plan](../reference/v1-architecture-plan.md#summary).
+
+### A2. Layers from the Flutter architecture guide, with a pure Dart domain
+
+- **Context.** The v1 plan grouped code by feature under `lib/features/` with a pure domain. The Flutter team's own [architecture guide](https://docs.flutter.dev/app-architecture/guide) and [recommendations](https://docs.flutter.dev/app-architecture/recommendations) describe views, view models, repositories, services and optional use cases, shown in the [Compass app](https://github.com/flutter/samples/tree/main/compass_app).
+- **Decision.** Use the guide's layers and Compass's folders (`ui/`, `domain/`, `data/`, `routing/`, `config/`, `utils/`, top-level `testing/`). Keep the plan's pure Dart core inside `domain/` for the date engine, reminder planner and file contract. Add use cases only where the guide says to.
+- **Consequences.** Anyone who knows the official guide can find their way around. The domain core stays testable in milliseconds. This amends the plan's `features/` layout.
+
+### A3. Riverpod for state and dependency injection, without code generation
+
+- **Context.** The plan chose Riverpod. Compass uses `provider` and `ChangeNotifier`.
+- **Decision.** [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) 3.x, with hand-written providers. View models are `Notifier`, `AsyncNotifier` or `StreamNotifier` classes. No `riverpod_generator`.
+- **Consequences.** One fewer code generator (C1). Streams from drift map straight to `AsyncValue`, which gives loading and error states for free. Tests override providers in a `ProviderContainer`.
+
+### A4. drift for the local database
+
+- **Context.** The data is relational (people, occasions, joins, circles) and must migrate safely for years.
+- **Decision.** [drift](https://pub.dev/packages/drift) on SQLite, opened with `drift_flutter`. Step-by-step migrations with committed schema snapshots, as [Immich mobile](https://github.com/immich-app/immich/tree/main/mobile/drift_schemas) does.
+- **Consequences.** Typed queries, reactive streams and migration tests out of the box. Adds `build_runner`.
+
+### A5. freezed for immutable models
+
+- **Decision.** [freezed](https://pub.dev/packages/freezed) for domain models and UI state: value equality, `copyWith` and sealed unions without hand-written boilerplate.
+- **Consequences.** Shares `build_runner` with drift. Models never use JSON code generation: the file contract has a hand-written codec, because it must keep unknown fields and read old versions (C3).
+
+### A6. go_router for navigation and notification deep links
+
+- **Decision.** [go_router](https://pub.dev/packages/go_router), published by the Flutter team. Every screen has a path, and a notification payload is a path.
+- **Consequences.** Opening from a digest, a widget or a shared file goes through one mechanism. Predictive back on Android works with it.
+
+### A7. flutter_local_notifications with inexact alarms
+
+- **Context.** iOS keeps at most 64 pending local notifications per app. Since Android 14, [`SCHEDULE_EXACT_ALARM` is denied by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) and `USE_EXACT_ALARM` is for alarm-clock and calendar apps.
+- **Decision.** [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) with `timezone` and `flutter_timezone`. Android uses `AndroidScheduleMode.inexactAllowWhileIdle`. The app requests neither exact-alarm permission. The plugin's boot receiver restores reminders after a reboot.
+- **Consequences.** A digest may arrive some minutes late, which doesn't matter for a note a week ahead. The app must rebook on time-zone changes itself (see the [date and time guide](../guides/date-and-time.md#time-zone-changes-and-travel)).
+
+### A8. Errors as values with `Result<T>`
+
+- **Decision.** A sealed `Result<T>` (`Ok` or `Err`) in `lib/utils/result.dart`, as in [Compass](https://github.com/flutter/samples/blob/main/compass_app/app/lib/utils/result.dart). `Err` instead of Compass's `Error`, so it never shadows `dart:core`'s `Error`.
+- **Consequences.** Every failure the person can act on is visible in the type. Programming errors still throw.
+
+### A9. First released file format is `formatVersion` 1
+
+- **Context.** The v1 plan sketched a nested format as version 1, and the pre-build review added the occasion-to-people join as version 2. Neither has shipped.
+- **Decision.** The first released format is the flat shape in the [data model](data-model.md#the-datebook-file), numbered `formatVersion` 1. The file key is `formatVersion` (not `schemaVersion`), so it can't be confused with the database schema.
+- **Consequences.** No reader for a format nobody has (C1).
+
+### A10. Generated code is git-ignored
+
+- **Decision.** `*.g.dart`, `*.freezed.dart` and generated localisations are not committed. Setup and continuous integration regenerate them. This matches [Immich mobile](https://github.com/immich-app/immich/blob/main/mobile/AGENTS.md).
+- **Consequences.** Diffs show only what people wrote. A fresh clone needs one codegen command before it builds, documented in [setup](../setup.md).
+
+### A11. The Flutter version is pinned in `pubspec.yaml`
+
+- **Decision.** `environment.flutter` in `pubspec.yaml` holds the exact version. Continuous integration reads it from there. [FVM](https://fvm.app) is optional for local use; if used, `.fvmrc` must match.
+- **Consequences.** One place to bump, unlike repos that pin in four places.
+
+### A12. US spelling in code, British in prose and copy
+
+- **Decision.** Identifiers and JSON keys use US spelling (`color`), matching Flutter's `Color` and `ColorScheme`. Documentation and user-facing English use British spelling (colour).
+- **Consequences.** No `Colour` type next to `Color`.
+
+### A13. Lightweight spec-driven development
+
+- **Context.** [GitHub Spec Kit](https://github.com/github/spec-kit) defines a constitution, then per feature a spec, a plan and tasks, driven by a CLI and agent commands.
+- **Decision.** Keep Spec Kit's documents and their conventions (user stories with priorities, Given/When/Then scenarios, FR and SC numbers, `[NEEDS CLARIFICATION]` markers, numbered tasks). Drop its CLI, scripts and per-agent command files. See [specs/README.md](../../specs/README.md).
+- **Consequences.** Any person or agent can follow the process with a text editor.
+
+### A14. Flutter's own localisation tooling
+
+- **Decision.** ARB files in `lib/l10n/` and `flutter gen-l10n`, as in the [Flutter internationalisation guide](https://docs.flutter.dev/ui/internationalization). `intl` for date, number and list formatting. English only in v1.
+- **Consequences.** Adding a language is adding one ARB file.
+
+### A15. Fakes, not a mocking library
+
+- **Decision.** Tests use hand-written fakes in `testing/fakes/`, as [Compass](https://github.com/flutter/samples/tree/main/compass_app/app/testing) does. No `mockito` or `mocktail`.
+- **Consequences.** Fakes behave like the real thing (an in-memory repository really stores), so tests check behaviour, not call order.
+
+### A16. App identifiers
+
+- **Decision.** Dart package `datebook`. iOS bundle ID and Android application ID `com.yogigoodman.datebook`, chosen by the owner on 14 December 2026. These can't change once the app is published.
+
+### A17. path_provider and uuid for storage location and ids
+
+- **Decision.** [path_provider](https://pub.dev/packages/path_provider) (Flutter team) to find Application Support and the Android files directory. [uuid](https://pub.dev/packages/uuid) for version 4 ids created on the device.
+- **Consequences.** Ids are stable across export and re-import, which is what lets an import update instead of duplicate.
+
+### A18. Notification text is written by a localised copy port
+
+- **Context.** Notification text is fixed when booked, so it is written by Dart code, not by a widget. The reminder planner is pure Dart, but localised strings come from Flutter's generated `AppLocalizations`.
+- **Decision.** The planner returns structured reminders (who, what kind, which date, what count). A `ReminderCopy` interface in `lib/domain/reminders/` turns them into a title and body. Its implementation in `lib/ui/core/localization/` uses `AppLocalizations` and `intl` for the device locale at booking time.
+- **Consequences.** The planner stays pure and testable without Flutter; notification copy is translated with everything else (C9).
+
