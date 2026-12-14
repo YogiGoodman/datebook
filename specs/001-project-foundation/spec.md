@@ -1,6 +1,6 @@
 # 001. Project foundation
 
-**Status:** Accepted · **Milestone:** M1 · **Depends on:** nothing
+**Status:** Done · **Milestone:** M1 · **Depends on:** nothing
 
 The empty app every later spec builds on: the Flutter project, the folder structure, strict analysis, localisation, the design tokens, routing, the architecture test and continuous integration. When this is done, anyone can clone the repository, follow [setup](../../docs/setup.md), and run a themed, localised app that shows one placeholder screen.
 
@@ -30,7 +30,7 @@ The owner pushes a branch and continuous integration reports whether formatting,
 
 **Acceptance scenarios**
 
-1. **Given** a pull request, **when** it is opened or updated, **then** CI regenerates code, checks formatting, runs `flutter analyze` and runs `flutter test` with the Flutter version from `pubspec.yaml`.
+1. **Given** a pull request, **when** it is opened or updated, or a commit lands on `main`, **then** CI regenerates code, checks formatting, runs `flutter analyze` and runs `flutter test` with the Flutter version from `pubspec.yaml`.
 2. **Given** a commit with an unformatted file or an analyser info, **when** CI runs, **then** the run fails and names the file.
 3. **Given** the test job, **when** it runs, **then** it runs the suite with the process time zone set to `UTC`, `Pacific/Kiritimati` and `America/Los_Angeles`.
 
@@ -60,7 +60,7 @@ A contributor who imports a plugin into `lib/domain/` sees the build fail with a
 - **FR-008**: Routing MUST use go_router with one route, `/coming-up`, as the initial location (A6).
 - **FR-009**: `lib/config/dependencies.dart` MUST exist as the single place where repository and service providers are declared, empty except for `clockProvider`.
 - **FR-010**: `test/architecture_test.dart` MUST enforce the import rules in the [architecture overview](../../docs/architecture/overview.md#layers) and the `DateTime.now` ban.
-- **FR-011**: `.github/workflows/ci.yml` MUST run on every push and pull request: codegen, `dart format --set-exit-if-changed`, `flutter analyze`, and `flutter test` under three process time zones.
+- **FR-011**: `.github/workflows/ci.yml` MUST run on every pull request and every push to `main`: codegen, `dart format --set-exit-if-changed`, `flutter analyze`, and `flutter test` under three process time zones.
 - **FR-012**: Generated files MUST be git-ignored (A10).
 - **FR-013**: The display name MUST be "Datebook" on both platforms. iPhone MUST be portrait only; iPad MUST allow every orientation.
 - **FR-014**: Android MUST target Flutter's default SDK levels for the pinned version, keep `allowBackup` on, and ship `data_extraction_rules.xml` and `backup_rules.xml` that include the app's files and databases ([D69](../../docs/reference/ux-decision-log.md#decision-log)).
