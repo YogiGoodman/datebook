@@ -1,0 +1,73 @@
+# Setup
+
+From a fresh clone to the app running on a phone. If a step here doesn't work, that's a bug in this page: fix it in the same pull request as whatever you learned.
+
+> The app code arrives with [spec 001](../specs/001-project-foundation/spec.md). Until then, only the documentation steps apply.
+
+## What you need
+
+| Tool | Version | Why |
+|---|---|---|
+| macOS | A version the pinned Xcode supports | iOS builds need a Mac. Android-only work runs on Linux or Windows too |
+| Flutter | Exactly the version in `pubspec.yaml` under `environment.flutter` (currently 3.50.3, stable) | One version for everyone and for CI ([A11](architecture/decisions.md#a11-the-flutter-version-is-pinned-in-pubspecyaml)) |
+| Xcode | The version `flutter doctor` asks for, with the iOS simulator | iOS and iPad builds |
+| CocoaPods | The version `flutter doctor` asks for | iOS plugins |
+| Android Studio | Current stable, with the Android SDK, platform tools and an emulator | Android builds; it bundles the JDK Gradle uses |
+| VS Code | Current, with the Dart and Flutter extensions | Recommended editor; Android Studio also works |
+
+Install Flutter from the [official install guide](https://docs.flutter.dev/get-started/install), then switch to the pinned version. Either check out the tag in your Flutter folder (`git -C "$(dirname "$(dirname "$(which flutter)")")" checkout 3.50.3`) or use [FVM](https://fvm.app) (`fvm use 3.50.3`, then prefix commands with `fvm`).
+
+Run `flutter doctor` until every check you need passes.
+
+## First run
+
+```sh
+git clone https://github.com/YogiGoodman/datebook.git
+cd datebook
+flutter pub get                                              # packages, and generates localisations
+dart run build_runner build --delete-conflicting-outputs     # freezed and drift code
+flutter test                                                 # should be all green
+flutter run                                                  # picks a connected device or simulator
+```
+
+Generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) are not in git ([A10](architecture/decisions.md#a10-generated-code-is-git-ignored)). Run the `build_runner` line again after you change a freezed model or a drift table, or leave `dart run build_runner watch --delete-conflicting-outputs` running while you work. Localisations regenerate on `flutter pub get` and on every build.
+
+## Before you push
+
+The same checks continuous integration runs:
+
+```sh
+dart format --output=none --set-exit-if-changed lib test testing integration_test
+flutter analyze
+flutter test
+```
+
+## Running on your own devices
+
+- **iPhone or iPad.** Open `ios/Runner.xcworkspace` in Xcode once, pick your team under Signing & Capabilities, then `flutter run -d <device>`.
+- **Android phone.** Turn on developer options and USB debugging, then `flutter run -d <device>`. GrapheneOS works like any Android phone.
+- **Mac.** Runs the iPad app ("Designed for iPad") from Xcode's run destination list. There is no separate macOS target.
+
+`flutter devices` lists what's connected.
+
+## Changing the database
+
+1. Edit the tables in `lib/data/database/tables/` and bump `schemaVersion` in `app_database.dart`.
+2. `dart run drift_dev make-migrations`
+3. Write the step migration and its test, as [the data model](architecture/data-model.md#migrations) describes.
+
+## Adding a string
+
+1. Add the message to `lib/l10n/app_en.arb` with a `@description` for translators.
+2. `flutter gen-l10n` (or any build) regenerates `AppLocalizations`.
+3. Use it as `AppLocalizations.of(context).yourKey`.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `Target of URI hasn't been generated` or missing `*.g.dart` | Run the `build_runner` command above |
+| `The current Flutter SDK version is ... but ... is required` | Switch to the version pinned in `pubspec.yaml` |
+| iOS build fails after changing plugins | `cd ios && pod install --repo-update`, then rebuild |
+| Golden tests fail only on your Mac | Goldens are generated on Linux in CI; check the image diff in the pull request instead of updating them locally |
+| Notifications never appear on Android | Notifications are off until the app asks after your first card; check the app's notification settings |
