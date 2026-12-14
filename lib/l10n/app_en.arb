@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "Datebook",
+  "@appTitle": {
+    "description": "The app's name, shown in the app switcher and on screens that name the app."
+  },
+  "comingUpTitle": "Coming up",
+  "@comingUpTitle": {
+    "description": "Title of the home screen, which shows the next dates in order."
+  },
+  "comingUpPlaceholder": "Your dates will appear here.",
+  "@comingUpPlaceholder": {
+    "description": "Placeholder text on the home screen until the card stack is built."
+  }
+}
