@@ -11,5 +11,236 @@
   "comingUpPlaceholder": "Your dates will appear here.",
   "@comingUpPlaceholder": {
     "description": "Placeholder text on the home screen until the card stack is built."
+  },
+  "digestLineBirthdayCount": "{names} turns {count} on {date}",
+  "@digestLineBirthdayCount": {
+    "description": "One line of a monthly digest: a birthday with a known age. names is one or more names, date a day and month such as 10 January.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "digestLineBirthday": "{names}'s birthday on {date}",
+  "@digestLineBirthday": {
+    "description": "One line of a monthly digest: a birthday with no year.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "digestLineAnniversaryCount": "{names} {count, plural, =1{1 year} other{{count} years}} on {date}",
+  "@digestLineAnniversaryCount": {
+    "description": "One line of a monthly digest: an anniversary with a known year. names is usually a couple, such as Sam & Leah.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "digestLineAnniversary": "{names}'s anniversary on {date}",
+  "@digestLineAnniversary": {
+    "description": "One line of a monthly digest: an anniversary with no year.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "digestLineMemorial": "Remembering {names} on {date}",
+  "@digestLineMemorial": {
+    "description": "One line of a monthly digest: the anniversary of someone's death. Gentle wording, never celebratory, and never a number.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "digestLineOther": "{names}: {label} on {date}",
+  "@digestLineOther": {
+    "description": "One line of a monthly digest: a date the person named themselves, such as Name day.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "digestJoinOne": "{a}.",
+  "@digestJoinOne": {
+    "description": "A monthly digest with one line.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "digestJoinTwo": "{a} and {b}.",
+  "@digestJoinTwo": {
+    "description": "A monthly digest with two lines.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "digestJoinThree": "{a}, {b} and {c}.",
+  "@digestJoinThree": {
+    "description": "A monthly digest with three lines.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "digestJoinMore": "{a}, {b}, and {count} more.",
+  "@digestJoinMore": {
+    "description": "A monthly digest with four or more lines: the first two, then how many others.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "digestKeepGoing": "Open Datebook to keep your reminders going.",
+  "@digestKeepGoing": {
+    "description": "Added to the last booked digest, because later reminders are booked only when the app is opened."
+  },
+  "nudgeTitle": "Tomorrow",
+  "@nudgeTitle": {
+    "description": "Title of the reminder sent the day before a date."
+  },
+  "nudgeBirthdayCount": "{names} turns {count} tomorrow.",
+  "@nudgeBirthdayCount": {
+    "description": "Day-before reminder: a birthday with a known age.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeBirthday": "{names}'s birthday is tomorrow.",
+  "@nudgeBirthday": {
+    "description": "Day-before reminder: a birthday with no year.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeAnniversaryCount": "{names}: {count, plural, =1{1 year} other{{count} years}} tomorrow.",
+  "@nudgeAnniversaryCount": {
+    "description": "Day-before reminder: an anniversary with a known year.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeAnniversary": "{names}'s anniversary is tomorrow.",
+  "@nudgeAnniversary": {
+    "description": "Day-before reminder: an anniversary with no year.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeMemorial": "Remembering {names} tomorrow.",
+  "@nudgeMemorial": {
+    "description": "Day-before reminder: the anniversary of someone's death. Gentle wording and never a number.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeOther": "{names}: {label} tomorrow.",
+  "@nudgeOther": {
+    "description": "Day-before reminder: a date the person named themselves.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "namesTwo": "{a} & {b}",
+  "@namesTwo": {
+    "description": "Two names on one card, such as a couple.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "namesMany": "{rest} & {last}",
+  "@namesMany": {
+    "description": "Three or more names on one card. rest is the earlier names separated by commas.",
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationChannelName": "Monthly digest",
+  "@notificationChannelName": {
+    "description": "Name of the notification channel shown in Android's notification settings."
   }
 }
