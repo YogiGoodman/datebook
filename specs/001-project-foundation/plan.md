@@ -115,7 +115,7 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: dart run build_runner build
       - run: dart format --output=none --set-exit-if-changed lib test testing
         if: matrix.tz == 'UTC'
       - run: flutter analyze

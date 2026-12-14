@@ -18,8 +18,8 @@ Datebook is a Flutter app for iPhone, iPad, Mac (as the iPad app) and Android th
 
 ```sh
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # after changing freezed models or drift tables
-dart format lib test testing integration_test
+dart run build_runner build                                # after changing freezed models or drift tables
+dart format lib test testing
 flutter analyze                                            # must report no issues
 flutter test                                               # all tests
 flutter test test/domain/dates/date_rules_test.dart        # one file

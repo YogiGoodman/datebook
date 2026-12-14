@@ -14,7 +14,7 @@ Specs and standards are in place; the app is being built spec by spec. See the [
 git clone https://github.com/YogiGoodman/datebook.git
 cd datebook
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter run
 ```
 
