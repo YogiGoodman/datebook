@@ -1,0 +1,34 @@
+# Roadmap
+
+The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
+
+Specs 001 to 004 are complete with plans and tasks. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
+
+| Milestone | Spec | What you can do when it's done | Status |
+|---|---|---|---|
+| **M1 Foundation** | [001 Project foundation](001-project-foundation/spec.md) | Clone, build and run an empty, themed, localised app; CI checks every push | Accepted |
+| **M2 Core** | [002 Date engine](002-date-engine/spec.md) | Every date rule exists as tested pure Dart | Accepted |
+| | [003 Local data](003-local-data/spec.md) | People, dates, couples, "In memory" days and circles are stored and migrate safely | Accepted |
+| | [004 Reminders](004-reminders/spec.md) | A year of digests and nudges is booked and kept in step with the data | Accepted |
+| **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | Draft |
+| | [006 Card detail](006-card-detail/spec.md) | Open a card; call or message on the day | Draft |
+| | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Draft |
+| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Draft |
+| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Draft |
+| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Draft |
+| | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Draft |
+| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files | Draft |
+| | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Draft |
+| **M6 Release** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Draft |
+| | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | Draft |
+
+## What is deliberately not on the roadmap
+
+Each of these was considered and left out of v1 (C1). Adding one needs a new spec.
+
+- Accounts, sync or any server. Backup is the operating system's plus manual export ([D69](../docs/reference/ux-decision-log.md#decision-log)).
+- Lunar and Hindu calendar dates ([date and time guide](../docs/guides/date-and-time.md#calendars)).
+- Gift lists, budgets, sending messages or cards from the app.
+- More than one notification a month by default, badges or streaks (C11).
+- Purchases. When added later: one non-consumable unlock with Restore ([v1 plan](../docs/reference/v1-architecture-plan.md#decisions-from-the-pre-build-review)).
+- Languages other than English, though everything is ready for them (C9).
