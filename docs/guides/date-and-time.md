@@ -101,8 +101,8 @@ The reminder planner works in local wall-clock time only: a digest for January f
 
 - Calendar dates are never affected by daylight saving.
 - Reminders default to 09:00. Every current daylight saving transition happens well before that, but the person can change the time, so the service must handle both edge cases:
-  - **A time that doesn't exist** (clocks jump forward past it): book the first valid instant after it, which is what `TZDateTime` produces for a skipped local time. Tested for `America/New_York` at 02:30 on 14 March 2027.
-  - **A time that happens twice** (clocks fall back): book the first one. Tested for `Europe/London` at 01:30 on 31 October 2027.
+  - **A time that doesn't exist** (clocks jump forward past it): book the first valid instant after it, the end of the gap. `TZDateTime` alone shifts by the gap's length (02:30 becomes 03:30), so `bookingTime` in `notification_service_local.dart` corrects it. Tested for `America/New_York` at 02:30 on 14 March 2027 (booked 03:00) and `Australia/Lord_Howe`'s half-hour gap.
+  - **A time that happens twice** (clocks fall back): book the first one. `TZDateTime` alone picks the second, so `bookingTime` corrects that too. Tested for `Europe/London` at 01:30 on 31 October 2027 (booked 00:30 UTC).
 
 ### Time zone changes and travel
 

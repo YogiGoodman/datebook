@@ -35,13 +35,13 @@ Generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) are not in
 The same checks continuous integration runs:
 
 ```sh
-dart format --output=none --set-exit-if-changed lib test testing
+dart format --output=none --set-exit-if-changed lib test testing integration_test
 flutter analyze
 flutter test
 TZ=Pacific/Kiritimati flutter test   # CI also runs UTC and America/Los_Angeles
 ```
 
-Add `integration_test` to the format command once that folder exists.
+Tests in `integration_test/` need a device or simulator: `flutter test integration_test -d <device>`.
 
 ## Running on your own devices
 

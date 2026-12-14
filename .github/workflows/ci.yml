@@ -33,7 +33,7 @@ jobs:
       - run: dart run build_runner build
       - name: Check formatting
         if: matrix.tz == 'UTC'
-        run: dart format --output=none --set-exit-if-changed lib test testing
+        run: dart format --output=none --set-exit-if-changed lib test testing integration_test
       - name: Analyze
         if: matrix.tz == 'UTC'
         run: flutter analyze

@@ -3,7 +3,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Add every platform plugin here when it is added to `pubspec.yaml`.
-const plugins = <String>['drift_flutter', 'path_provider'];
+const plugins = <String>[
+  'drift_flutter',
+  'flutter_local_notifications',
+  'flutter_timezone',
+  'path_provider',
+];
 
 typedef LayerRule = ({String path, bool Function(String import) allows});
 

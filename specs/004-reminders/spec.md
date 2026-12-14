@@ -1,6 +1,6 @@
 # 004. Reminders
 
-**Status:** Accepted · **Milestone:** M2 · **Depends on:** 002, 003
+**Status:** In progress · **Milestone:** M2 · **Depends on:** 002, 003
 
 One quiet note a week before each month that has dates in it, saying who and what, plus an optional nudge the day before for chosen people. A full year is booked ahead with the operating system, so nothing is missed even if the app isn't opened for months, and the app never runs in the background. Rules come from [D33](../../docs/reference/ux-decision-log.md#decision-log), [D67](../../docs/reference/ux-decision-log.md#decision-log), [D68](../../docs/reference/ux-decision-log.md#decision-log), the [v1 plan](../../docs/reference/v1-architecture-plan.md#monthly-reminders) and the [date and time guide](../../docs/guides/date-and-time.md#reminders-and-time-zones).
 

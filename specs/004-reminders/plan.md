@@ -10,7 +10,7 @@ Three pieces, one per layer:
 2. **Copy** (`ReminderCopy` port in the domain, `ReminderCopyL10n` in `lib/ui/core/localization/`): turn structured content into localised title and body ([A18](../../docs/architecture/decisions.md#a18-notification-text-is-written-by-a-localised-copy-port)).
 3. **Booking** (`NotificationService` in `lib/data/services/notifications/`): make the OS's pending list equal the plan.
 
-`RebookReminders` (a use case) runs the pipeline. `lib/ui/core/datebook_app.dart` triggers it on start and resume, and it subscribes to the card and settings streams for changes.
+`RebookReminders` (a use case) runs the pipeline. `remindersProvider` in `lib/config/dependencies.dart` initialises notifications, follows the notification that opened the app, starts `RebookReminders` (which subscribes to the card and settings streams) and rebooks on every resume with an `AppLifecycleListener`. `DatebookApp` reads it once in `initState`, so the UI layer never touches the notification service.
 
 ## Packages
 
@@ -31,17 +31,19 @@ Recorded in [A7](../../docs/architecture/decisions.md#a7-flutter_local_notificat
 | `lib/data/services/notifications/notification_service.dart` | `abstract interface class NotificationService` |
 | `lib/data/services/notifications/notification_service_local.dart` | flutter_local_notifications implementation |
 | `lib/data/services/time_zone/time_zone_service.dart` | `abstract interface class TimeZoneService { Future<String> currentZone(); }` and `TimeZoneServiceLocal` |
-| `lib/ui/core/localization/reminder_copy_l10n.dart` | `ReminderCopyL10n(AppLocalizations, String localeName)` |
+| `lib/ui/core/localization/reminder_copy_l10n.dart` | `ReminderCopyL10n(AppLocalizations, String dateLocale)` and `ReminderCopyL10n.forLocales(deviceLocales)`, which resolves the message language and keeps the device's region for dates |
 | `lib/l10n/app_en.arb` | The messages below |
-| `lib/config/dependencies.dart` | `notificationServiceProvider`, `timeZoneServiceProvider`, `reminderCopyProvider`, `rebookRemindersProvider` |
-| `lib/ui/core/datebook_app.dart` | Starts `RebookReminders` and calls it on `AppLifecycleState.resumed` |
+| `lib/config/dependencies.dart` | `notificationServiceProvider`, `timeZoneServiceProvider`, `reminderCopyProvider` (a loader, so copy uses the locale at booking time), `rebookRemindersProvider`, `remindersProvider` |
+| `lib/ui/core/datebook_app.dart` | Reads `remindersProvider` once |
 | `android/app/src/main/AndroidManifest.xml` | `RECEIVE_BOOT_COMPLETED`; `ScheduledNotificationReceiver` and `ScheduledNotificationBootReceiver` as in the plugin README |
 | `ios/Runner/AppDelegate.swift` | `UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate` |
-| `testing/fakes/fake_notification_service.dart`, `fake_time_zone_service.dart` | In-memory pending list; settable zone |
+| `testing/fakes/fake_notification_service.dart`, `fake_time_zone_service.dart`, `fake_reminder_copy.dart` | In-memory pending list with a gate and a failure switch; settable zone; plain copy |
+| `testing/fakes/fake_app.dart` | `fakeAppOverrides()`: every provider that reaches the device, faked, for widget tests of the whole app |
 | `test/domain/reminders/plan_reminders_test.dart` | Stories 1, 2 (structure), 4, 5, 6 |
 | `test/ui/core/localization/reminder_copy_l10n_test.dart` | Story 2 text |
 | `test/domain/use_cases/rebook_reminders_test.dart` | Story 3, coalescing |
-| `test/data/services/notifications/notification_service_local_test.dart` | Time conversion in the zones from the date and time guide, using the `timezone` database |
+| `test/data/services/notifications/notification_service_local_test.dart` | `bookingTime` in the eight zones from the date and time guide and across daylight saving gaps and repeats; `replaceAll` against the plugin's mocked Android channel |
+| `test/ui/core/datebook_app_test.dart` | Booking on start, rebooking on resume, notification routes |
 | `integration_test/reminders_test.dart` | Books on a device and reads `pendingNotificationRequests` |
 
 ## Types and signatures
@@ -95,18 +97,20 @@ abstract interface class ReminderCopy {
   String digestBody(List<ReminderLine> lines, {required bool isLastDigest});
   String nudgeTitle();
   String nudgeBody(ReminderLine line);
+  String channelName();                                             // "Monthly digest"
 }
 
 abstract interface class NotificationService {
   Future<void> initialize({required void Function(String route) onTap}); // never asks permission
   Future<String?> launchRoute();                    // route of the notification that opened the app
   Future<bool> requestPermission();                 // used by spec 007
-  Future<Result<void>> replaceAll(List<Reminder> reminders);
+  Future<Result<void>> replaceAll(List<Reminder> reminders, {required String channelName});
 }
 
 class RebookReminders {
   RebookReminders({required CardRepository cards, required SettingsRepository settings,
-      required NotificationService notifications, required ReminderCopy copy, required Clock clock});
+      required NotificationService notifications, required Future<ReminderCopy> Function() loadCopy,
+      required Clock clock});
   void start();                                     // subscribes to cards and settings
   Future<Result<List<Reminder>>> call();            // coalesces concurrent calls
   Future<void> dispose();
@@ -125,9 +129,9 @@ class RebookReminders {
 `NotificationServiceLocal.replaceAll`:
 
 1. Initialise the timezone database once (`timezone/data/latest_all.dart`).
-2. `tz.setLocalLocation(tz.getLocation(await timeZones.currentZone()))`, every call.
+2. Look up the device's current zone with `TimeZoneService`, every call.
 3. Cancel each pending id not in the plan.
-4. `zonedSchedule(id, TZDateTime(tz.local, …), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, title, body, payload: route)` for each reminder.
+4. `zonedSchedule(id, bookingTime(fireAt, zone), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, title, body, payload: route)` for each reminder still in the future. `bookingTime` builds a `TZDateTime` and corrects the two daylight saving cases in the date and time guide, because `TZDateTime` alone moves a skipped time forward by the gap and picks the second of a repeated time.
 
 Notification details: Android channel `monthly_digest`, name "Monthly digest" (from ARB), default importance, small icon `@drawable/ic_notification` (a white silhouette added in spec 015; `@mipmap/ic_launcher` until then); iOS `threadIdentifier: 'digest'`.
 
