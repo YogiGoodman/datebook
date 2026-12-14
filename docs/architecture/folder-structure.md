@@ -86,7 +86,7 @@ Feature folders under `lib/ui/` are: `welcome`, `coming_up`, `card_detail`, `car
 - `test/architecture_test.dart` enforces the layer rules.
 - `test/goldens/` holds golden images, grouped by component.
 
-`testing/` holds what tests share: `testing/fakes/` (one fake per repository and service, such as `fake_notification_service.dart`) and `testing/builders/` (functions that build valid models with sensible defaults, such as `aPerson(name: 'Mum')`).
+`testing/` holds what tests share: `testing/fakes/` (one fake per repository and service, such as `fake_notification_service.dart`) plus `fake_library.dart`, the in-memory tables the repository fakes share, and `testing/builders/` (functions that build valid models with sensible defaults, such as `aPerson(name: 'Mum')`).
 
 ## Naming
 
@@ -114,4 +114,4 @@ Identifiers use US spelling (`color`, `localize`) to match the Flutter and Dart 
 
 ## Generated files
 
-Generated Dart (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) is git-ignored and never edited by hand. `dart run build_runner build` and `flutter gen-l10n` recreate it; [setup](../setup.md) explains when to run them. Continuous integration regenerates everything before analysing, so a stale or missing file can't hide a bug. Drift schema snapshots in `drift_schemas/` are the exception: they are committed, because they record what earlier versions shipped (C3).
+Generated Dart (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) is git-ignored and never edited by hand. `dart run build_runner build` and `flutter gen-l10n` recreate it; [setup](../setup.md) explains when to run them. Continuous integration regenerates everything before analysing, so a stale or missing file can't hide a bug. Drift schema snapshots in `drift_schemas/` and their test helpers in `test/data/database/default/generated/` are the exception: they are committed, because they record what earlier versions shipped (C3).

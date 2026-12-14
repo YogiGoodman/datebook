@@ -55,7 +55,7 @@ Add `integration_test` to the format command once that folder exists.
 
 1. Edit the tables in `lib/data/database/tables/` and bump `schemaVersion` in `app_database.dart`.
 2. `dart run drift_dev make-migrations`
-3. Write the step migration and its test, as [the data model](architecture/data-model.md#migrations) describes.
+3. Write the step migration. `test/data/database/default/migration_test.dart` already migrates between every pair of versions; add a data test there, as [the data model](architecture/data-model.md#migrations) describes.
 
 ## Adding a string
 
