@@ -1,0 +1,1 @@
+{"inputs":["/opt/fl/flutter/packages/flutter_tools/lib/src/build_system/targets/localizations.dart","/home/user/datebook/pubspec.yaml","/home/user/datebook/l10n.yaml","/home/user/datebook/lib/l10n/app_en.arb"],"outputs":["/home/user/datebook/lib/l10n/generated/app_localizations_en.dart","/home/user/datebook/lib/l10n/generated/app_localizations.dart"]}

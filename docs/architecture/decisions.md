@@ -22,6 +22,7 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 | A16 | App identifiers | Accepted |
 | A17 | path_provider and uuid for storage location and ids | Accepted |
 | A18 | Notification text is written by a localised copy port | Accepted |
+| A19 | Squash and merge, one commit per pull request | Accepted |
 
 ---
 
@@ -122,4 +123,10 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** Notification text is fixed when booked, so it is written by Dart code, not by a widget. The reminder planner is pure Dart, but localised strings come from Flutter's generated `AppLocalizations`.
 - **Decision.** The planner returns structured reminders (who, what kind, which date, what count). A `ReminderCopy` interface in `lib/domain/reminders/` turns them into a title and body. Its implementation in `lib/ui/core/localization/` uses `AppLocalizations` and `intl` for the device locale at booking time.
 - **Consequences.** The planner stays pure and testable without Flutter; notification copy is translated with everything else (C9).
+
+### A19. Squash and merge, one commit per pull request
+
+- **Context.** Constitution 1.0 asked for one logical change per commit and rebase merging, which keeps every branch commit on `main`. The owner prefers `main` to hold one clean commit per pull request.
+- **Decision.** Squash and merge is the only merge method, with linear history required on `main`. The pull request title (`area: summary`) and its "What and why" section become the commit message. C13 is amended to match (constitution 1.1).
+- **Consequences.** `main` reads as a list of whole changes, each one buildable and bisectable. Branch commits are working history and are not kept, so a pull request must be one logical change; larger specs are built in several pull requests.
 

@@ -1,0 +1,1 @@
+ /home/user/datebook/lib/l10n/generated/app_localizations_en.dart /home/user/datebook/lib/l10n/generated/app_localizations.dart:  /home/user/datebook/l10n.yaml /home/user/datebook/lib/l10n/app_en.arb
