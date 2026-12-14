@@ -1,6 +1,6 @@
 # Datebook constitution
 
-Version 1.0 · ratified 14 December 2026
+Version 1.1 · ratified 14 December 2026 · amended 14 December 2026
 
 These are the rules every change to Datebook follows, whoever or whatever writes it. They are short on purpose. Each one is cited by number (for example **C4**) in specs, plans, reviews and commit messages. Where any other document disagrees with this one, this one wins.
 
@@ -64,7 +64,7 @@ Continuous integration runs formatting, strict analysis with zero warnings, and 
 
 ### C13. Small, reviewed, bisectable changes
 
-One logical change per commit. Every commit builds and passes tests, so `git bisect` works. Commit messages explain why, in the format in [CONTRIBUTING](../CONTRIBUTING.md). Everything reaches `main` through a reviewed pull request with a linear history.
+One logical change per pull request, and each pull request lands on `main` as one squashed commit, so `main` is a linear history in which every commit builds, passes tests and can be stopped on by `git bisect`. The commit message is the pull request's title and description and explains why, in the format in [CONTRIBUTING](../CONTRIBUTING.md#the-commit-on-main). Nothing reaches `main` except through a reviewed pull request.
 
 ## Where decisions come from
 
