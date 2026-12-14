@@ -1,0 +1,25 @@
+import 'package:datebook/domain/reminders/reminder_settings.dart';
+import 'package:datebook/utils/result.dart';
+
+/// One-time hints, stored under [key] and false until written.
+enum SettingsFlag {
+  pagingSeen('hint.pagingSeen'),
+  notificationsExplained('notifications.explained');
+
+  const SettingsFlag(this.key);
+
+  final String key;
+}
+
+/// Missing or unreadable values read as their defaults.
+abstract interface class SettingsRepository {
+  Stream<ReminderSettings> watchReminderSettings();
+
+  Future<ReminderSettings> loadReminderSettings();
+
+  Future<Result<void>> saveReminderSettings(ReminderSettings settings);
+
+  Future<bool> readFlag(SettingsFlag flag);
+
+  Future<Result<void>> writeFlag(SettingsFlag flag, {required bool value});
+}
