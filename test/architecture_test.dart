@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Add every platform plugin here when it is added to `pubspec.yaml`.
-const plugins = <String>[];
+const plugins = <String>['drift_flutter', 'path_provider'];
 
 typedef LayerRule = ({String path, bool Function(String import) allows});
 
@@ -26,6 +26,7 @@ final rules = <LayerRule>[
       'dart:collection',
       'package:meta/',
       'package:freezed_annotation/',
+      'package:uuid/',
       'package:datebook/utils/',
       'package:datebook/domain/models/',
       'package:datebook/domain/dates/',
