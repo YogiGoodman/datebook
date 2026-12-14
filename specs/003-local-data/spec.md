@@ -1,6 +1,6 @@
 # 003. Local data
 
-**Status:** Accepted · **Milestone:** M2 · **Depends on:** 001, 002
+**Status:** Done · **Milestone:** M2 · **Depends on:** 001, 002
 
 Where Datebook keeps everything: people, their dates, shared anniversaries, "In memory" days, optional circles and a few settings, in one SQLite database on the device. The [data model](../../docs/architecture/data-model.md) is the contract for tables and rules; this spec says what the repositories must do with them.
 
