@@ -44,7 +44,7 @@ Dates are the product. A birthday shown a day early, a digest that never arrives
 | Never | Why | Instead |
 |---|---|---|
 | `DateTime.now()` outside `SystemClock` | Untestable, and hides which code depends on time | Inject `Clock` |
-| `date.add(Duration(days: 1))` on a local `DateTime` | Adds 24 hours, which lands on the wrong day across a daylight saving change; the [Dart docs](https://api.dart.dev/dart-core/DateTime-class.html) warn that days between local midnights may not be whole multiples of 24 hours | `LocalDate.addDays(1)`, which uses `DateTime(y, m, d + 1)` and normalises |
+| `date.add(Duration(days: 1))` on a local `DateTime` | Adds 24 hours, which lands on the wrong day across a daylight saving change; the [Dart docs](https://api.dart.dev/dart-core/DateTime-class.html) warn that days between local midnights may not be whole multiples of 24 hours | `LocalDate.addDays(1)`, which uses `DateTime.utc(y, m, d + 1)` and normalises |
 | `a.difference(b).inDays` on local `DateTime`s | Same problem: 23-hour days round down | `LocalDate.daysUntil`, which compares UTC midnights |
 | `DateTime.parse('2026-12-10')` for an occasion | Creates a local midnight instant, tied to a zone | Parse into `LocalDate` |
 | Storing an offset like `+05:30` | Offsets change with daylight saving and law | Store an IANA zone id, only where one is needed |
@@ -159,7 +159,7 @@ Every format must round-trip a date with no year and a 29 February date.
 ## Testing dates
 
 - Every test that needs "now" uses `FixedClock`. A test that passes only on some days is a bug.
-- `test/domain/dates/` walks every start day from 1 January 2024 to 31 December 2032 against 1 January, 29 February, 31 December and the start day itself, and checks each next occurrence.
+- `test/domain/dates/` walks every start day from 1 January 2024 to 31 December 2032 against every month and day of the year, including 29 February, and checks each next occurrence against an independent oracle.
 - Reminder booking is tested with the `timezone` database in these zones, chosen for their edge cases:
 
 | Zone | Why |
