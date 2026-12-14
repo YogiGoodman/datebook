@@ -1,6 +1,6 @@
 # 002. Date engine
 
-**Status:** Accepted · **Milestone:** M2 · **Depends on:** 001
+**Status:** Done · **Milestone:** M2 · **Depends on:** 001
 
 The pure Dart rules for every date Datebook shows or reminds about: what today is, when an occasion next happens, how old someone turns, how many days are left, and which dates are valid. Every screen and every reminder uses these functions, so they are built and tested first, with no Flutter and no platform code. The [date and time guide](../../docs/guides/date-and-time.md) is the reference for every rule here.
 
