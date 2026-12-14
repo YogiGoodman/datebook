@@ -32,11 +32,15 @@ flutter pub add dev:freezed dev:drift_dev
 | `lib/data/repositories/circle/circle_repository.dart` and `circle_repository_drift.dart` | Below |
 | `lib/data/repositories/settings/settings_repository.dart` and `settings_repository_drift.dart` | Below |
 | `lib/config/dependencies.dart` | `appDatabaseProvider`, `cardRepositoryProvider`, `circleRepositoryProvider`, `settingsRepositoryProvider` |
-| `drift_schemas/drift_schema_v1.json` | From `dart run drift_dev make-migrations` |
+| `build.yaml` | Points `drift_dev` at the database, `drift_schemas/` and `test/data/database/` |
+| `drift_schemas/default/drift_schema_v1.json` | From `dart run drift_dev make-migrations` |
+| `testing/fakes/fake_library.dart` | The in-memory tables the three fakes share, with the database's cascades and foreign keys |
 | `testing/fakes/fake_card_repository.dart` and the other two | In-memory fakes with the same behaviour |
-| `testing/builders/builders.dart` | `aPerson`, `anOccasion`, `aCard`, `aCircle` |
-| `test/data/repositories/*_test.dart` | Against `AppDatabase(NativeDatabase.memory())` |
-| `test/data/database/migration_test.dart` | Harness from `make-migrations`, schema 1 only for now |
+| `testing/builders/builders.dart` | `aPerson`, `anOccasion`, `aCircle` |
+| `test/data/repositories/repositories.dart` | Opens all three repositories on drift (`NativeDatabase.memory()`) or on the fakes |
+| `test/data/repositories/{card,circle,settings}/*_repository_test.dart` | Every test runs against both, so the fakes behave like the real thing (A15) |
+| `test/data/database/default/generated/` | Schema helpers from `dart run drift_dev schema generate`, committed like the snapshots |
+| `test/data/database/default/migration_test.dart` | Checks the tables against the newest snapshot, and migrates between every pair of versions once there are two |
 
 ## Types and signatures
 
@@ -56,6 +60,7 @@ abstract interface class CardRepository {
 abstract interface class CircleRepository {
   Stream<List<Circle>> watchCircles();                       // by position
   Stream<Map<String, List<Circle>>> watchCirclesByPerson();  // person id to circles, by position
+  Stream<List<String>> watchMemberIds(String circleId);    // by position in the circle
   Future<Result<void>> createCircle(Circle circle, List<String> memberIds);
   Future<Result<void>> setMembers(String circleId, List<String> personIds);
   Future<Result<void>> addToCircle(String personId, String circleId); // no-op if already a member
@@ -67,24 +72,29 @@ abstract interface class SettingsRepository {
   Future<ReminderSettings> loadReminderSettings();
   Future<Result<void>> saveReminderSettings(ReminderSettings settings);
   Future<bool> readFlag(SettingsFlag flag);           // hint.pagingSeen, notifications.explained
-  Future<Result<void>> writeFlag(SettingsFlag flag, bool value);
+  Future<Result<void>> writeFlag(SettingsFlag flag, {required bool value});
 }
 ```
 
-`saveCard` validates the occasion with `validateYearlyDate` (spec 002) and returns `Err(InvalidOccasion(reason))` without writing if it fails. Inside its transaction it upserts each person, upserts the occasion, replaces that occasion's `occasion_people` rows with the given order, and inserts the membership with `insertOrIgnore` when `circleId` is given.
+`saveCard` validates the occasion with `validateYearlyDate` (spec 002), using today from the injected `Clock`, and returns `Err(InvalidOccasion(reason))` without writing if it fails. Inside its transaction it upserts each person, upserts the occasion, replaces that occasion's `occasion_people` rows with the given order, and inserts the membership with `insertOrIgnore` when `circleId` is given.
 
-`deletePerson` deletes the person (cascades remove their links), then runs `DELETE FROM occasions WHERE id NOT IN (SELECT occasion_id FROM occasion_people)` in the same transaction.
+`deletePerson` deletes the person (cascades remove their links), then runs `DELETE FROM occasions WHERE id NOT IN (SELECT occasion_id FROM occasion_people)` in the same transaction and tells drift's streams that both tables changed.
+
+`watchMemberIds` is not in the v1 plan's interface; story 5 needs a way to read a circle's members in order, and the circles screen will need the same.
 
 ## Test plan
 
 | Scenario | Test file |
 |---|---|
-| Stories 1 to 4 | `card_repository_drift_test.dart`; story 1 scenario 2 reopens a temporary file database |
-| Story 5 | `circle_repository_drift_test.dart` |
-| Story 6 | `settings_repository_drift_test.dart` |
-| Story 7 | `card_repository_drift_test.dart`: `'counts update as data changes'` |
-| FR-009 | `migration_test.dart`: `'schema 1 matches the snapshot'` |
-| Fakes behave like the real thing | `testing/fakes/fakes_contract_test.dart` runs the same scenarios against fake and drift |
+| Stories 1 to 4, 7 | `card/card_repository_test.dart`; `S1.2` reopens a temporary database file (drift only) |
+| Story 4 scenario 3, story 5 | `circle/circle_repository_test.dart` |
+| Story 6 | `settings/settings_repository_test.dart` |
+| FR-009 | `test/data/database/default/migration_test.dart`: `'FR-009 the tables match the newest snapshot'` |
+| FR-010 | `test/domain/models/ids_test.dart` |
+| Fakes behave like the real thing | Every repository test runs against drift and the fakes |
+| SC-002 | Measured by hand: 1,000 cards re-emit within 8ms (median) of a write in debug mode on the development machine. Checked on the slowest device before release |
+
+Story 1's restart test on a device waits for the first `integration_test/` journey.
 
 ## Risks
 

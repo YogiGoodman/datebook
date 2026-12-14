@@ -13,6 +13,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - lib/l10n/generated/**
+    - test/data/database/*/generated/**
 
 linter:
   rules:
