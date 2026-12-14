@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:datebook/data/database/app_database.dart';
 import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/data/repositories/card/card_repository_drift.dart';
@@ -5,8 +7,17 @@ import 'package:datebook/data/repositories/circle/circle_repository.dart';
 import 'package:datebook/data/repositories/circle/circle_repository_drift.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
+import 'package:datebook/data/services/notifications/notification_service.dart';
+import 'package:datebook/data/services/notifications/notification_service_local.dart';
+import 'package:datebook/data/services/time_zone/time_zone_service.dart';
+import 'package:datebook/domain/reminders/reminder_copy.dart';
+import 'package:datebook/domain/use_cases/rebook_reminders.dart';
+import 'package:datebook/routing/router.dart';
+import 'package:datebook/ui/core/localization/reminder_copy_l10n.dart';
 import 'package:datebook/utils/clock.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
 
@@ -30,3 +41,47 @@ final circleRepositoryProvider = Provider<CircleRepository>(
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepositoryDrift(ref.watch(appDatabaseProvider)),
 );
+
+final timeZoneServiceProvider = Provider<TimeZoneService>(
+  (ref) => const TimeZoneServiceLocal(),
+);
+
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => NotificationServiceLocal(
+    FlutterLocalNotificationsPlugin(),
+    ref.watch(timeZoneServiceProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+final reminderCopyProvider = Provider<Future<ReminderCopy> Function()>(
+  (ref) =>
+      () => ReminderCopyL10n.forLocales(
+        WidgetsBinding.instance.platformDispatcher.locales,
+      ),
+);
+
+final rebookRemindersProvider = Provider<RebookReminders>((ref) {
+  final rebook = RebookReminders(
+    cards: ref.watch(cardRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    notifications: ref.watch(notificationServiceProvider),
+    loadCopy: ref.watch(reminderCopyProvider),
+    clock: ref.watch(clockProvider),
+  );
+  ref.onDispose(rebook.dispose);
+  return rebook;
+});
+
+/// Opens the route of a tapped notification, then rebooks now, on every
+/// change and on every resume (FR-011).
+final remindersProvider = FutureProvider<void>((ref) async {
+  final notifications = ref.watch(notificationServiceProvider);
+  final router = ref.watch(routerProvider);
+  final rebook = ref.watch(rebookRemindersProvider);
+  await notifications.initialize(onTap: router.go);
+  if (await notifications.launchRoute() case final route?) router.go(route);
+  rebook.start();
+  final lifecycle = AppLifecycleListener(onResume: () => unawaited(rebook()));
+  ref.onDispose(lifecycle.dispose);
+});

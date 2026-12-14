@@ -4,8 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../testing/fakes/fake_app.dart';
+
 Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: DatebookApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: fakeAppOverrides(), child: const DatebookApp()),
+  );
   await tester.pumpAndSettle();
 }
 
