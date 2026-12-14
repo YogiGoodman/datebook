@@ -1,5 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(const SizedBox.shrink());
+  runApp(const ProviderScope(child: SizedBox.shrink()));
 }
