@@ -63,12 +63,12 @@ DateValidation validateYearlyDate({required int month, required int day, require
 
 | Requirement or scenario | Test file | Test name |
 |---|---|---|
-| Story 1, 1 to 5 | `date_rules_test.dart` | `'next occurrence: …'` one per scenario |
-| Story 1, exhaustive | `date_rules_test.dart` | `'every start day from 2024 to 2032 gives a valid next date'`, for every month and day, against an oracle that walks the calendar backwards and never calls `nextOccurrence` |
-| Story 2, 1 to 4 | `date_rules_test.dart` | `'count: …'` |
-| Story 3, 1 | `local_date_test.dart` | `'daysUntil is whole days across a daylight saving change'`, asserted for any zone; CI runs it under `America/Los_Angeles`, whose clocks change on the same day as New York's |
-| Story 3, 2 | `local_date_test.dart` | `'daysUntil today is 0'` |
-| Story 4, 1 to 4 | `date_validation_test.dart` | `'validation: …'` |
+| Story 1, 1 to 5 | `date_rules_test.dart` | `'S1.n next occurrence: …'` one per scenario |
+| Story 1, exhaustive | `date_rules_test.dart` | `'SC-002 every start day from 2024 to 2032 gives the right next date'`, for every month and day, against an oracle that walks the calendar backwards and never calls `nextOccurrence` |
+| Story 2, 1 to 4 | `date_rules_test.dart` | `'S2.n count: …'` |
+| Story 3, 1 | `local_date_test.dart` | `'S3.1 daysUntil is whole days across a daylight saving change'`, asserted for any zone; CI runs it under `America/Los_Angeles`, whose clocks change on the same day as New York's |
+| Story 3, 2 | `local_date_test.dart` | `'S3.2 daysUntil today is 0'` |
+| Story 4, 1 to 4 | `date_validation_test.dart` | `'S4.n validation: …'` |
 | Edge: centuries | `date_rules_test.dart` | `'2100 is not a leap year and 2000 was'` |
 
 ## Risks

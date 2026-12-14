@@ -1,16 +1,10 @@
-// Enforces the layer rules in docs/architecture/overview.md#layers (C5) and
-// the DateTime.now ban in docs/guides/date-and-time.md (C4).
-//
-// When a rule here changes, the overview's table changes in the same commit.
-
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Platform plugin packages. Extend this list when a plugin is added.
+/// Add every platform plugin here when it is added to `pubspec.yaml`.
 const plugins = <String>[];
 
-/// A layer rule: files under [path] may only import what [allows] accepts.
 typedef LayerRule = ({String path, bool Function(String import) allows});
 
 bool _startsWithAny(String import, List<String> prefixes) =>
@@ -25,7 +19,6 @@ final rules = <LayerRule>[
     allows: (i) => _startsWithAny(i, ['dart:', 'package:datebook/utils/']),
   ),
   (
-    // The pure domain core. Use cases have their own rule below.
     path: 'lib/domain/',
     allows: (i) => _startsWithAny(i, [
       'dart:core',
@@ -76,7 +69,6 @@ final rules = <LayerRule>[
   ),
 ];
 
-/// The most specific rule for [path], or null if no rule applies.
 LayerRule? ruleFor(String path) {
   LayerRule? best;
   for (final rule in rules) {
@@ -90,7 +82,6 @@ LayerRule? ruleFor(String path) {
 
 final _directive = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''');
 
-/// Imports and exports in [source].
 List<String> importsOf(String source) => [
   for (final line in source.split('\n'))
     if (_directive.firstMatch(line) case final match?) match.group(1)!,
