@@ -36,4 +36,4 @@ flutter test test/domain/dates/date_rules_test.dart        # one file
 - Never add a package without an entry in `docs/architecture/decisions.md`.
 - Add or update tests with every behaviour change; a bug fix starts with a failing test (C12).
 - Update the spec and docs in the same change as the behaviour (C6).
-- Commits: `area: imperative summary`, body says why, one logical change each. See [`CONTRIBUTING.md`](CONTRIBUTING.md#commits).
+- One logical change per pull request; it is squash-merged into one commit. Title `area: imperative summary`, description says why. See [`CONTRIBUTING.md`](CONTRIBUTING.md#the-commit-on-main).

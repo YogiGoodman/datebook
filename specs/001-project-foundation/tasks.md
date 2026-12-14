@@ -2,7 +2,7 @@
 
 **Plan:** [plan.md](plan.md)
 
-Each task is one commit. `[P]` marks a task that can be done in parallel with the one before.
+Each task was one branch commit; the pull request is squash-merged. `[P]` marks a task that can be done in parallel with the one before.
 
 ## Setup
 

@@ -24,7 +24,7 @@ Folders are numbered in the order they are planned, with a short kebab-case name
 |---|---|---|---|
 | 1. Specify | `spec.md` | Owner, with any agent | Stories, scenarios and requirements are written; no `[NEEDS CLARIFICATION]` markers remain; status is **Accepted** |
 | 2. Plan | `plan.md` | Whoever builds it | Every requirement maps to files and tests; any new package has a decision entry |
-| 3. Tasks | `tasks.md` | Whoever builds it | Tasks are small enough to be one commit each, in dependency order |
+| 3. Tasks | `tasks.md` | Whoever builds it | Tasks are small steps in dependency order; a spec with many tasks is built in several pull requests |
 | 4. Build | Code and tests | Whoever builds it | Every task ticked, every acceptance scenario has a passing test, status is **Done** |
 
 Steps 1 to 3 can land in one pull request for a small feature. A spec is merged on its own before its code, so the review of the "what" is separate from the review of the "how".
