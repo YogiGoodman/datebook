@@ -1,0 +1,59 @@
+# 007. Card editor
+
+**Status:** Draft · **Milestone:** M3 · **Depends on:** 003, 005
+
+Adding and editing a card in four taps or fewer: a name and a date are all it needs ([journey 4](../../docs/reference/ux-decision-log.md#journeys), D30, D31, D50 to D53, D70). This spec also asks for notification permission at the right moment (D32, D35).
+
+## User stories
+
+### Story 1: Add a birthday (P1)
+
+**Acceptance scenarios**
+
+1. **Given** Coming up, **when** the person taps +, types "Mum", taps Add the date, picks 10 December and taps Save, **then** a birthday card for Mum is saved and slides into its place in the stack with the save haptic.
+2. **Given** the editor with no name or no date, **when** shown, **then** Save is dimmed at 40% and announced as dimmed.
+3. **Given** a new card, **when** the editor opens, **then** the kind is Birthday, the colour is picked for the person, the circle is No circle and the year is empty (D52).
+4. **Given** the date picker, **when** shown, **then** it is the platform's own (iOS wheel, Material picker) and the year is optional (D30).
+
+### Story 2: Anniversaries for two, and "In memory" (P1)
+
+**Acceptance scenarios**
+
+1. **Given** kind Anniversary, **when** the editor shows, **then** it offers a second person, chosen from existing people or typed as new.
+2. **Given** Sam and Leah on one anniversary, **when** saved, **then** one card "Sam & Leah" exists (D70).
+3. **Given** kind "In memory", **when** chosen, **then** the preview shows no age or celebratory words and the day-before nudge defaults off.
+
+### Story 3: Edit and delete (P1)
+
+**Acceptance scenarios**
+
+1. **Given** an existing card, **when** Edit is chosen and the date changed and saved, **then** the card moves to its new place and reminders are rebooked.
+2. **Given** Delete in the editor, **when** confirmed, **then** the occasion is deleted and the person remains if they have other dates (spec 003 story 4).
+
+### Story 4: Ask for notifications at the right moment (P1)
+
+**Acceptance scenarios**
+
+1. **Given** the first card ever is saved, **when** the editor closes, **then** one card explains "Get one quiet note a week before each month starts" with Turn on and Not now; Turn on shows the system prompt (D32, D35).
+2. **Given** the person chose Not now or declined, **when** later cards are saved, **then** the explanation never shows again (`notifications.explained`).
+
+### Story 5: Photo, notes, nudge and colour (P2)
+
+**Acceptance scenarios**
+
+1. **Given** the sphere, **when** tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x and saved in the app's photos folder.
+2. **Given** the day-before toggle, **when** turned on, **then** the person's `remindDayBefore` is saved and a nudge is booked.
+3. **Given** the colour swatches, **when** one is tapped, **then** the card preview changes colour live.
+
+## Edge cases
+
+- 29 February with a non-leap year is rejected at the picker with a message (spec 002).
+- The keyboard never resizes the layout; the card moves by the keyboard's height (D31).
+- Leaving with unsaved changes asks to discard them.
+
+## Requirements
+
+- **FR-001**: The editor MUST be a sheet at `/card/new` and `/card/:occasionId/edit`, with an optional `circleId` query that pre-fills the circle.
+- **FR-002**: Save MUST call `CardRepository.saveCard` once, so person, date and membership are one transaction.
+- **FR-003**: A new card's colour MUST be the palette colour least used so far, ties broken in palette order.
+- **FR-004**: Every field MUST have a screen reader label and the sheet MUST pass the screen checklist.
