@@ -44,11 +44,35 @@ The base is [Effective Dart](https://dart.dev/effective-dart) (style, documentat
 - Never catch `Object` or `Exception` without turning it into an `Err` the UI shows or a test asserts on.
 - User-facing errors come from ARB messages and always say what the person can do next.
 
-## Comments and documentation
+## Comments
 
-- Every public declaration in `lib/domain/` and `lib/data/` has a `///` doc comment that says what it does and any rule it follows, citing the decision or spec (`D71`, `FR-004`). Comments say why, not what.
-- No commented-out code, no `TODO` without an issue or spec task number: `// TODO(#12): ...`.
-- Each source file starts with its imports; no file header banners or licence blocks.
+The specs, plans and decision records hold the reasoning. The code holds the code. A comment is the exception, written only when a careful reader would otherwise get something wrong. This follows the [Linux kernel](https://www.kernel.org/doc/html/latest/process/coding-style.html#commenting) ("never try to explain how your code works in a comment"), the Flutter repository's [avoid useless documentation](https://github.com/flutter/flutter/blob/master/docs/contributing/Style-guide-for-Flutter-repo.md#avoid-useless-documentation) and [refactor the code when the documentation would be incomprehensible](https://github.com/flutter/flutter/blob/master/docs/contributing/Style-guide-for-Flutter-repo.md#refactor-the-code-when-the-documentation-would-be-incomprehensible), and Effective Dart's [avoid redundancy with the surrounding context](https://dart.dev/effective-dart/documentation#avoid-redundancy-with-the-surrounding-context).
+
+### Before writing one
+
+1. Can a better name, type or smaller function say it? Do that instead.
+2. Is it already in a spec, plan or decision? Cite the id (`D71`, `FR-004`, `A12`) and stop.
+3. Would a reader who knows Dart and has read the spec get it wrong without it? Only then write it.
+
+### Doc comments (`///`)
+
+- Only where they add what the name and signature don't: a rule, a unit, an edge case, when it returns null, or the decision it follows. Most declarations need none. Datebook is an app, not a published package, so `public_member_api_docs` stays off.
+- One sentence, two at most. Start it as [Effective Dart](https://dart.dev/effective-dart/documentation#doc-comments) says: a noun phrase for types and values, "Whether" for booleans, a third-person verb for functions.
+- No restating the name ("The year." on `year`), no parameter lists, no code samples, no Markdown headings.
+
+### Inside a function
+
+None, except one line warning about something surprising that the code can't make obvious, such as a platform bug, with its link.
+
+### Never
+
+- Commented-out code, or a history of the code ("was X, now Y", "fixed by"). Git has the history.
+- Banners, dividers, section headers, file headers or licence blocks.
+- Notes to a reviewer or agent, step narration ("Step 1", "Now we…"), questions, or author names.
+- A `TODO` without an issue or task: `// TODO(#12): ...`.
+- Comments inside a test case. Its name says what it checks and which scenario (`'S1.3 29 February is 28 February in 2027'`).
+
+`// ignore:` needs its reason on the same line. ARB `@` descriptions are for translators and are always written.
 
 ## Imports
 

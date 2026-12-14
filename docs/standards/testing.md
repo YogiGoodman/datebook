@@ -1,6 +1,6 @@
 # Testing standards
 
-Tests are how Datebook proves each spec's acceptance criteria. Every acceptance scenario in a spec maps to at least one test, and the test's name says which (`FR-004`, `SC-002`, or the scenario's number). The approach follows the Flutter [testing recommendations](https://docs.flutter.dev/app-architecture/recommendations#testing) and [Compass](https://github.com/flutter/samples/tree/main/compass_app/app/test).
+Tests are how Datebook proves each spec's acceptance criteria. Every acceptance scenario in a spec maps to at least one test, and the test's name says which (`FR-004`, `SC-002`, or `S1.3` for story 1, scenario 3). The approach follows the Flutter [testing recommendations](https://docs.flutter.dev/app-architecture/recommendations#testing) and [Compass](https://github.com/flutter/samples/tree/main/compass_app/app/test).
 
 ## The suite
 
