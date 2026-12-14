@@ -1,0 +1,91 @@
+# Design system
+
+Every visual value in Datebook is a token, and every token traces to a decision in the [UX decision log](../reference/ux-decision-log.md#decision-log) (C7). This page is the index from decision to code: what each token is called in `lib/ui/core/themes/` and where its value comes from. When a value changes, it changes in the decision log first, then here, then in code, in one pull request.
+
+The card looks the same on every platform. Everything the operating system owns (back navigation, scrolling physics, pickers, menus, sheets, notifications) behaves the way that platform does ([platform strategy](../reference/ux-decision-log.md#platform-strategy)).
+
+## Colour
+
+`AppColors` holds the page and ink colours. `CardPalette` holds the seven card colour pairs; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log)).
+
+| Name | Light card | Light ink | Dark card | Dark ink |
+|---|---|---|---|---|
+| `peach` | `#F7D0AE` | `#4A2310` | `#5A3320` | `#FBE3D2` |
+| `butter` | `#F3E1B3` | `#3E2C06` | `#4E3F17` | `#F8EDCB` |
+| `sage` | `#CFE5CC` | `#1C3A1A` | `#26402A` | `#DDEFD9` |
+| `mint` | `#CBE6E3` | `#0F3532` | `#1E4441` | `#D6F0EC` |
+| `sky` | `#C9DBF2` | `#16304F` | `#233A5C` | `#DCE8F8` |
+| `lilac` | `#E1D3F1` | `#30184F` | `#3B2A57` | `#EAE0F7` |
+| `rose` | `#F4D3DE` | `#4A1528` | `#5A2638` | `#F9E0E8` |
+
+Rules:
+
+- Secondary text is ink at 75% alpha; with Increase Contrast it is full ink. Every pair passes WCAG AA in both themes; the measured ratios are in the [colour table](../reference/ux-decision-log.md#type-colour-themes-shape-and-depth) ([D04](../reference/ux-decision-log.md#decision-log), [D05](../reference/ux-decision-log.md#decision-log)).
+- The app follows the system light or dark setting ([D07](../reference/ux-decision-log.md#decision-log)). The iOS dark background is pure black ([D08](../reference/ux-decision-log.md#decision-log)); Android uses Material's dark surface.
+- No wallpaper-based dynamic colour ([D09](../reference/ux-decision-log.md#decision-log)).
+- The closing card uses the page neutral `#FBFAF7`, dark `#1C1C1E` ([D64](../reference/ux-decision-log.md#decision-log)).
+- Colour never carries meaning alone: a circle mark is a dot plus the circle's name ([D61](../reference/ux-decision-log.md#decision-log)).
+
+## Type
+
+`AppTypography` uses the system font (SF Pro on Apple, Roboto on Android; [D01](../reference/ux-decision-log.md#decision-log)). Sizes are logical points and scale with the person's text setting up to 200% ([D03](../reference/ux-decision-log.md#decision-log)).
+
+| Token | Size | Weight | Used for |
+|---|---|---|---|
+| `cardName` | 40 | Bold, tight tracking | The name on a card; wraps to two lines |
+| `cardMeaning` | 22 | Bold | "Turns 60" |
+| `cardDetail` | 15 | Semibold or regular | Countdown and detail line |
+| `dateTileDay` | 30 | Bold | Day number in the date tile |
+| `dateTileMonth` | 12 | Bold, uppercase, +12% tracking | Month in the date tile; the smallest text ([D02](../reference/ux-decision-log.md#decision-log)) |
+| `screenTitle` | 28 | Bold | Screen titles |
+
+## Space, size and shape
+
+| Token group | Values | Source |
+|---|---|---|
+| `AppSpacing` | 8-point grid with 4-point half steps: `xs` 4, `s` 8, `m` 16, `l` 24, `xl` 32 | [D18](../reference/ux-decision-log.md#decision-log) |
+| `AppSizes.minTarget` | 48 × 48 with 8 between targets | [D17](../reference/ux-decision-log.md#decision-log) |
+| `AppRadii` | `card` 32, `tile` 16, `sheet` 24 (top corners), controls fully round | [D10](../reference/ux-decision-log.md#decision-log) |
+| `AppShadows.card` | One shadow, 24 blur, 12% opacity | [D12](../reference/ux-decision-log.md#decision-log) |
+| `AppSizes.cardMaxWidth` | 430 | [D73](../reference/ux-decision-log.md#decision-log), [D74](../reference/ux-decision-log.md#decision-log) |
+| `AppSizes.cardMargin` | 28 each side on compact windows | [D73](../reference/ux-decision-log.md#decision-log) |
+| `AppSizes.sphere` | 196 on phones, shrinking at large text sizes | [The card](../reference/ux-decision-log.md#the-card) |
+
+Window size classes come from one helper: compact under 600, medium 600 to 840, expanded 840 and above ([D15](../reference/ux-decision-log.md#decision-log)).
+
+## Motion
+
+`AppMotion` holds every duration, curve and spring. Gestures use springs; the app's own movements use Material easing; Reduce Motion turns both into 150ms cross-fades ([D19](../reference/ux-decision-log.md#decision-log) to [D23](../reference/ux-decision-log.md#decision-log)).
+
+| Token | Value | Used for |
+|---|---|---|
+| `settle` | Spring, 0.35s, bounce 0.1 | Next card settling after a swipe |
+| `returnToRest` | Spring, 0.30s, bounce 0 | Card returning after a cancelled swipe |
+| `expand` | Spring, 0.45s, bounce 0 | Card opening into its detail |
+| `enter` | `Easing.emphasizedDecelerate` | Sheets and banners appearing |
+| `exit` | `Easing.emphasizedAccelerate` | Sheets and banners leaving |
+| `press` | `Durations.short2` (100ms) | Press scale to 0.98 ([D24](../reference/ux-decision-log.md#decision-log)) |
+| `fade` | `Durations.short3` (150ms) | Reduce Motion cross-fades |
+| `tint` | `Durations.short4` (200ms) | Background tint following the front card |
+| `riffle` | Under 0.45s total, 160ms per card, 55ms apart | Back to today ([D65](../reference/ux-decision-log.md#decision-log)) |
+
+Springs are built with `SpringDescription.withDurationAndBounce`, so the numbers match the log directly.
+
+## Haptics
+
+`AppHaptics` exposes four moments and nothing else ([D29](../reference/ux-decision-log.md#decision-log), [D76](../reference/ux-decision-log.md#decision-log)): swipe threshold, card saved, selection ticked, riffle landed. Presses, scrolling and screen changes get none.
+
+## Components
+
+Shared components live in `lib/ui/core/ui/`. Each has a golden test in light, dark and at 200% text.
+
+| Component | What it is | Decisions |
+|---|---|---|
+| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70 |
+| `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue | D05 |
+| `DateTile` | Month over day | D02 |
+| `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 |
+| `ClosingCard` | "That's everyone for the next 12 months" and Back to today | D63, D64 |
+| `EmptyCard` | One label, one line, one primary and at most one secondary action | D48 |
+| `PageDots` | Dots, or "3 of 48" past seven cards; tapping either side moves | D28, D57, D72 |
+| `SegmentedSwitch` | Coming up \| Circles; Cupertino on iOS, Material on Android | D59 |
