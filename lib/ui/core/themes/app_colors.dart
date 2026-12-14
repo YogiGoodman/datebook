@@ -1,28 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Page and text colours (docs/design/design-system.md#colour).
+/// Page and ink colours (D08, D64).
 abstract final class AppColors {
-  /// The page's light neutral (D64).
   static const pageLight = Color(0xFFFBFAF7);
-
-  /// The page's dark neutral on Android (D64).
   static const pageDark = Color(0xFF1C1C1E);
-
-  /// The page's dark background on iOS: pure black (D08).
   static const pageDarkIOS = Color(0xFF000000);
-
-  /// Text on the light page: the dark neutral.
   static const inkOnPageLight = Color(0xFF1C1C1E);
-
-  /// Text on the dark page: the light neutral.
   static const inkOnPageDark = Color(0xFFFBFAF7);
-
-  /// Secondary text is ink at 75% alpha; full ink with Increase Contrast.
   static const secondaryInkAlpha = 0.75;
 }
 
-/// One card colour: a fill and an ink colour for each theme (D06).
 @immutable
+/// A card fill and ink for each theme (D06).
 final class CardSwatch {
   const CardSwatch({
     required this.name,
@@ -32,24 +21,21 @@ final class CardSwatch {
     required this.inkDark,
   });
 
-  /// The stored name, as in `people.color` (data model).
+  /// As stored in `people.color`.
   final String name;
   final Color light;
   final Color inkLight;
   final Color dark;
   final Color inkDark;
 
-  /// The fill for [brightness].
   Color fill(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 
-  /// The ink for [brightness].
   Color ink(Brightness brightness) =>
       brightness == Brightness.dark ? inkDark : inkLight;
 }
 
-/// The seven tested card colours. Every pair passes WCAG AA in both themes
-/// (D04, D05); measured ratios are in the UX decision log's colour table.
+/// Every pair passes WCAG AA in both themes (D04, D05).
 abstract final class CardPalette {
   static const peach = CardSwatch(
     name: 'peach',
@@ -101,6 +87,6 @@ abstract final class CardPalette {
     inkDark: Color(0xFFF9E0E8),
   );
 
-  /// In palette order, which is also the tie-break order for new cards.
+  /// Also the tie-break order for a new card's colour.
   static const values = [peach, butter, sage, mint, sky, lilac, rose];
 }

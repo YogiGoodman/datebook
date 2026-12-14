@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The app shell: themes, localisations and the router.
 class DatebookApp extends ConsumerWidget {
   const DatebookApp({super.key});
 

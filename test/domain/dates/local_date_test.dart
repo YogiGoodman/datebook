@@ -69,9 +69,6 @@ void main() {
     });
 
     test('addDays steps one day across daylight saving changes', () {
-      // US clocks change on 14 March and 7 November 2027; UK on 28 March and
-      // 31 October. CI runs this under UTC, Pacific/Kiritimati and
-      // America/Los_Angeles.
       expect(
         const LocalDate(2027, 3, 13).addDays(1),
         const LocalDate(2027, 3, 14),
@@ -90,8 +87,7 @@ void main() {
       );
     });
 
-    test('daysUntil is whole days across a daylight saving change', () {
-      // Story 3, scenario 1.
+    test('S3.1 daysUntil is whole days across a daylight saving change', () {
       expect(
         const LocalDate(2027, 3, 8).daysUntil(const LocalDate(2027, 3, 15)),
         7,
@@ -102,8 +98,7 @@ void main() {
       );
     });
 
-    test('daysUntil today is 0', () {
-      // Story 3, scenario 2.
+    test('S3.2 daysUntil today is 0', () {
       const today = LocalDate(2026, 12, 14);
       expect(today.daysUntil(today), 0);
     });
@@ -124,7 +119,6 @@ void main() {
         day = day.addDays(1);
         steps++;
       }
-      // 9 years, 3 of them leap years.
       expect(steps, 9 * 365 + 3);
     });
   });

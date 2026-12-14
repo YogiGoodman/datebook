@@ -2,10 +2,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Light and dark themes built only from the design tokens (C7).
-///
-/// The app follows the system's light or dark setting (D07) and never uses
-/// wallpaper colours (D09).
+/// Follows the system light or dark setting (D07, D08, D09).
 abstract final class AppTheme {
   static ThemeData light() => _build(
     brightness: Brightness.light,
@@ -13,8 +10,6 @@ abstract final class AppTheme {
     ink: AppColors.inkOnPageLight,
   );
 
-  /// The dark theme. Pure black page on iOS (D08), the dark neutral
-  /// elsewhere.
   static ThemeData dark({required TargetPlatform platform}) => _build(
     brightness: Brightness.dark,
     page: platform == TargetPlatform.iOS

@@ -45,34 +45,29 @@ void main() {
   group('next occurrence', () {
     const today = LocalDate(2026, 12, 14);
 
-    test('next occurrence: a birthday today is today', () {
-      // Story 1, scenario 1.
+    test('S1.1 next occurrence: a birthday today is today', () {
       expect(nextOccurrence(12, 14, today), const LocalDate(2026, 12, 14));
     });
 
-    test('next occurrence: a birthday that has passed is next year', () {
-      // Story 1, scenario 2.
+    test('S1.2 next occurrence: a birthday that has passed is next year', () {
       expect(nextOccurrence(12, 10, today), const LocalDate(2027, 12, 10));
     });
 
-    test('next occurrence: 29 February is 28 February in 2027', () {
-      // Story 1, scenario 3.
+    test('S1.3 next occurrence: 29 February is 28 February in 2027', () {
       expect(
         nextOccurrence(2, 29, const LocalDate(2027, 1, 1)),
         const LocalDate(2027, 2, 28),
       );
     });
 
-    test('next occurrence: 29 February is 29 February in 2028', () {
-      // Story 1, scenario 4.
+    test('S1.4 next occurrence: 29 February is 29 February in 2028', () {
       expect(
         nextOccurrence(2, 29, const LocalDate(2028, 1, 1)),
         const LocalDate(2028, 2, 29),
       );
     });
 
-    test('next occurrence: 29 February after 1 March 2027 is in 2028', () {
-      // Story 1, scenario 5.
+    test('S1.5 next occurrence: 29 February after 1 March 2027 is in 2028', () {
       expect(
         nextOccurrence(2, 29, const LocalDate(2027, 3, 1)),
         const LocalDate(2028, 2, 29),
@@ -97,36 +92,34 @@ void main() {
       );
     });
 
-    test('every start day from 2024 to 2032 gives a valid next date', () {
-      // SC-002. For each month and day of a leap year, walk backwards from
-      // the end of 2033 remembering the last matching day seen, which is the
-      // next occurrence of every earlier start day. This oracle never calls
-      // nextOccurrence, so it checks it independently.
-      const first = LocalDate(2024, 1, 1);
-      const last = LocalDate(2032, 12, 31);
-      for (var month = 1; month <= 12; month++) {
-        for (var day = 1; day <= daysInMonth(2024, month); day++) {
-          LocalDate? expected;
-          for (
-            var date = const LocalDate(2033, 12, 31);
-            !date.isBefore(first);
-            date = date.addDays(-1)
-          ) {
-            if (_fallsOn(month, day, date)) expected = date;
-            if (date.isAfter(last)) continue;
-            final actual = nextOccurrence(month, day, date);
-            if (actual != expected) {
-              fail('$month-$day from $date: got $actual, expected $expected');
+    test(
+      'SC-002 every start day from 2024 to 2032 gives the right next date',
+      () {
+        const first = LocalDate(2024, 1, 1);
+        const last = LocalDate(2032, 12, 31);
+        for (var month = 1; month <= 12; month++) {
+          for (var day = 1; day <= daysInMonth(2024, month); day++) {
+            LocalDate? expected;
+            for (
+              var date = const LocalDate(2033, 12, 31);
+              !date.isBefore(first);
+              date = date.addDays(-1)
+            ) {
+              if (_fallsOn(month, day, date)) expected = date;
+              if (date.isAfter(last)) continue;
+              final actual = nextOccurrence(month, day, date);
+              if (actual != expected) {
+                fail('$month-$day from $date: got $actual, expected $expected');
+              }
             }
           }
         }
-      }
-    });
+      },
+    );
   });
 
   group('count', () {
-    test('count: a birthday in 1966 turns 60 in 2026', () {
-      // Story 2, scenario 1.
+    test('S2.1 count: a birthday in 1966 turns 60 in 2026', () {
       expect(
         countAt(
           sinceYear: 1966,
@@ -137,8 +130,7 @@ void main() {
       );
     });
 
-    test('count: none without a year', () {
-      // Story 2, scenario 2.
+    test('S2.2 count: none without a year', () {
       expect(
         countAt(
           sinceYear: null,
@@ -149,8 +141,7 @@ void main() {
       );
     });
 
-    test('count: none in the starting year', () {
-      // Story 2, scenario 3.
+    test('S2.3 count: none in the starting year', () {
       expect(
         countAt(
           sinceYear: 2026,
@@ -161,8 +152,7 @@ void main() {
       );
     });
 
-    test('count: none for an "In memory" date', () {
-      // Story 2, scenario 4.
+    test('S2.4 count: none for an "In memory" date', () {
       expect(
         countAt(
           sinceYear: 1990,
@@ -185,15 +175,13 @@ void main() {
     });
 
     test('count: follows the occurrence, not today', () {
-      // Seen on 20 December 2026, a 10 January birthday already turns 60.
       final next = nextOccurrence(1, 10, const LocalDate(2026, 12, 20));
       expect(countAt(sinceYear: 1967, occurrence: next, isMemorial: false), 60);
     });
   });
 }
 
-/// Whether a yearly [month] and [day] is celebrated on [date], written out
-/// from the rule in the date and time guide rather than from the code.
+/// The guide's 29 February rule, written without [occurrenceInYear].
 bool _fallsOn(int month, int day, LocalDate date) {
   if (date.month != month) return false;
   if (date.day == day) return true;

@@ -34,6 +34,7 @@ flutter test test/domain/dates/date_rules_test.dart        # one file
 - Never edit generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`). Regenerate them.
 - Never change the database schema or the `.datebook` format without a migration and its test (C3).
 - Never add a package without an entry in `docs/architecture/decisions.md`.
+- Comment only what a reader would otherwise get wrong, in one or two lines; the reasoning lives in specs and decisions. See [comments](docs/standards/coding.md#comments).
 - Add or update tests with every behaviour change; a bug fix starts with a failing test (C12).
 - Update the spec and docs in the same change as the behaviour (C6).
 - One logical change per pull request; it is squash-merged into one commit. Title `area: imperative summary`, description says why. See [`CONTRIBUTING.md`](CONTRIBUTING.md#the-commit-on-main).

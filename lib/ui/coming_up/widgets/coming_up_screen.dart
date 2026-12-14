@@ -2,7 +2,7 @@ import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder for the Coming up stack, which spec 005 builds.
+/// Placeholder until spec 005.
 class ComingUpScreen extends StatelessWidget {
   const ComingUpScreen({super.key});
 
