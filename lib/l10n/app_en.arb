@@ -622,5 +622,17 @@
   "photoFailed": "Couldn't add that photo",
   "@photoFailed": {
     "description": "Shown briefly when a picked photo couldn't be saved."
+  },
+  "editorWhen": "{detail} · {date}",
+  "@editorWhen": {
+    "description": "The editor header's second line: the card's small line, such as Birthday · Tuesday, then the date, such as 15 December.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

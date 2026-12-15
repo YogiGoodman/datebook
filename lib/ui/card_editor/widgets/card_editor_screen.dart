@@ -11,6 +11,7 @@ import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/card_editor/view_models/card_editor_view_model.dart';
 import 'package:datebook/ui/card_editor/widgets/date_field.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
+import 'package:datebook/ui/card_editor/widgets/editor_header.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -18,11 +19,8 @@ import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
-import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/confirm.dart';
-import 'package:datebook/ui/core/ui/date_card.dart';
-import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,10 +138,48 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final entry = upcoming([
       OccasionCard(occasion: draft.toOccasion(), people: people),
     ], state.today).single;
-    return CardView.from(
-      entry,
-      const {},
-      photosDirectory: state.photosDirectory,
+    return CardView.from(entry, const {});
+  }
+
+  /// The card as it will be saved: its colour, photo, name, and what the
+  /// date means once there is one.
+  Widget _header(CardEditorState state) {
+    final strings = AppLocalizations.of(context);
+    final words = CardWords.of(context);
+    final draft = state.draft;
+    final names = [
+      for (final person in draft.people)
+        if (person.name.trim() case final name when name.isNotEmpty) name,
+    ];
+    final single = draft.people.length == 1;
+    final photoPath = single ? draft.people.first.photoPath : null;
+    final (month, day) = (draft.month, draft.day);
+    final List<String> lines;
+    if (month == null || day == null) {
+      lines = [
+        if (draft.kind == OccasionKind.other)
+          draft.label?.trim() ?? ''
+        else
+          words.kindName(draft.kind),
+      ];
+    } else {
+      final card = _preview(state)!;
+      lines = [
+        words.meaning(card),
+        strings.editorWhen(
+          words.detail(card),
+          words.editorDate(month, day, draft.year),
+        ),
+      ];
+    }
+    return EditorHeader(
+      names: joinNames(strings, names),
+      initials: CardWords.initials(names),
+      color: draft.color,
+      lines: lines,
+      photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
+      onPhoto: single ? () => unawaited(_choosePhoto()) : null,
+      photoLabel: photoPath == null ? strings.choosePhoto : strings.changePhoto,
     );
   }
 
@@ -191,27 +227,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Preview(
-                        child: switch (_preview(state)) {
-                          final card? => DateCard(card: card, sideBySide: true),
-                          null => _BlankCard(
-                            draft: draft,
-                            photosDirectory: state.photosDirectory,
-                          ),
-                        },
-                      ),
-                      if (draft.people.length == 1)
-                        Center(
-                          child: TextButton.icon(
-                            onPressed: () => unawaited(_choosePhoto()),
-                            icon: const Icon(Icons.photo_outlined),
-                            label: Text(
-                              draft.people.first.photoPath == null
-                                  ? strings.choosePhoto
-                                  : strings.changePhoto,
-                            ),
-                          ),
-                        ),
+                      _header(state),
                       const SizedBox(height: AppSpacing.m),
                       TextField(
                         controller: _name,
@@ -318,6 +334,8 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   }
 }
 
+/// Cancel, the title and Save in one bar (HIG Sheets); the title drops
+/// under the buttons only when the three can't share a line.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.title,
@@ -332,68 +350,83 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    // The title sits under the buttons, so all three fit at 200% text.
+    final cancel = TextButton(
+      onPressed: onCancel,
+      child: Text(strings.cancelButton),
+    );
+    final save = Opacity(
+      opacity: onSave == null ? AppColors.dimmedAlpha : 1,
+      child: TextButton(onPressed: onSave, child: Text(strings.saveButton)),
+    );
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: AppTypography.sheetTitle,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: TextButton(
-                  onPressed: onCancel,
-                  child: Text(strings.cancelButton),
-                ),
-              ),
-              Flexible(
-                child: Opacity(
-                  opacity: onSave == null ? AppColors.dimmedAlpha : 1,
-                  child: TextButton(
-                    onPressed: onSave,
-                    child: Text(strings.saveButton),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scaler = MediaQuery.textScalerOf(context);
+          final direction = Directionality.of(context);
+          final base = DefaultTextStyle.of(context).style;
+          final button = base.merge(Theme.of(context).textTheme.labelLarge);
+          // Each button is its label plus its padding on both sides.
+          double buttonWidth(String label) =>
+              lineWidth(label, button, scaler, direction) + AppSpacing.l;
+          final side = max(
+            buttonWidth(strings.cancelButton),
+            buttonWidth(strings.saveButton),
+          );
+          final titleWidth = lineWidth(
+            title,
+            base.merge(AppTypography.sheetTitle),
+            scaler,
+            direction,
+          );
+          final inline =
+              2 * side + titleWidth + 2 * AppSpacing.s <= constraints.maxWidth;
+          if (inline) {
+            return Row(
+              children: [
+                SizedBox(
+                  width: side,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: cancel,
                   ),
                 ),
+                Expanded(child: heading),
+                SizedBox(
+                  width: side,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: save,
+                  ),
+                ),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(child: cancel),
+                  Flexible(child: save),
+                ],
               ),
+              heading,
             ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
-            child: Semantics(
-              header: true,
-              child: Text(title, style: AppTypography.cardName),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
-}
-
-/// A miniature of the card, laid out at least as wide as a phone and
-/// scaled down to fit; the fields below carry the text at the reader's size.
-class _Preview extends StatelessWidget {
-  const _Preview({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: AppSizes.editorPreview,
-    child: LayoutBuilder(
-      builder: (context, constraints) => FittedBox(
-        fit: BoxFit.scaleDown,
-        child: SizedBox(
-          width: max(constraints.maxWidth, AppSizes.editorPreviewWidth),
-          height: AppSizes.editorPreview,
-          child: MediaQuery.withNoTextScaling(
-            child: ExcludeSemantics(child: child),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _DateButton extends StatelessWidget {
@@ -412,51 +445,6 @@ class _DateButton extends StatelessWidget {
     return Semantics(
       label: month == null ? null : strings.dateField,
       child: OutlinedButton(onPressed: onPressed, child: Text(text)),
-    );
-  }
-}
-
-/// The card before it has a date: its colour, initials and name.
-class _BlankCard extends StatelessWidget {
-  const _BlankCard({required this.draft, required this.photosDirectory});
-
-  final CardDraft draft;
-  final String photosDirectory;
-
-  @override
-  Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final swatch = CardPalette.of(draft.color);
-    final ink = swatch.ink(brightness);
-    final names = [for (final person in draft.people) person.name.trim()]
-      ..removeWhere((name) => name.isEmpty);
-    return CardSurface(
-      fill: swatch.fill(brightness),
-      ink: ink,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: Row(
-          children: [
-            FaceSphere(
-              initials: CardWords.initials(names),
-              photo: switch (draft.people) {
-                [DraftPerson(:final photoPath?)] =>
-                  '$photosDirectory/$photoPath',
-                _ => null,
-              },
-              colors: swatch.sphere(brightness),
-              size: AppSizes.sphereMin,
-            ),
-            const SizedBox(width: AppSpacing.m),
-            Expanded(
-              child: Text(
-                joinNames(AppLocalizations.of(context), names),
-                style: AppTypography.cardName.copyWith(color: ink),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
