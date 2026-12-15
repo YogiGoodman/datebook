@@ -99,7 +99,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `SegmentedSwitch` | Coming up \| Circles; Cupertino on iOS, Material on Android | D59 | 005 |
 | `CardHero` | The card growing into its detail and back: a straight flight on the expand spring | D20, D23 | 006 |
 | `CardActionsMenu` | The hold menu: system context menu on iOS, a Material menu at the finger elsewhere; Delete last and red | D62 | 006 |
-| `CardActionsRow` | Add to circle, Share and Delete at the bottom of the opened card; Edit sits at its top right, Close at its top left | D62, D94 | 006 |
+| `CardActionsRow` | Add to circle, Share and Delete at the bottom of the opened card; Edit sits at its top right, Close at its top left (✕ on iOS) | D62, D94, D96 | 006 |
 | `confirm` | The platform confirmation, red when destructive: an action sheet on iOS, a dialog on Android; used by Delete and Discard | D62, D90 | 007 |
 | `ChoiceField`, `FieldGroup`, `SwitchRow`, `DestructiveRow`, `FormColors`, `formDecoration` | The editor's form: grouped rows on both platforms (an inset grouped list on iOS, a rounded Material container on Android), each choice a row whose value opens the system menu, rows with a leading platform icon, switch rows, a centred red Delete row with no icon, and the form's surfaces and text levels; on iOS fields show placeholders, on Android floating labels | D89, D92, D95 | 007 |
 | `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 | 010 |
