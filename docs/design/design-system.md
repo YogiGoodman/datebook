@@ -6,22 +6,23 @@ The card looks the same on every platform. Everything the operating system owns 
 
 ## Colour
 
-`AppColors` holds the page and ink colours. `CardPalette` holds the seven card colour pairs; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88).
+`AppColors` holds the page and ink colours. `CardPalette` holds the seven card colour pairs; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88 and D91, all at HCT tone 30).
 
 | Name | Light card | Light ink | Dark card | Dark ink |
 |---|---|---|---|---|
-| `peach` | `#F7D0AE` | `#4A2310` | `#723310` | `#FBE3D2` |
-| `butter` | `#F3E1B3` | `#3E2C06` | `#5F4600` | `#F8EDCB` |
-| `sage` | `#CFE5CC` | `#1C3A1A` | `#214D2A` | `#DDEFD9` |
-| `mint` | `#CBE6E3` | `#0F3532` | `#01514D` | `#D6F0EC` |
-| `sky` | `#C9DBF2` | `#16304F` | `#1C4279` | `#DCE8F8` |
-| `lilac` | `#E1D3F1` | `#30184F` | `#482974` | `#EAE0F7` |
-| `rose` | `#F4D3DE` | `#4A1528` | `#731D40` | `#F9E0E8` |
+| `peach` | `#F7D0AE` | `#4A2310` | `#743411` | `#FBE3D2` |
+| `butter` | `#F3E1B3` | `#3E2C06` | `#5B4300` | `#F8EDCB` |
+| `sage` | `#CFE5CC` | `#1C3A1A` | `#24502C` | `#DDEFD9` |
+| `mint` | `#CBE6E3` | `#0F3532` | `#00504C` | `#D6F0EC` |
+| `sky` | `#C9DBF2` | `#16304F` | `#21467D` | `#DCE8F8` |
+| `lilac` | `#E1D3F1` | `#30184F` | `#553782` | `#EAE0F7` |
+| `rose` | `#F4D3DE` | `#4A1528` | `#7E2648` | `#F9E0E8` |
 
 Rules:
 
 - Secondary text is ink at 75% alpha; with Increase Contrast it is full ink. Every pair passes WCAG AA in both themes; the measured ratios are in the [colour table](../reference/ux-decision-log.md#type-colour-themes-shape-and-depth) ([D04](../reference/ux-decision-log.md#decision-log), [D05](../reference/ux-decision-log.md#decision-log)).
 - The app follows the system light or dark setting ([D07](../reference/ux-decision-log.md#decision-log)). The iOS dark background is pure black ([D08](../reference/ux-decision-log.md#decision-log)); Android uses Material's dark surface.
+- The editor uses the platforms' form colours and three text levels ([D92](../reference/ux-decision-log.md#decision-log)): on iOS Apple's elevated grouped backgrounds and `label`, `secondaryLabel` and `placeholderText`, resolved from `CupertinoColors` so they follow light, dark and Increase Contrast; on Android `onSurfaceVariant` (`secondaryLight` `#474747`, `secondaryDark` `#C6C6C6`), `outlineVariant` (`dividerLight` `#C6C6C6`, `dividerDark` `#474747`) and `surfaceContainerHighest` for filled fields.
 - No wallpaper-based dynamic colour ([D09](../reference/ux-decision-log.md#decision-log)).
 - The page uses the neutral `#FBFAF7` in light and `#1C1C1E` in dark on Android (`AppColors.pageLight`, `pageDark`), the same neutral as the closing card ([D64](../reference/ux-decision-log.md#decision-log)); text on the page is the opposite neutral (`inkOnPageLight`, `inkOnPageDark`). Derived from D64.
 - Colour never carries meaning alone: a circle mark is a dot plus the circle's name ([D61](../reference/ux-decision-log.md#decision-log)).
@@ -41,6 +42,8 @@ Rules:
 | `body` | 17 | Regular | Plain screens such as settings; Apple's default text size ([typography](../reference/ux-decision-log.md#type-colour-themes-shape-and-depth)) |
 
 "Tight tracking" on `cardName` is −2% of the size (−0.8); the date tile month's +12% is 1.44. Both derived from the log's wording.
+
+On iOS every other style uses Apple's SF Pro tracking for its size, from `AppTypography.appleTracking` (17pt −0.43, 15pt −0.23, 12pt 0), in place of Material's added letter spacing; Android keeps Material's ([D93](../reference/ux-decision-log.md#decision-log)).
 
 ## Space, size and shape
 
