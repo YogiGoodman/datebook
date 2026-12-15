@@ -8,6 +8,7 @@ Datebook is built spec first (C6) and changes reach `main` as small, reviewed, b
 2. **Branch from `main`.** Name it after the spec or the fix: `004-reminders`, `fix/leap-day-digest`, `docs/setup-android`.
 3. **Work through the tasks** in the spec's `tasks.md`, ticking them off as you go. Commit on the branch as often as helps you; those commits are squashed away.
    If the work needs to differ from the spec, its plan or a decision it cites, raise it with the owner before building it, never silently, and record the outcome in the spec or the decision log in the same pull request (C6).
+   A review suggestion is checked against the roadmap and the later specs first: if one already covers it, the reply points there and it waits for that spec (C1, C6).
 4. **Open a pull request** using the template. One pull request is one logical change, because it becomes one commit on `main`: one spec's slice, one fix, or one dependency bump. Under 400 changed lines of hand-written code is a good size; split anything much bigger into several pull requests.
 5. **Write the title and description as the commit message** (below). They are what `main` keeps.
 6. **Review.** The owner reviews every pull request. Continuous integration must be green.
