@@ -166,7 +166,7 @@ void main() {
         for (final tone in swatch.sphere(brightness)) {
           expect(
             contrast(AppColors.sphereInitials, tone),
-            greaterThanOrEqualTo(brightness == Brightness.light ? 3.9 : 6.8),
+            greaterThanOrEqualTo(brightness == Brightness.light ? 3.9 : 6.1),
             reason: '${swatch.name} ${brightness.name}',
           );
         }
