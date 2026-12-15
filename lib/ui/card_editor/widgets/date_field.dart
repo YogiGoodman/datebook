@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/domain/dates/date_rules.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
+import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/wheel_popup.dart';
 import 'package:intl/intl.dart';
@@ -11,8 +15,8 @@ typedef PickedDate = ({int month, int day, int? year});
 
 /// The platform's own date picker (D30). Without [withYear] only the month
 /// and day are kept, in a leap year so 29 February exists: iOS's two wheels,
-/// or on Android a Month and a Day menu, as Material's calendar can't hide
-/// its year (D99).
+/// or Android's Month and Day wheels, as Material's calendar can't hide its
+/// year (D99).
 Future<PickedDate?> pickDate(
   BuildContext context, {
   required LocalDate today,
@@ -161,7 +165,8 @@ class _MonthDayWheelsState extends State<_MonthDayWheels> {
   }
 }
 
-/// Android's month and day without a year: two Material menus in a dialog.
+/// Android's month and day without a year: a Month and a Day wheel in a
+/// dialog, as Android's own Contacts picks a birthday (D99).
 class _MonthDayDialog extends StatefulWidget {
   const _MonthDayDialog({required this.initial});
 
@@ -175,8 +180,29 @@ class _MonthDayDialog extends StatefulWidget {
 class _MonthDayDialogState extends State<_MonthDayDialog> {
   late var _month = widget.initial.month;
   late var _day = widget.initial.day;
+  late final _months = FixedExtentScrollController(initialItem: _month - 1);
+  late final _days = FixedExtentScrollController(initialItem: _day - 1);
 
   int get _year => widget.initial.year;
+
+  @override
+  void dispose() {
+    _months.dispose();
+    _days.dispose();
+    super.dispose();
+  }
+
+  void _setMonth(int month) {
+    final last = daysInMonth(_year, month);
+    setState(() {
+      _month = month;
+      _day = _day.clamp(1, last);
+    });
+    // A shorter month moves the day wheel onto its last day.
+    if (_days.hasClients && _days.selectedItem > last - 1) {
+      _days.jumpToItem(last - 1);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,53 +211,38 @@ class _MonthDayDialogState extends State<_MonthDayDialog> {
     final locale = Localizations.localeOf(context).toString();
     final names = DateFormat.MMMM(locale);
     final days = DateFormat.d(locale);
-    final last = daysInMonth(_year, _month);
     return AlertDialog(
       title: Text(strings.dateField),
-      content: Row(
-        spacing: AppSpacing.s,
-        children: [
-          Expanded(
-            flex: 3,
-            child: DropdownMenu<int>(
-              label: Text(strings.monthField),
-              initialSelection: _month,
-              expandedInsets: EdgeInsets.zero,
-              requestFocusOnTap: false,
-              onSelected: (month) => setState(() {
-                _month = month ?? _month;
-                _day = _day.clamp(1, daysInMonth(_year, _month));
-              }),
-              dropdownMenuEntries: [
-                for (var month = 1; month <= 12; month++)
-                  DropdownMenuEntry(
-                    value: month,
-                    label: names.format(DateTime(_year, month)),
-                  ),
-              ],
+      content: SizedBox(
+        width: AppSizes.materialWheelDialogWidth,
+        height: AppSizes.minTarget * AppSizes.materialWheelRows,
+        child: Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: _MaterialWheel(
+                label: strings.monthField,
+                controller: _months,
+                count: 12,
+                text: (index) => names.format(DateTime(_year, index + 1)),
+                selected: _month - 1,
+                onChanged: (index) => _setMonth(index + 1),
+              ),
             ),
-          ),
-          Expanded(
-            flex: 2,
-            child: DropdownMenu<int>(
-              // A new list when the month changes its length.
-              key: ValueKey(last),
-              label: Text(strings.dayField),
-              initialSelection: _day,
-              expandedInsets: EdgeInsets.zero,
-              requestFocusOnTap: false,
-              menuHeight: AppSizes.pickerHeight,
-              onSelected: (day) => setState(() => _day = day ?? _day),
-              dropdownMenuEntries: [
-                for (var day = 1; day <= last; day++)
-                  DropdownMenuEntry(
-                    value: day,
-                    label: days.format(DateTime(_year, _month, day)),
-                  ),
-              ],
+            Expanded(
+              flex: 2,
+              child: _MaterialWheel(
+                label: strings.dayField,
+                controller: _days,
+                count: daysInMonth(_year, _month),
+                text: (index) =>
+                    days.format(DateTime(_year, _month, index + 1)),
+                selected: _day - 1,
+                onChanged: (index) => setState(() => _day = index + 1),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -244,6 +255,80 @@ class _MonthDayDialogState extends State<_MonthDayDialog> {
           child: Text(material.okButtonLabel),
         ),
       ],
+    );
+  }
+}
+
+/// One Material wheel: the chosen row between two lines and in the main
+/// text colour, the rest fading, as Android's NumberPicker.
+class _MaterialWheel extends StatelessWidget {
+  const _MaterialWheel({
+    required this.label,
+    required this.controller,
+    required this.count,
+    required this.text,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String label;
+  final FixedExtentScrollController controller;
+  final int count;
+  final String Function(int index) text;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final line = Divider(
+      height: AppSizes.hairline,
+      thickness: AppSizes.hairline,
+      color: colors.outlineVariant,
+    );
+    return Semantics(
+      label: label,
+      value: text(selected),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ListWheelScrollView.useDelegate(
+            controller: controller,
+            itemExtent: AppSizes.minTarget,
+            diameterRatio: AppSizes.materialWheelDiameter,
+            physics: const FixedExtentScrollPhysics(),
+            onSelectedItemChanged: (index) {
+              unawaited(AppHaptics.selection());
+              onChanged(index);
+            },
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: count,
+              builder: (context, index) => Center(
+                child: Text(
+                  text(index),
+                  style: index == selected
+                      ? theme.textTheme.titleLarge!.copyWith(
+                          color: colors.onSurface,
+                        )
+                      : theme.textTheme.titleMedium!.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                ),
+              ),
+            ),
+          ),
+          IgnorePointer(
+            child: SizedBox(
+              height: AppSizes.minTarget,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [line, line],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

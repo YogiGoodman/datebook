@@ -117,11 +117,9 @@ Future<void> pickMaterial(
   required int day,
 }) async {
   if (find.byType(DatePickerDialog).evaluate().isEmpty) {
-    final menus = find.byType(DropdownMenu<int>);
-    final shown = tester.widget<DropdownMenu<int>>(menus.first);
-    final month = (shown.initialSelection! - 1 + monthsOn) % 12 + 1;
-    await pickMenu(tester, menus.first, monthNames[month - 1]);
-    await pickMenu(tester, find.byType(DropdownMenu<int>).last, '$day');
+    final month = wheel(tester, 0);
+    await turnWheel(tester, 0, (month.selectedItem + monthsOn) % 12);
+    await turnWheel(tester, 1, day - 1);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     return;
@@ -137,18 +135,17 @@ Future<void> pickMaterial(
   await tester.pumpAndSettle();
 }
 
-const monthNames = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', //
-  'August', 'September', 'October', 'November', 'December',
-];
+/// Android's month (0) or day (1) wheel without a year (D99).
+FixedExtentScrollController wheel(WidgetTester tester, int index) =>
+    tester
+            .widget<ListWheelScrollView>(
+              find.byType(ListWheelScrollView).at(index),
+            )
+            .controller!
+        as FixedExtentScrollController;
 
-Future<void> pickMenu(WidgetTester tester, Finder menu, String entry) async {
-  await tester.tap(menu);
-  await tester.pumpAndSettle();
-  final item = find.widgetWithText(MenuItemButton, entry).last;
-  await tester.ensureVisible(item);
-  await tester.pumpAndSettle();
-  await tester.tap(item);
+Future<void> turnWheel(WidgetTester tester, int index, int item) async {
+  wheel(tester, index).jumpToItem(item);
   await tester.pumpAndSettle();
 }
 
@@ -305,7 +302,7 @@ void main() {
       expect(find.text('Delete'), findsNothing);
     });
 
-    testWidgets('S1.4 Android: a Month and a Day menu, no year (D99)', (
+    testWidgets('S1.4 Android: Month and Day wheels, no year (D99)', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -315,11 +312,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DatePickerDialog), findsNothing);
-      expect(find.byType(DropdownMenu<int>), findsNWidgets(2));
+      expect(find.byType(ListWheelScrollView), findsNWidgets(2));
       expect(find.textContaining('202'), findsNothing);
+      // A real drag turns the month wheel, with the selection click.
+      haptics.clear();
+      await tester.drag(
+        find.byType(ListWheelScrollView).first,
+        const Offset(0, -AppSizes.minTarget * 1.2),
+      );
+      await tester.pumpAndSettle();
+      expect(wheel(tester, 0).selectedItem, 1);
+      expect(haptics, contains('HapticFeedbackType.selectionClick'));
       // February has a 29th, so it can be picked without a year.
-      await pickMaterial(tester, monthsOn: 1, day: 29);
+      await turnWheel(tester, 1, 28);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
       expect(find.text('February 29'), findsOneWidget);
+    });
+
+    testWidgets('S1.4 Android: the wheels keep their width as months change', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      final dialog = tester.getSize(find.byType(AlertDialog));
+
+      await turnWheel(tester, 0, 8);
+
+      expect(tester.getSize(find.byType(AlertDialog)), dialog);
     });
 
     testWidgets('S1.4 Android: with the year, Material\'s calendar', (
@@ -345,8 +367,8 @@ void main() {
       await tester.tap(find.text('Add the date'));
       await tester.pumpAndSettle();
 
-      await pickMenu(tester, find.byType(DropdownMenu<int>).last, '31');
-      await pickMenu(tester, find.byType(DropdownMenu<int>).first, 'April');
+      await turnWheel(tester, 1, 30);
+      await turnWheel(tester, 0, 3);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 

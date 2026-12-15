@@ -701,10 +701,10 @@
   },
   "monthField": "Month",
   "@monthField": {
-    "description": "Menu of months when picking a date without a year on Android."
+    "description": "Spoken name of the wheel of months when picking a date without a year on Android."
   },
   "dayField": "Day",
   "@dayField": {
-    "description": "Menu of days when picking a date without a year on Android."
+    "description": "Spoken name of the wheel of days when picking a date without a year on Android."
   }
 }
