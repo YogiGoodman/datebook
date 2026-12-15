@@ -259,9 +259,9 @@ class _EmptyStack extends StatelessWidget {
             Positioned.fromRect(
               rect: rect,
               child: EmptyCard(
-                title: strings.emptyTitle,
+                title: strings.welcomeTitle,
                 line: strings.emptyLine,
-                primaryLabel: strings.addCard,
+                primaryLabel: strings.startEmptyCard,
                 onPrimary: onAdd,
                 secondaryLabel: strings.importFromContacts,
               ),

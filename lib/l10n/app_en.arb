@@ -394,21 +394,21 @@
   "@backToToday": {
     "description": "Button on the closing card that goes back to the first card."
   },
-  "emptyTitle": "No dates yet",
-  "@emptyTitle": {
-    "description": "Title of the card shown when there are no cards at all."
+  "welcomeTitle": "Keep the dates that matter",
+  "@welcomeTitle": {
+    "description": "Title of the welcome, the card shown when there are no cards at all."
   },
   "emptyLine": "Add a birthday, an anniversary or a day to remember.",
   "@emptyLine": {
-    "description": "One line on the empty card, under its title."
+    "description": "One line on the welcome, under its title."
   },
-  "addCard": "Add a card",
-  "@addCard": {
-    "description": "Main button on the empty card."
+  "startEmptyCard": "Start with an empty card",
+  "@startEmptyCard": {
+    "description": "Main button on the welcome, which opens a new card in the editor."
   },
   "importFromContacts": "Import from Contacts",
   "@importFromContacts": {
-    "description": "Second button on the empty card, which reads dates from the phone's Contacts."
+    "description": "Second button on the welcome, which reads dates from the phone's Contacts."
   },
   "cardActionNext": "Next card",
   "@cardActionNext": {

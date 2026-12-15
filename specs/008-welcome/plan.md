@@ -17,9 +17,10 @@ Nothing asks for a permission at launch (story 1.3, D32). Today that is already 
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | The empty card's words and actions |
 | `lib/l10n/app_en.arb` | ui | `welcomeTitle`, `startEmptyCard` |
 | `ios/Runner/Base.lproj/LaunchScreen.storyboard` | platform | The view's background from the named colour |
-| `ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json` | platform | Light and dark launch colours |
+| `ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json` | platform | Light and dark launch colours; Flutter's empty `LaunchImage` goes |
 | `android/app/src/main/res/drawable/launch_background.xml`, `drawable-v21/launch_background.xml` | platform | The plain background |
 | `android/app/src/main/res/values/colors.xml`, `values-night/colors.xml` | platform | `launch_background` |
+| `android/app/src/main/res/values/styles.xml`, `values-night/styles.xml` | platform | `NormalTheme`, shown until Flutter's first frame, in the same colour |
 | `android/app/src/main/res/values-v31/styles.xml`, `values-night-v31/styles.xml` | platform | Android 12 splash background and no icon |
 | `android/app/src/main/res/drawable/splash_icon_none.xml` | platform | A transparent splash icon |
 | `test/platform/launch_screen_test.dart` | test | The launch colours match `AppColors` |
