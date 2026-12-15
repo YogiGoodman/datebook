@@ -8,7 +8,7 @@ import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -392,6 +392,36 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
+  });
+
+  group('a name never breaks mid-word', () {
+    for (final (size, scale) in [
+      (const Size(390, 844), 1.0),
+      (const Size(320, 568), 2.0),
+    ]) {
+      testWidgets('at ${size.width.toInt()} wide, ${scale}x', (tester) async {
+        const name = 'Featherstonehaughwolfeschlegelstein';
+        library = FakeLibrary();
+        addCard('long', name, month: 1, day: 10);
+        await pumpApp(tester, size: size, textScale: scale);
+        await openFront(tester);
+
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byType(CardDetailScreen),
+            matching: find.text(name),
+          ),
+        );
+        final lines = {
+          for (final box in paragraph.getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: name.length),
+          ))
+            box.top.round(),
+        };
+        expect(lines, hasLength(1));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('200% text on a small phone does not overflow', (tester) async {

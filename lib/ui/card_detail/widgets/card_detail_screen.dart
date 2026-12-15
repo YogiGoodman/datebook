@@ -13,6 +13,7 @@ import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:datebook/ui/core/ui/fitted_name.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -165,11 +166,12 @@ class _Header extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(
+                  // A word wider than the line shrinks instead of breaking.
+                  child: FittedName(
                     words.names(card),
-                    style: AppTypography.screenTitle.copyWith(
-                      color: palette.ink,
-                    ),
+                    style: DefaultTextStyle.of(context).style
+                        .merge(AppTypography.screenTitle)
+                        .copyWith(color: palette.ink),
                   ),
                 ),
                 Text(
