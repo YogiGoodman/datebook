@@ -8,6 +8,7 @@ import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/ids.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/person.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -28,6 +29,9 @@ abstract class CardEditorState with _$CardEditorState {
     /// Everyone on a card, by id.
     required Map<String, Person> people,
     required List<Circle> circles,
+
+    /// Where photos are, to show the draft's.
+    required String photosDirectory,
     required bool isNew,
   }) = _CardEditorState;
 
@@ -68,6 +72,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     final today = await ref.read(todayProvider.future);
     final cards = await ref.read(cardRepositoryProvider).loadCards();
     final circles = await ref.read(circlesProvider.future);
+    final photosDirectory = await ref.read(photoRepositoryProvider).directory();
     final people = {
       for (final card in cards)
         for (final person in card.people) person.id: person,
@@ -92,7 +97,11 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
             occasionId: editing.occasion.id,
             people: [
               for (final person in editing.people)
-                DraftPerson(id: person.id, name: person.name),
+                DraftPerson(
+                  id: person.id,
+                  name: person.name,
+                  photoPath: person.photoPath,
+                ),
             ],
             kind: editing.occasion.kind,
             color: editing.people.first.color,
@@ -108,6 +117,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
       today: today,
       people: people,
       circles: circles,
+      photosDirectory: photosDirectory,
       isNew: editing == null,
     );
   }
@@ -163,10 +173,51 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     (draft) => draft.copyWith(
       people: [
         draft.people.first,
-        DraftPerson(id: person.id, name: person.name),
+        DraftPerson(
+          id: person.id,
+          name: person.name,
+          photoPath: person.photoPath,
+        ),
       ],
     ),
   );
+
+  /// Photos picked here and not yet saved, removed if the editor is left.
+  final _picked = <String>[];
+
+  /// The system picker; the first person's photo, stored at 3x the sphere
+  /// (story 5.1). False when it failed.
+  Future<bool> choosePhoto() async {
+    final result = await ref
+        .read(photoRepositoryProvider)
+        .choose(maxSize: photoMaxSize);
+    if (result case Ok(value: final name?)) {
+      _picked.add(name);
+      edit(
+        (draft) => draft.copyWith(
+          people: [
+            draft.people.first.copyWith(photoPath: name),
+            ...draft.people.skip(1),
+          ],
+        ),
+      );
+    }
+    return result is Ok;
+  }
+
+  /// The sphere's largest size, at 3x.
+  static const photoMaxSize = AppSizes.sphere * 3;
+
+  /// Removes photos picked but not kept.
+  Future<void> discard() => _removePhotos(keep: null);
+
+  Future<void> _removePhotos({required String? keep}) async {
+    final photos = ref.read(photoRepositoryProvider);
+    for (final name in _picked) {
+      if (name != keep) await photos.delete(name);
+    }
+    _picked.clear();
+  }
 
   static DraftPerson _newPerson([String name = '']) =>
       DraftPerson(id: newId(), name: name);
@@ -182,13 +233,22 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
       today: today,
     );
     if (check.reason case final reason?) return Err(InvalidOccasion(reason));
-    return ref
+    final saved = await ref
         .read(cardRepositoryProvider)
         .saveCard(
           draft.toOccasion(),
           draft.toPeople(people, newColor: _newColor(people)),
           circleId: draft.circleId,
         );
+    if (saved is Ok) {
+      final photo = draft.people.first.photoPath;
+      final replaced = state.requireValue.original.people.first.photoPath;
+      await _removePhotos(keep: photo);
+      if (replaced != null && replaced != photo) {
+        await ref.read(photoRepositoryProvider).delete(replaced);
+      }
+    }
+    return saved;
   }
 
   Future<bool> delete() async =>

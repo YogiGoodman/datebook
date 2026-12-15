@@ -12,12 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../testing/builders/builders.dart';
 import '../../../../testing/fakes/fake_app.dart';
 import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fake_photo_repository.dart';
 import '../../../../testing/fakes/fixed_clock.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeLibrary library;
+  late FakePhotoRepository photos;
   late ProviderContainer container;
 
   const newCard = (occasionId: null, circleId: null);
@@ -26,6 +28,7 @@ void main() {
     overrides: [
       ...fakeAppOverrides(
         library: library,
+        photos: photos,
         clock: FixedClock(DateTime(2027, 1, 1, 12)),
       ),
       todayProvider.overrideWith(
@@ -47,6 +50,7 @@ void main() {
       container.read(cardEditorViewModelProvider(target)).requireValue;
 
   setUp(() {
+    photos = FakePhotoRepository();
     library = FakeLibrary()
       ..people['mum'] = aPerson(
         id: 'mum',
@@ -243,6 +247,59 @@ void main() {
 
       expect(stateOf(target).draft.people[1].id, 'leah');
       expect(stateOf(target).draft.people[1].name, 'Leah Brown');
+    });
+  });
+
+  group('photos (story 5.1)', () {
+    const target = (occasionId: 'mum-birthday', circleId: null);
+
+    test(
+      'a chosen photo is 3x the sphere and goes on the first person',
+      () async {
+        final viewModel = await open(target);
+        photos.next = 'new.jpg';
+
+        expect(await viewModel.choosePhoto(), isTrue);
+
+        expect(photos.maxSize, 588);
+        expect(stateOf(target).draft.people.first.photoPath, 'new.jpg');
+      },
+    );
+
+    test('a cancel changes nothing', () async {
+      final viewModel = await open(target);
+
+      expect(await viewModel.choosePhoto(), isTrue);
+      expect(stateOf(target).hasChanges, isFalse);
+    });
+
+    test(
+      'Save keeps the last pick and removes the others and the old',
+      () async {
+        library.people['mum'] = library.people['mum']!.copyWith(
+          photoPath: 'old.jpg',
+        );
+        final viewModel = await open(target);
+        photos.next = 'first.jpg';
+        await viewModel.choosePhoto();
+        photos.next = 'second.jpg';
+        await viewModel.choosePhoto();
+
+        await viewModel.save();
+
+        expect(library.people['mum']!.photoPath, 'second.jpg');
+        expect(photos.deleted, ['first.jpg', 'old.jpg']);
+      },
+    );
+
+    test('leaving without saving removes what was picked', () async {
+      final viewModel = await open(target);
+      photos.next = 'new.jpg';
+      await viewModel.choosePhoto();
+
+      await viewModel.discard();
+
+      expect(photos.deleted, ['new.jpg']);
     });
   });
 }

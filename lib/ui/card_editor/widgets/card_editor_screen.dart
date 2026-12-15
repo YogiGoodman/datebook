@@ -53,6 +53,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   }
 
   void _leave([String? savedId]) {
+    if (savedId == null) unawaited(_viewModel.discard());
     setState(() => _leaving = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) Navigator.of(context).pop(savedId);
@@ -105,6 +106,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     );
   }
 
+  Future<void> _choosePhoto() async {
+    final strings = AppLocalizations.of(context);
+    if (!await _viewModel.choosePhoto() && mounted) _say(strings.photoFailed);
+  }
+
   Future<void> _delete(CardEditorState state) async {
     final card = _preview(state);
     if (card == null) return;
@@ -134,7 +140,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final entry = upcoming([
       OccasionCard(occasion: draft.toOccasion(), people: people),
     ], state.today).single;
-    return CardView.from(entry, const {});
+    return CardView.from(
+      entry,
+      const {},
+      photosDirectory: state.photosDirectory,
+    );
   }
 
   @override
@@ -184,10 +194,25 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                       _Preview(
                         child: switch (_preview(state)) {
                           final card? => DateCard(card: card, sideBySide: true),
-                          null => _BlankCard(draft: draft),
+                          null => _BlankCard(
+                            draft: draft,
+                            photosDirectory: state.photosDirectory,
+                          ),
                         },
                       ),
-                      const SizedBox(height: AppSpacing.l),
+                      if (draft.people.length == 1)
+                        Center(
+                          child: TextButton.icon(
+                            onPressed: () => unawaited(_choosePhoto()),
+                            icon: const Icon(Icons.photo_outlined),
+                            label: Text(
+                              draft.people.first.photoPath == null
+                                  ? strings.choosePhoto
+                                  : strings.changePhoto,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: AppSpacing.m),
                       TextField(
                         controller: _name,
                         decoration: InputDecoration(
@@ -393,9 +418,10 @@ class _DateButton extends StatelessWidget {
 
 /// The card before it has a date: its colour, initials and name.
 class _BlankCard extends StatelessWidget {
-  const _BlankCard({required this.draft});
+  const _BlankCard({required this.draft, required this.photosDirectory});
 
   final CardDraft draft;
+  final String photosDirectory;
 
   @override
   Widget build(BuildContext context) {
@@ -413,6 +439,11 @@ class _BlankCard extends StatelessWidget {
           children: [
             FaceSphere(
               initials: CardWords.initials(names),
+              photo: switch (draft.people) {
+                [DraftPerson(:final photoPath?)] =>
+                  '$photosDirectory/$photoPath',
+                _ => null,
+              },
               colors: swatch.sphere(brightness),
               size: AppSizes.sphereMin,
             ),

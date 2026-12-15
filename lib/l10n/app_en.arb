@@ -610,5 +610,17 @@
   "explainNotNow": "Not now",
   "@explainNotNow": {
     "description": "Dismisses the notifications explanation for good."
+  },
+  "choosePhoto": "Choose a photo",
+  "@choosePhoto": {
+    "description": "Opens the system photo picker for the person's sphere."
+  },
+  "changePhoto": "Change photo",
+  "@changePhoto": {
+    "description": "Opens the system photo picker to replace the person's photo."
+  },
+  "photoFailed": "Couldn't add that photo",
+  "@photoFailed": {
+    "description": "Shown briefly when a picked photo couldn't be saved."
   }
 }

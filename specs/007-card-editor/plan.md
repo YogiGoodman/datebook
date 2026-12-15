@@ -22,7 +22,7 @@ PR D adds the photo picker:
 flutter pub add image_picker
 ```
 
-`image_picker` is the Flutter team's plugin for the system photo picker (Photos on iOS, the Android photo picker). It returns a file and resizes with `maxWidth`/`maxHeight`, so no image package is needed. Recorded as A21 in [decisions](../../docs/architecture/decisions.md). Photos are written by a `PhotoStore` service in `lib/data/services/photos/`, under the app's documents folder, so backups include them; the path is `photos/<personId>.jpg`, relative, as the data model says.
+`image_picker` is the Flutter team's plugin for the system photo picker (Photos on iOS, the Android photo picker). It returns a file and resizes with `maxWidth`/`maxHeight`, so no image package is needed. Recorded as A21 in [decisions](../../docs/architecture/decisions.md). A `PhotoPicker` service wraps it, and a `PhotoRepository` copies the picked file into the `photos` folder beside the database (Application Support) as `<uuid>.jpg`; `Person.photoPath` holds that file name only, as the data model says. A new file per pick means Cancel never loses the old photo: picks that aren't saved are removed when the editor is left, and a replaced photo is removed after Save.
 
 ## Files
 
@@ -43,7 +43,9 @@ flutter pub add image_picker
 | `lib/ui/coming_up/...`, `lib/ui/card_detail/...` | ui | Add (+) and Edit enabled; Coming up shows the saved card |
 | `lib/ui/core/ui/confirm.dart` | ui | `confirm(...)`: the platform alert shared by Delete and Discard |
 | `lib/ui/core/ui/card_actions.dart` | ui | `CardAction.edit` joins `enabledCardActions` |
-| `lib/data/services/photos/photo_store.dart` (PR D) | data | `PhotoStore`: pick, resize to 3x the sphere, save, delete |
+| `lib/data/services/photos/photo_picker.dart` (PR D) | data | `PhotoPicker`: the system picker, resized to 3x the sphere |
+| `lib/data/repositories/photos/photo_repository.dart` (PR D) | data | `PhotoRepository`: the folder, choose (pick and copy in), delete |
+| `lib/ui/core/ui/card_view.dart`, `face_sphere.dart` (PR D) | ui | `CardView.photo` for a one-person card; the sphere shows it, or the initials if it can't be read |
 | `lib/l10n/app_en.arb` | ui | The messages below |
 
 ## Types and signatures
@@ -53,7 +55,7 @@ flutter pub add image_picker
 @freezed
 abstract class DraftPerson with _$DraftPerson {
   /// [id] is an existing person's, or a new one made when the draft starts.
-  const factory DraftPerson({required String id, required String name}) = _DraftPerson;
+  const factory DraftPerson({required String id, required String name, String? photoPath}) = _DraftPerson;
 }
 
 @freezed
@@ -76,7 +78,7 @@ abstract class CardDraft with _$CardDraft {
   /// A name for everyone and a month and day (story 1.2).
   bool get isComplete;
   Occasion toOccasion();
-  /// Keeps an existing person's notes and photo; a new second person gets [newColor].
+  /// Keeps an existing person's notes; a new second person gets [newColor].
   List<Person> toPeople(Map<String, Person> existing, {required CardColor newColor});
 }
 
@@ -118,13 +120,14 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | `discardTitle`, `discardKeep`, `discardConfirm` | Discard your changes?, Keep editing, Discard |
 | `notALeapYear`, `yearOutOfRange`, `saveFailed` | {year} had no 29 February, and the other save failures |
 | `explainTitle`, `explainBody`, `explainTurnOn`, `explainNotNow` | Get one quiet note a week before each month starts, …, Turn on, Not now |
-| `choosePhoto` | Choose a photo |
+| `choosePhoto`, `changePhoto`, `photoFailed` | Choose a photo, Change photo, Couldn't add that photo |
 
 ## Decisions
 
 - **The live card is a preview above the fields.** Tapping parts of the card would need each part to be a target that fits at 200% text; plain fields under a preview are easier to reach, label and read (FR-004), and the card still changes as each field does. The preview is laid out at least 360pt wide and scaled down, without text scaling, because the fields carry the same words at the reader's size.
 - **The year is its own switch.** Neither platform picker can leave the year out on its own, so "Include the year" adds it. On Android the yearless picker shows the next leap year so 29 February exists; only the month and day are kept. A year that makes 29 February impossible is refused with a message (spec 002).
 - **Saving brings the card to the front.** Coming up jumps to the saved card, so the person sees it land; the sheet's own close carries the motion.
+- **A photo button under the card.** The card is a preview, so the sphere isn't a target; "Choose a photo" (or "Change photo") sits under it, labelled for screen readers. It applies to the first person and is hidden on an anniversary, whose sphere shows both people's initials.
 - **Editing a person edits them on every card.** Name, colour, photo and the nudge belong to the person (data model), so changing Mum's colour on her birthday changes her name-day card too. The editor says nothing about it; it's what people expect of a contact.
 - **Delete in the editor** reuses spec 006's confirmation and leaves the editor and the detail behind it.
 - **Circles can only be picked, not made,** until spec 010; with no circles the field shows No circle and nothing else. The field is for new cards only: a person can be in several circles, and moving or removing them belongs to Circles (spec 010), so editing a card leaves circles alone.
@@ -143,7 +146,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | Story 2 | screen test: second person chosen or typed; one "Sam & Leah" card; In memory words |
 | Story 3 | screen test: edit moves the card; Delete from the editor; discard confirmation |
 | Story 4 | `test/domain/use_cases/explain_notifications_test.dart` and the screen test: after a new card only, Turn on asks and rebooks, a decline books nothing, Not now, never again, 200% text |
-| Story 5 | screen test: colour live, the nudge saved; `photo_store_test.dart` with a fake picker (PR D) |
+| Story 5 | screen test: colour live, the nudge saved, a photo chosen, saved and discarded; view model test: 3x size, replaced and unsaved photos removed; `test/data/repositories/photos/photo_repository_test.dart` with a fake picker; `card_view_test.dart` (PR D) |
 | Edge cases | screen test: 29 February in a non-leap year refused; the keyboard moves the card, not the layout |
 | FR-004 | screen test: labels, tap targets, contrast, 200% text on 320 × 568 |
 

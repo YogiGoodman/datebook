@@ -137,3 +137,10 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** Material and Cupertino widgets moved out of the Flutter SDK into `material_ui` and `cupertino_ui`. `material_ui` already depends on `cupertino_ui`, but importing a package that isn't a direct dependency is a lint error. The segmented control on iOS is `CupertinoSlidingSegmentedControl` ([v1 plan](../reference/v1-architecture-plan.md#stacks-navigation-and-hints)).
 - **Decision.** Add [cupertino_ui](https://pub.dev/packages/cupertino_ui) (Flutter team) as a direct dependency, at the version `material_ui` already resolves.
 - **Consequences.** No new code enters the app; iOS-native controls (segmented control, later the hold menu) are available to `lib/ui/core/ui/`.
+
+### A21. image_picker for people's photos
+
+- **Context.** A person's sphere can show a photo (D05, spec 007 story 5). Picking one should use the system photo picker, which needs no library access, and the stored file should be no bigger than the sphere needs.
+- **Decision.** [image_picker](https://pub.dev/packages/image_picker) (Flutter team). It opens PHPicker on iOS and the Android photo picker, and resizes with `maxWidth`/`maxHeight`, so no image package is needed. It is wrapped by `PhotoPicker` in `lib/data/services/photos/` and used through `PhotoRepository`, which copies the picked file into the `photos` folder beside the database as `<uuid>.jpg` (data model). `requestFullMetadata: false` means iOS never asks for photo library permission; `NSPhotoLibraryUsageDescription` is still in `Info.plist` because App Store review requires it.
+- **Consequences.** Photos stay on the device and travel in backups and `.datebook` files with the rest of the data. Tests use a fake repository and a fake picker; picking a real photo is part of the device check.
+

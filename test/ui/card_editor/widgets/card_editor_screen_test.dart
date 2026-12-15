@@ -9,6 +9,7 @@ import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
+import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
@@ -21,11 +22,13 @@ import '../../../../testing/builders/builders.dart';
 import '../../../../testing/fakes/fake_app.dart';
 import '../../../../testing/fakes/fake_library.dart';
 import '../../../../testing/fakes/fake_notification_service.dart';
+import '../../../../testing/fakes/fake_photo_repository.dart';
 import '../../../../testing/fakes/fixed_clock.dart';
 
 late FakeLibrary library;
 late List<String> haptics;
 late FakeNotificationService notifications;
+late FakePhotoRepository photos;
 
 void addCard(String id, String person, {required int month, required int day}) {
   library
@@ -64,6 +67,7 @@ Future<ProviderContainer> pumpApp(
       overrides: fakeAppOverrides(
         library: library,
         notifications: notifications,
+        photos: photos,
         clock: FixedClock(DateTime(2027, 1, 1, 12)),
       ),
       child: const DatebookApp(),
@@ -153,6 +157,7 @@ void main() {
     haptics = [];
     // Story 4 turns this off to see the explanation.
     notifications = FakeNotificationService()..allowed = true;
+    photos = FakePhotoRepository();
     addCard('pat', 'Pat', month: 1, day: 5);
     addCard('sam', 'Sam', month: 2, day: 1);
   });
@@ -460,6 +465,51 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Sky')),
         isSemantics(isSelected: true, isButton: true),
       );
+    });
+
+    testWidgets('S5.1 a chosen photo shows on the card and is saved', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      photos.next = 'mum.jpg';
+
+      await tapInEditor(tester, find.text('Choose a photo'));
+
+      expect(
+        tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
+        '/photos/mum.jpg',
+      );
+      expect(find.text('Change photo'), findsOneWidget);
+      await nameAndDate(tester, 'Mum');
+      await save(tester);
+
+      final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
+      expect(mum.photoPath, 'mum.jpg');
+      expect(photos.deleted, isEmpty);
+    });
+
+    testWidgets('discarding removes the picked photo', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      photos.next = 'mum.jpg';
+      await tapInEditor(tester, find.text('Choose a photo'));
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+
+      expect(photos.deleted, ['mum.jpg']);
+    });
+
+    testWidgets('an anniversary for two has no photo button', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      await chooseKind(tester, 'Anniversary');
+
+      expect(find.text('Choose a photo'), findsNothing);
     });
 
     testWidgets('a new card can join an existing circle', (tester) async {

@@ -77,6 +77,7 @@ class DateCard extends StatelessWidget {
     );
     final sphere = FaceSphere(
       initials: CardWords.initials(card.names),
+      photo: card.photo,
       colors: swatch.sphere(brightness),
       size: sideBySide ? AppSizes.sphereMin : sphereSize,
     );

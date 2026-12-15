@@ -23,8 +23,8 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR D: photos (story 5.1)
 
-- [ ] T009 `photos: add the photo store` (A21, `image_picker`, resize, save) with fake-picker tests
-- [ ] T010 `card-editor: pick a photo from the sphere` with story 5.1 tests
+- [x] T009 `photos: add the photo store` (A21, `image_picker`, resize, save) with fake-picker tests
+- [x] T010 `card-editor: pick a photo from the sphere` with story 5.1 tests
 
 ## Polish
 

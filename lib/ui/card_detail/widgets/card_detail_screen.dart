@@ -153,6 +153,7 @@ class _Header extends StatelessWidget {
           ExcludeSemantics(
             child: FaceSphere(
               initials: CardWords.initials(card.names),
+              photo: card.photo,
               colors: CardPalette.of(card.color).sphere(brightness),
               size: AppSizes.sphereMin,
             ),

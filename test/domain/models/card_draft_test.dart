@@ -118,7 +118,26 @@ void main() {
       ]);
     });
 
-    test('an existing person keeps notes and photo', () {
+    test('the photo is the draft\'s, so it can change', () {
+      final people = draft
+          .copyWith(
+            people: const [
+              DraftPerson(id: 'p1', name: 'Mum', photoPath: 'new.jpg'),
+            ],
+          )
+          .toPeople({
+            'p1': const Person(
+              id: 'p1',
+              name: 'Mum',
+              color: CardColor.peach,
+              photoPath: 'old.jpg',
+            ),
+          }, newColor: CardColor.rose);
+
+      expect(people.single.photoPath, 'new.jpg');
+    });
+
+    test('an existing person keeps notes', () {
       final people = draft.toPeople({
         'p1': const Person(
           id: 'p1',
@@ -132,7 +151,6 @@ void main() {
       expect(people.single.name, 'Mum');
       expect(people.single.color, CardColor.sage);
       expect(people.single.notes, 'Tulips');
-      expect(people.single.photoPath, 'photos/p1.jpg');
     });
 
     test('a second person keeps their colour, or a new one gets newColor', () {

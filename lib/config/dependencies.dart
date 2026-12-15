@@ -5,10 +5,12 @@ import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/data/repositories/card/card_repository_drift.dart';
 import 'package:datebook/data/repositories/circle/circle_repository.dart';
 import 'package:datebook/data/repositories/circle/circle_repository_drift.dart';
+import 'package:datebook/data/repositories/photos/photo_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
+import 'package:datebook/data/services/photos/photo_picker.dart';
 import 'package:datebook/data/services/time_zone/time_zone_service.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/circle.dart';
@@ -23,6 +25,7 @@ import 'package:datebook/utils/clock.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
 
@@ -74,6 +77,16 @@ final circlesProvider = StreamProvider<List<Circle>>(
 
 final circlesByPersonProvider = StreamProvider<Map<String, List<Circle>>>(
   (ref) => ref.watch(circleRepositoryProvider).watchCirclesByPerson(),
+);
+
+final photoRepositoryProvider = Provider<PhotoRepository>(
+  (ref) =>
+      PhotoRepositoryLocal(PhotoPickerSystem(), getApplicationSupportDirectory),
+);
+
+/// Where photos are, to show them; read once, as it never moves.
+final photosDirectoryProvider = FutureProvider<String>(
+  (ref) => ref.watch(photoRepositoryProvider).directory(),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

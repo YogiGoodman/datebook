@@ -5,6 +5,7 @@ import 'fake_card_repository.dart';
 import 'fake_circle_repository.dart';
 import 'fake_library.dart';
 import 'fake_notification_service.dart';
+import 'fake_photo_repository.dart';
 import 'fake_reminder_copy.dart';
 import 'fake_settings_repository.dart';
 import 'fixed_clock.dart';
@@ -15,6 +16,7 @@ List<Override> fakeAppOverrides({
   FakeLibrary? library,
   FakeNotificationService? notifications,
   FixedClock? clock,
+  FakePhotoRepository? photos,
 }) {
   final store = library ?? FakeLibrary();
   final time = clock ?? FixedClock(DateTime(2026, 12, 14, 12));
@@ -23,6 +25,7 @@ List<Override> fakeAppOverrides({
     cardRepositoryProvider.overrideWithValue(FakeCardRepository(store, time)),
     circleRepositoryProvider.overrideWithValue(FakeCircleRepository(store)),
     settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository(store)),
+    photoRepositoryProvider.overrideWithValue(photos ?? FakePhotoRepository()),
     notificationServiceProvider.overrideWithValue(
       notifications ?? FakeNotificationService(),
     ),
