@@ -14,13 +14,13 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR B: the card and shared components (story 1, 4, 6)
 
-- [ ] T006 `deps: add cupertino_ui` with decision A20
-- [ ] T007 `themes: add stack, depth and haptic tokens` (`AppHaptics`, decision log rows D80 to D82)
-- [ ] T008 `ui: add the date tile, face sphere and circle mark` with goldens
-- [ ] T009 `ui: add the date card` with pressed, focused and compact-height states, goldens and 200% text
-- [ ] T010 [P] `ui: add the empty and closing cards` with goldens
-- [ ] T011 [P] `ui: add page dots and the segmented switch` with goldens
-- [ ] T012 `ui: size the card from the window` (`cardSize`) with story 6 tests
+- [x] T006 `deps: add cupertino_ui` with decision A20
+- [x] T007 `themes: add stack, depth and haptic tokens` (`AppHaptics`, decision log rows D80 to D83)
+- [x] T008 `ui: add the date tile, face sphere and circle mark` with goldens
+- [x] T009 `ui: add the date card` with pressed, focused and compact-height states, goldens and 200% text
+- [x] T010 [P] `ui: add the empty and closing cards` with goldens
+- [x] T011 [P] `ui: add page dots and the segmented switch` with goldens
+- [x] T012 `ui: size the card from the window` (`cardSize`) with story 6 tests
 
 ## PR C: the stack (stories 2 and 4)
 

@@ -1,0 +1,99 @@
+import 'package:datebook/domain/dates/local_date.dart';
+import 'package:datebook/domain/models/card_color.dart';
+import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/closing_card.dart';
+import 'package:datebook/ui/core/ui/date_card.dart';
+import 'package:datebook/ui/core/ui/empty_card.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../testing/harness.dart';
+
+const mum = CardView(
+  occasionId: 'mum',
+  kind: OccasionKind.birthday,
+  names: ['Mum Jones'],
+  color: CardColor.peach,
+  on: LocalDate(2026, 12, 10),
+  daysAway: 3,
+  circles: [
+    CircleMark(name: 'Family', color: CardColor.sage),
+    CircleMark(name: 'Work', color: CardColor.sky),
+  ],
+  count: 60,
+);
+
+Widget framed(Widget card) => Padding(
+  padding: const EdgeInsets.all(28),
+  child: SizedBox(width: 334, height: 557, child: card),
+);
+
+void main() {
+  for (final MapEntry(key: name, value: variant) in goldenVariants.entries) {
+    testWidgets('DateCard $name', (tester) async {
+      await pumpComponent(
+        tester,
+        framed(const DateCard(card: mum)),
+        brightness: variant.brightness,
+        textScale: variant.textScale,
+      );
+      await expectLater(
+        find.byType(DateCard),
+        matchesGoldenFile('cards/date_card_$name.png'),
+      );
+    });
+
+    testWidgets('EmptyCard $name', (tester) async {
+      await pumpComponent(
+        tester,
+        framed(
+          const EmptyCard(
+            title: 'No dates yet',
+            line: 'Add a birthday, an anniversary or a day to remember.',
+            primaryLabel: 'Add a card',
+            secondaryLabel: 'Import from Contacts',
+          ),
+        ),
+        brightness: variant.brightness,
+        textScale: variant.textScale,
+      );
+      await expectLater(
+        find.byType(EmptyCard),
+        matchesGoldenFile('cards/empty_card_$name.png'),
+      );
+    });
+
+    testWidgets('ClosingCard $name', (tester) async {
+      await pumpComponent(
+        tester,
+        framed(ClosingCard(count: 48, onBackToToday: () {})),
+        brightness: variant.brightness,
+        textScale: variant.textScale,
+      );
+      await expectLater(
+        find.byType(ClosingCard),
+        matchesGoldenFile('cards/closing_card_$name.png'),
+      );
+    });
+  }
+
+  testWidgets('DateCard side by side', (tester) async {
+    await pumpComponent(
+      tester,
+      const Padding(
+        padding: EdgeInsets.all(28),
+        child: SizedBox(
+          width: 600,
+          height: 300,
+          child: DateCard(card: mum, sideBySide: true),
+        ),
+      ),
+      size: const Size(700, 400),
+    );
+    await expectLater(
+      find.byType(DateCard),
+      matchesGoldenFile('cards/date_card_side_by_side.png'),
+    );
+  });
+}

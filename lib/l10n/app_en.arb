@@ -352,5 +352,70 @@
         "type": "String"
       }
     }
+  },
+  "comingUpTab": "Coming up",
+  "@comingUpTab": {
+    "description": "The segment for the home stack in the switch at the top of the screen."
+  },
+  "circlesTab": "Circles",
+  "@circlesTab": {
+    "description": "The segment for groups of people in the switch at the top of the screen."
+  },
+  "pageCounter": "{index} of {count}",
+  "@pageCounter": {
+    "description": "Replaces the page dots once there are more than seven cards: which card is in front, of how many.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageDotsLabel": "Card {index} of {count}",
+  "@pageDotsLabel": {
+    "description": "What a screen reader says for the page dots or counter.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingTitle": "That's everyone for the next 12 months",
+  "@closingTitle": {
+    "description": "On the card after the last date in the stack."
+  },
+  "closingCount": "{count, plural, =1{1 date} other{{count} dates}}",
+  "@closingCount": {
+    "description": "On the closing card: how many dates the stack holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backToToday": "Back to today",
+  "@backToToday": {
+    "description": "Button on the closing card that goes back to the first card."
+  },
+  "emptyTitle": "No dates yet",
+  "@emptyTitle": {
+    "description": "Title of the card shown when there are no cards at all."
+  },
+  "emptyLine": "Add a birthday, an anniversary or a day to remember.",
+  "@emptyLine": {
+    "description": "One line on the empty card, under its title."
+  },
+  "addCard": "Add a card",
+  "@addCard": {
+    "description": "Main button on the empty card."
+  },
+  "importFromContacts": "Import from Contacts",
+  "@importFromContacts": {
+    "description": "Second button on the empty card, which reads dates from the phone's Contacts."
   }
 }

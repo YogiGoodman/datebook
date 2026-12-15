@@ -482,6 +482,10 @@ Every value in the app appears here. **Specified** means a guide gives the value
 | D77 | Visual | iOS 26 look | Datebook's own visual language on both platforms, with no Liquid Glass imitation; native UI only for system sheets and prompts | Decided | [Flutter on the latest iOS](https://docs.flutter.dev/platform-integration/ios/ios-latest) |
 | D78 | Scope | Widgets | Home-screen widgets ship in v1 on iOS and Android | Decided | [Pre-build review](pre-build-review.md) |
 | D79 | Privacy | Crash reports | App Store Connect and Play Console only; no crash SDK, so both privacy labels stay "Data Not Collected" | Decided | [Pre-build review](pre-build-review.md) |
+| D80 | Stacks | Depth tones | The first card behind mixed 25% towards the page colour, the second 50%, the left pile 40%; solid colours, never transparency | Derived | D55, tuned on device |
+| D81 | Stacks | Background tint | The page colour mixed 12% towards the front card's colour, changing over dur.tint when the page dots move | Derived | [Card states](#the-card), tuned on device |
+| D82 | Card | Sphere shading | A diagonal fill from the card colour mixed 55% towards its ink (top left) to 70% (bottom right); in dark mode from the card colour mixed 15% towards its ink to 20% towards black. White initials measure at least 3.9:1 in light and 6.8:1 in dark | Derived | D05 |
+| D83 | Card | Closing card pattern | 1.5pt dots on a 12pt grid, in the card's ink mixed 6% into its fill | Derived | D64 |
 
 Fourteen values are Derived (D06, D10, D12, D16, D18, D20, D24, D41, D43, D53, D55, D60, D64 and the 20pt iOS edge zone). They are the ones to tune on your devices; record any change here with the reason.
 

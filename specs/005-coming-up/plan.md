@@ -46,7 +46,10 @@ flutter pub add cupertino_ui
 | `lib/ui/core/ui/empty_card.dart` | ui | `EmptyCard`: label, line, one primary and at most one secondary action |
 | `lib/ui/core/ui/page_dots.dart` | ui | `PageDots`: dots up to seven, "3 of 48" above; tap either side |
 | `lib/ui/core/ui/segmented_switch.dart` | ui | `SegmentedSwitch`: Cupertino on iOS, `SegmentedButton` elsewhere |
-| `lib/ui/core/ui/card_size.dart` | ui | `cardSize(window, padding)` and `WindowClass` from `AppBreakpoints` |
+| `lib/ui/core/ui/card_size.dart` | ui | `cardRect(area, behindCount:)`, `behindCountFor(height)` and `WindowClass` from `AppBreakpoints` |
+| `lib/ui/core/ui/card_surface.dart` | ui | `CardSurface`: the shared fill, radius, shadow, hairline, pressed and focused states |
+| `lib/ui/core/ui/neutral_card.dart` | ui | `neutralCardColors`: fill, ink and hairline of the closing and empty cards |
+| `testing/harness.dart` | testing | `pumpComponent` and the golden variants (light, dark, 200%) |
 | `lib/ui/core/localization/card_words.dart` | ui | `CardWords`: countdown, meaning, detail, tile month and day, circle label, initials and the screen-reader sentence |
 | `lib/ui/core/localization/formatting.dart` | ui | `joinNames` and `dateLocaleFor`, shared with `ReminderCopyL10n` |
 | `lib/ui/core/themes/app_haptics.dart` | ui | `AppHaptics`: `threshold`, `saved`, `selection`, `riffleLanded` |
@@ -206,9 +209,12 @@ final class CardWords {
 | `AppDepth.pressedDarken` | 0.08 | D24 |
 | `AppColors.closingCardLight`, `closingCardDark` | `#FBFAF7`, `#1C1C1E` | D64 |
 | `AppColors.segmentTrackAlpha`, `closingButtonAlpha` | 0.06, 0.10 | D75 |
-| `AppMotion.riffleTurn` | 95° | D65 |
+| `AppMotion.riffleTurnDegrees` | 95 | D65 |
+| `AppDepth.tile`, `hairline`, `inactiveDot` | 0.5, 0.12, 0.3 | Derived; the date tile, the neutral cards' edge, unselected dots |
+| `AppDepth.sphere*` | 0.55 to 0.70 light, 0.15 to 0.20 dark | D82 |
+| `AppColors.sphereInitials`, `shade` | white, black | D05, D24 |
 
-Values marked Derived get a decision log row (D80 to D82) in the same pull request.
+Values marked Derived get decision log rows D80 to D83 in the same pull request.
 
 ### ARB messages
 

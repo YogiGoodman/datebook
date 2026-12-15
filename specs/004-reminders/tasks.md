@@ -26,7 +26,7 @@
 - [x] T011 `android: declare the boot receiver and no exact alarms`
 - [x] T012 [P] `ios: route notification taps to Flutter`
 - [x] T013 `reminders: rebook on start, resume and every change` (`RebookReminders`) with story 3 tests
-- [x] T014 `reminders: add the on-device booking test` (`integration_test/reminders_test.dart`); asks for permission first, because iOS drops bookings without it; failed on the iOS 27 simulator before that, not yet passed on a device
+- [x] T014 `reminders: add the on-device booking test` (`integration_test/reminders_test.dart`); asks for permission first, because iOS drops bookings without it; passes on the iOS 27 simulator and the Android 17 emulator
 
 ## Polish
 

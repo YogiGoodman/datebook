@@ -9,18 +9,36 @@ abstract final class AppSpacing {
   static const double xl = 32;
 }
 
-/// Fixed sizes (D17, D73, D74).
+/// Fixed sizes (D17, D55, D58, D72 to D74, D83).
 abstract final class AppSizes {
   static const double minTarget = 48;
   static const double cardMaxWidth = 430;
   static const double cardMargin = 28;
   static const double sphere = 196;
+  static const double sphereMin = 96;
+  static const double stackEdgeNear = 16;
+  static const double stackEdgeFar = 30;
+  static const double leftPileVisible = 18;
+  static const double hintNudge = 28;
+  static const double focusRing = 3;
+  static const double focusGap = 4;
+  static const double dotsHeight = 48;
+  static const double dot = 8;
+  static const double circleDot = 10;
+  static const double hairline = 1;
+  static const double patternDot = 1.5;
+  static const double patternGrid = 12;
+  static const int maxDots = 7;
+  static const int riffleMaxCards = 8;
 }
 
 /// Window size class breakpoints in logical pixels (D15).
 abstract final class AppBreakpoints {
   static const double medium = 600;
   static const double expanded = 840;
+
+  /// Under this height, a card lays out side by side.
+  static const double compactHeight = 480;
 }
 
 /// The radius family (D10).
