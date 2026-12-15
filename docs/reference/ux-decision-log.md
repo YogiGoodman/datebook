@@ -54,8 +54,8 @@ The card stack is sized from the window the app actually has, never from the dev
 
 | Window | Card width | Card height | Stack |
 | --- | --- | --- | --- |
-| Compact width (phones) | Window width minus 20pt margins | Fills the space between header and page dots, with an aspect ratio between 3:5 and 3:4 (3:5 on a 6.1-inch iPhone) | 2 cards visible behind |
-| Medium or expanded (iPad, foldables, Mac) | 440pt, centred | Same ratio rule | 2 cards visible behind |
+| Compact width (phones) | Window width minus 28pt margins (D73) | Fills the space between the segmented control and the bottom bar (D73) | 2 cards visible behind |
+| Medium or expanded (iPad, foldables, Mac) | At most 430pt, centred (D74) | Same as compact | 2 cards visible behind |
 | Compact height (phone in landscape, under 480dp) | Same | Sphere and name move left, date moves right | 1 card visible behind |
 
 - **Orientation.** iPhone runs portrait only. iPad, Mac and large Android screens support every orientation and multitasking size.
@@ -133,7 +133,7 @@ Material defines a pressed state as communicating a tap and a dragged state as p
 | Rest | — | Scale 1.0, base shadow | — | — |
 | Pressed | Finger down, not yet moving | Scale 0.98, fill 8% darker | 100ms, standard decelerate | None |
 | Dragging | Moves past the system touch slop | The front card follows the finger 1:1 sideways, no tilt; the next card rises out of the stack behind it | Tracks the finger directly | None |
-| Threshold crossed | Drag passes half a page | Next card's colour starts to show in the background | Live | None; the page dots move |
+| Threshold crossed | Drag passes half a page | Next card's colour starts to show in the background | Live | Light impact (D29); the page dots move |
 | Released, commit | Past half a page, or a fling | The card settles on the left pile and the next one reaches the front; at the first or last card it stretches and springs back instead | Spring 0.35s, bounce 0.1, continuing the release speed | None (already given) |
 | Released, cancel | Below threshold | Card returns to rest | Spring 0.30s, bounce 0 | None |
 | Opened | Tap | Card expands into its detail view (notes, gift ideas, edit) | Spring 0.45s, bounce 0 | None |
@@ -172,17 +172,18 @@ The spring values themselves are Derived: they start from these numbers and get 
 - **Reduce Motion.** Apple asks apps to [minimise or eliminate animations](https://developer-mdn.apple.com/design/human-interface-guidelines/foundations/motion) when it is on. Android's equivalent setting is [Remove animations](https://web.dev/learn/accessibility/motion?hl=en-us). Datebook then drops the page slide, the first-run nudge and the expansion, and cross-fades in 150ms instead.
 - **No decorative motion.** Apple says [don't add motion for the sake of adding motion](https://unpkg.com/apple-hig-mcp@1.1.3/content/motion.md). There's no idle animation, no confetti and no looping effect.
 
-**Haptics: three moments only**
+**Haptics: four moments only**
 
 Android's guidance is that with haptics [less is more](https://developer.android.com/develop/ui/views/haptics/haptics-principles), and that apps should use the system's action constants. Apple asks apps to use haptics [consistently and avoid overusing them](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/playing-haptics).
 
 | Moment | iOS | Android |
 | --- | --- | --- |
-| Swipe crosses the threshold | Light impact | GESTURE\_THRESHOLD\_ACTIVATE |
+| Swipe crosses the threshold | Light impact | VIRTUAL\_KEY |
 | Card saved | Success notification feedback | CONFIRM |
 | Card ticked or unticked in import/export | Selection changed | CLOCK\_TICK |
+| First card lands after Back to today (D76) | Light impact | VIRTUAL\_KEY |
 
-Presses, scrolling and screen changes get no haptic. Flutter's built-in HapticFeedback covers the selection tick; the threshold and confirm effects need a small platform channel to each system's own constants.
+Presses, scrolling and screen changes get no haptic. Flutter's built-in HapticFeedback covers all four with system constants: `lightImpact` for the threshold and the landing, `successNotification` for a save (CONFIRM on Android 11 and later) and `selectionClick` for a tick. Android's GESTURE\_THRESHOLD\_ACTIVATE would need a platform channel for little difference, so it is left out unless device testing says otherwise ([spec 005 plan](../../specs/005-coming-up/plan.md#decisions)).
 
 ## Gestures and navigation
 
