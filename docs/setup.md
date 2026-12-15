@@ -69,6 +69,8 @@ Permission strings shown by the system live in `ios/Runner/Info.plist`. Today th
 
 `flutter devices` lists what's connected.
 
+Before a spec is marked done, run the [device checks](guides/device-checks.md) on an iPhone and an Android phone.
+
 ## Changing the database
 
 1. Edit the tables in `lib/data/database/tables/` and bump `schemaVersion` in `app_database.dart`.
