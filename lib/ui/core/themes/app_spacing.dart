@@ -55,6 +55,11 @@ abstract final class AppSizes {
   static const double photoBadge = 24;
   static const double photoBadgeIcon = 14;
 
+  /// The smallest a name's word shrinks to before it wraps inside itself,
+  /// and the fewest lines a card gives a name before it shrinks (D87).
+  static const double nameMinScale = 0.75;
+  static const int nameLines = 2;
+
   /// How many characters from a name's limit its counter appears (D85).
   static const int nameCounterWithin = 10;
 }

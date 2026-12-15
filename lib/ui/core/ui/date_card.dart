@@ -7,6 +7,8 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:datebook/ui/core/ui/fitted_name.dart';
+import 'package:datebook/ui/core/ui/name_room.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The person card: header, sphere, name and footer
@@ -75,17 +77,17 @@ class DateCard extends StatelessWidget {
           ),
       ],
     );
-    final sphere = FaceSphere(
+    FaceSphere sphereOf(double size) => FaceSphere(
       initials: CardWords.initials(card.names),
       photo: card.photo,
       colors: swatch.sphere(brightness),
-      size: sideBySide ? AppSizes.sphereMin : sphereSize,
+      size: size,
     );
-    final name = Text(
-      words.names(card),
-      textAlign: sideBySide ? TextAlign.start : TextAlign.center,
-      style: AppTypography.cardName.copyWith(color: ink),
-    );
+    final names = words.names(card);
+    // Measured as drawn, so merged with the inherited style.
+    final nameStyle = DefaultTextStyle.of(context).style
+        .merge(AppTypography.cardName)
+        .copyWith(color: ink);
     final footer = Row(
       children: [
         DateTile(
@@ -113,43 +115,74 @@ class DateCard extends StatelessWidget {
       ],
     );
 
-    final body = sideBySide
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    Widget sideBySideBody(double width) {
+      // The name shares the left half with the smallest sphere.
+      final room =
+          (width - AppSpacing.m) / 2 - AppSizes.sphereMin - AppSpacing.m;
+      final scaler = MediaQuery.textScalerOf(context);
+      final fitted = fittedSize(
+        names,
+        nameStyle,
+        room,
+        scaler,
+        Directionality.of(context),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          header,
+          const SizedBox(height: AppSpacing.m),
+          Row(
             children: [
-              header,
-              const SizedBox(height: AppSpacing.m),
-              Row(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        sphere,
-                        const SizedBox(width: AppSpacing.m),
-                        Flexible(child: name),
-                      ],
+              Expanded(
+                child: Row(
+                  children: [
+                    sphereOf(AppSizes.sphereMin),
+                    const SizedBox(width: AppSpacing.m),
+                    Flexible(
+                      child: Text(
+                        names,
+                        style: nameStyle.copyWith(fontSize: fitted),
+                        maxLines: AppSizes.nameLines,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.m),
-                  Expanded(child: footer),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpacing.m),
+              Expanded(child: footer),
             ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              header,
-              const SizedBox(height: AppSpacing.m),
-              Center(child: sphere),
-              const SizedBox(height: AppSpacing.m),
-              name,
-              const SizedBox(height: AppSpacing.l),
-              footer,
-            ],
-          );
+          ),
+        ],
+      );
+    }
+
+    Widget stackedBody(double width, double height) {
+      final scaler = MediaQuery.textScalerOf(context);
+      final direction = Directionality.of(context);
+      final fitted = nameStyle.copyWith(
+        fontSize: fittedSize(names, nameStyle, width, scaler, direction),
+      );
+      return NameRoom(
+        height: height,
+        sphereMax: sphereSize,
+        sphereMin: AppSizes.sphereMin,
+        nameMinHeight:
+            AppSizes.nameLines * lineHeight(fitted, scaler, direction),
+        gaps: (AppSpacing.m, AppSpacing.m, AppSpacing.l),
+        top: header,
+        sphere: sphereOf,
+        name: FittedName(
+          names,
+          style: nameStyle,
+          center: true,
+          fillHeight: true,
+        ),
+        bottom: footer,
+      );
+    }
 
     return ExcludeSemantics(
       child: CardSurface(
@@ -162,15 +195,25 @@ class DateCard extends StatelessWidget {
             controller: scrollController,
             physics: physics,
             padding: const EdgeInsets.all(AppSpacing.l),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
-                  0,
-                  double.infinity,
-                ),
-              ),
-              child: IntrinsicHeight(child: body),
-            ),
+            child: sideBySide
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: IntrinsicHeight(
+                      child: sideBySideBody(box.maxWidth - 2 * AppSpacing.l),
+                    ),
+                  )
+                : stackedBody(
+                    box.maxWidth - 2 * AppSpacing.l,
+                    (box.maxHeight - 2 * AppSpacing.l).clamp(
+                      0,
+                      double.infinity,
+                    ),
+                  ),
           ),
         ),
       ),

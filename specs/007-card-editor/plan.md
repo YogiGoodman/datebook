@@ -33,7 +33,8 @@ flutter pub add image_picker
 | `lib/routing/routes.dart`, `router.dart` | routing | `Routes.newCard({circleId})`, `Routes.editCard(id)` and the two sheet routes |
 | `lib/ui/card_editor/view_models/card_editor_view_model.dart` | ui | `CardEditorViewModel`, `CardEditorState` (draft, original, people to choose from, circles) |
 | `lib/ui/card_editor/widgets/card_editor_screen.dart` | ui | The sheet: top bar, header, name, date and year, Delete, keyboard movement, discard confirmation |
-| `lib/ui/card_editor/widgets/editor_header.dart` | ui | `EditorHeader` (D84) and `FittedName`, text that wraps only between words |
+| `lib/ui/card_editor/widgets/editor_header.dart` | ui | `EditorHeader` (D84), laid out by `NameRoom` |
+| `lib/ui/core/ui/fitted_name.dart`, `lib/ui/core/ui/name_room.dart` | ui | `FittedName`, a name that wraps between words and shrinks to 75% at most, and `NameRoom`, the card's column that gives a long name the sphere's room (D87) |
 | `lib/ui/card_editor/widgets/date_field.dart` | ui | `pickDate(...)`: the platform picker, the optional year |
 | `lib/ui/card_editor/widgets/editor_fields.dart` | ui | `KindField`, `SecondPersonField` (an `Autocomplete` over people on cards), `ColorSwatches`, `CircleField` |
 | `lib/config/dependencies.dart` | config | `circlesProvider`, which the editor reads once for the circle field |

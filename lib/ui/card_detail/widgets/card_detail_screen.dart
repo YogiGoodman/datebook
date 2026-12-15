@@ -86,7 +86,6 @@ class CardDetailScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _CloseBar(ink: ink, onClose: () => _close(context)),
-                  _Header(card: state.card, palette: palette),
                   Expanded(
                     child: _Body(state: state, palette: palette),
                   ),
@@ -148,7 +147,7 @@ class _Header extends StatelessWidget {
     final words = CardWords.of(context);
     final brightness = Theme.of(context).brightness;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: Row(
         children: [
           ExcludeSemantics(
@@ -166,7 +165,7 @@ class _Header extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  // A word wider than the line shrinks instead of breaking.
+                  // The whole name, however long (FR-005, D87).
                   child: FittedName(
                     words.names(card),
                     style: DefaultTextStyle.of(context).style
@@ -187,7 +186,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The dates and notes: the detail's only scroll view (FR-003).
+/// The header, dates and notes: the detail's only scroll view (FR-003).
 class _Body extends StatelessWidget {
   const _Body({required this.state, required this.palette});
 
@@ -199,8 +198,16 @@ class _Body extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final several = state.card.names.length > 1;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.l),
+      // A pull down at the top closes the detail instead (story 1.2).
+      physics: const DetailScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.l,
+      ),
       children: [
+        _Header(card: state.card, palette: palette),
         _Heading(strings.detailDates, color: palette.secondary),
         for (final date in state.dates) _DateRow(card: date, palette: palette),
         if (state.notes.isNotEmpty) ...[

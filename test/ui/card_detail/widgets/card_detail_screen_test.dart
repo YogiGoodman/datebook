@@ -5,6 +5,8 @@ import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
@@ -257,7 +259,7 @@ void main() {
     });
   });
 
-  testWidgets('FR-003 the dates and notes are the only scroll view', (
+  testWidgets('FR-003 the header, dates and notes are the only scroll view', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -276,7 +278,44 @@ void main() {
       find.descendant(of: scrollables, matching: find.text('Dates')),
       findsOneWidget,
     );
+    expect(
+      find.descendant(of: scrollables, matching: find.text('Mum')),
+      findsOneWidget,
+    );
   });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('FR-003 a long name scrolls away and a pull at the top closes '
+        'on ${platform.name}', (tester) async {
+      const name =
+          'Maria Fernanda Isabel Cristina de los Angeles Gutierrez Montenegro '
+          'y Valdes Arrieta Sotomayor Bellas';
+      library = FakeLibrary();
+      addCard('long', name, month: 1, day: 10, notes: 'Likes tulips');
+      await pumpApp(tester, size: const Size(320, 568), platform: platform);
+      await openFront(tester);
+      final title = inDetail(find.text(name));
+      final rest = tester.getTopLeft(title);
+
+      await tester.drag(title, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(title).dy, lessThan(rest.dy));
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+
+      await tester.drag(inDetail(find.text('Dates')), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(title), rest);
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+
+      await tester.timedDrag(
+        title,
+        const Offset(0, 300),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CardDetailScreen), findsNothing);
+    });
+  }
 
   testWidgets('no notes, no notes heading', (tester) async {
     library = FakeLibrary();
@@ -394,33 +433,39 @@ void main() {
     semantics.dispose();
   });
 
-  group('a name never breaks mid-word', () {
+  group('FR-005 the title shows the whole name (D87)', () {
     for (final (size, scale) in [
       (const Size(390, 844), 1.0),
       (const Size(320, 568), 2.0),
     ]) {
-      testWidgets('at ${size.width.toInt()} wide, ${scale}x', (tester) async {
-        const name = 'Featherstonehaughwolfeschlegelstein';
-        library = FakeLibrary();
-        addCard('long', name, month: 1, day: 10);
-        await pumpApp(tester, size: size, textScale: scale);
-        await openFront(tester);
+      for (final name in [
+        'Featherstonehaughwolfeschlegelstein',
+        'Maria Fernanda Isabel Cristina de los Angeles Gutierrez Montenegro '
+            'y Valdes Arrieta Sotomayor Bellas',
+      ]) {
+        testWidgets('${name.length} characters at ${size.width.toInt()} '
+            'wide, ${scale}x', (tester) async {
+          library = FakeLibrary();
+          addCard('long', name, month: 1, day: 10);
+          await pumpApp(tester, size: size, textScale: scale);
+          await openFront(tester);
 
-        final paragraph = tester.renderObject<RenderParagraph>(
-          find.descendant(
+          final title = find.descendant(
             of: find.byType(CardDetailScreen),
             matching: find.text(name),
-          ),
-        );
-        final lines = {
-          for (final box in paragraph.getBoxesForSelection(
-            const TextSelection(baseOffset: 0, extentOffset: name.length),
-          ))
-            box.top.round(),
-        };
-        expect(lines, hasLength(1));
-        expect(tester.takeException(), isNull);
-      });
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(title);
+          expect(paragraph.maxLines, isNull);
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(
+            tester.widget<Text>(title).style!.fontSize,
+            greaterThanOrEqualTo(
+              AppTypography.screenTitle.fontSize! * AppSizes.nameMinScale,
+            ),
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
   });
 

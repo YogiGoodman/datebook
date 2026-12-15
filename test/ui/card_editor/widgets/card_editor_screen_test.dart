@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
@@ -9,6 +10,8 @@ import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_header.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
@@ -698,7 +701,7 @@ void main() {
     });
   });
 
-  group('names never break mid-word', () {
+  group('D87 names wrap between words', () {
     for (final (size, scale) in [
       (const Size(390, 844), 1.0),
       (const Size(320, 568), 1.0),
@@ -713,10 +716,6 @@ void main() {
           await pumpApp(tester, size: size, textScale: scale);
           await editFront(tester, name);
 
-          final lines = linesOf(tester, name);
-          expect(lines, isNotEmpty);
-          expect(lines.first, lessThanOrEqualTo(name.split(' ').length));
-          expect(linesOf(tester, 'Birthday'), everyElement(1));
           double sizeOf(String text) => tester
               .widget<Text>(
                 find.descendant(
@@ -726,12 +725,66 @@ void main() {
               )
               .style!
               .fontSize!;
+          final floor =
+              AppTypography.cardName.fontSize! * AppSizes.nameMinScale;
+          expect(sizeOf(name), greaterThanOrEqualTo(floor));
+          // Only a word still too wide at 75% wraps inside itself.
+          if (sizeOf(name) > floor) {
+            expect(
+              linesOf(tester, name).first,
+              lessThanOrEqualTo(name.split(' ').length),
+            );
+          }
+          expect(linesOf(tester, 'Birthday'), everyElement(1));
           expect(sizeOf('Birthday'), lessThanOrEqualTo(sizeOf(name)));
           expect(tester.takeException(), isNull);
           semantics.dispose();
         });
       }
     }
+
+    testWidgets('FR-006 a 100-character name keeps the card in proportion', (
+      tester,
+    ) async {
+      const name =
+          'Maria Fernanda Isabel Cristina de los Angeles Gutierrez Montenegro '
+          'y Valdes Arrieta Sotomayor Bellas';
+      expect(name.length, Person.maxNameLength);
+      library.people['Pat'] = library.people['Pat']!.copyWith(name: name);
+      await pumpApp(tester, size: const Size(390, 844));
+      await editFront(tester, name);
+
+      final card = tester.getSize(find.byType(EditorHeader));
+      // The photo gives up its room first; the card grows only by what two
+      // lines beside the smallest photo need.
+      expect(card.height, lessThan(card.width));
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byType(EditorHeader),
+                matching: find.byType(FaceSphere),
+              ),
+            )
+            .width,
+        AppSizes.editorSphereMin,
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(EditorHeader),
+          matching: find.text(name),
+        ),
+      );
+      expect(paragraph.didExceedMaxLines, isTrue);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .controller
+            .text,
+        name,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('D84 top bar', () {
@@ -877,6 +930,24 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('FR-006 side by side, a long name stops at two lines', (
+    tester,
+  ) async {
+    const name =
+        'Maria Fernanda Isabel Cristina de los Angeles Gutierrez Montenegro '
+        'y Valdes Arrieta Sotomayor Bellas';
+    library.people['Pat'] = library.people['Pat']!.copyWith(name: name);
+    await pumpApp(tester, size: const Size(844, 390));
+    await editFront(tester, name);
+
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.byType(EditorHeader), matching: find.text(name)),
+    );
+    expect(paragraph.maxLines, AppSizes.nameLines);
+    expect(paragraph.didExceedMaxLines, isTrue);
+    expect(tester.takeException(), isNull);
   });
 
   group('S1.5 names', () {
