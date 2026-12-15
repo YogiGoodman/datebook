@@ -23,6 +23,7 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 | A17 | path_provider and uuid for storage location and ids | Accepted |
 | A18 | Notification text is written by a localised copy port | Accepted |
 | A19 | Squash and merge, one commit per pull request | Accepted |
+| A20 | cupertino_ui as a direct dependency | Accepted |
 
 ---
 
@@ -130,3 +131,9 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Decision.** Squash and merge is the only merge method, with linear history required on `main`. The pull request title (`area: summary`) and its "What and why" section become the commit message. C13 is amended to match (constitution 1.1).
 - **Consequences.** `main` reads as a list of whole changes, each one buildable and bisectable. Branch commits are working history and are not kept, so a pull request must be one logical change; larger specs are built in several pull requests.
 
+
+### A20. cupertino_ui as a direct dependency
+
+- **Context.** Material and Cupertino widgets moved out of the Flutter SDK into `material_ui` and `cupertino_ui`. `material_ui` already depends on `cupertino_ui`, but importing a package that isn't a direct dependency is a lint error. The segmented control on iOS is `CupertinoSlidingSegmentedControl` ([v1 plan](../reference/v1-architecture-plan.md#stacks-navigation-and-hints)).
+- **Decision.** Add [cupertino_ui](https://pub.dev/packages/cupertino_ui) (Flutter team) as a direct dependency, at the version `material_ui` already resolves.
+- **Consequences.** No new code enters the app; iOS-native controls (segmented control, later the hold menu) are available to `lib/ui/core/ui/`.

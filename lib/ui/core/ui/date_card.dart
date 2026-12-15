@@ -1,0 +1,175 @@
+import 'package:datebook/ui/core/localization/card_words.dart';
+import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_surface.dart';
+import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/circle_mark.dart';
+import 'package:datebook/ui/core/ui/date_tile.dart';
+import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The person card: header, sphere, name and footer
+/// ([the card](../../../../docs/reference/ux-decision-log.md#the-card)).
+/// Semantics live on the pager's page, so the card itself is excluded.
+class DateCard extends StatelessWidget {
+  const DateCard({
+    required this.card,
+    this.depthMix = 0,
+    this.pressed = false,
+    this.focused = false,
+    this.sideBySide = false,
+    this.scrollController,
+    super.key,
+  });
+
+  final CardView card;
+
+  /// 0 is the card's own colour, 1 the page colour (D55, D80).
+  final double depthMix;
+  final bool pressed;
+  final bool focused;
+
+  /// Under 480pt tall: sphere and name left, date right.
+  final bool sideBySide;
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = CardWords.of(context);
+    final theme = Theme.of(context);
+    final brightness = theme.brightness;
+    final page = theme.scaffoldBackgroundColor;
+    final swatch = CardPalette.of(card.color);
+    final fill = Color.lerp(swatch.fill(brightness), page, depthMix)!;
+    final ink = swatch.ink(brightness);
+    final secondary = MediaQuery.highContrastOf(context)
+        ? ink
+        : ink.withValues(alpha: AppColors.secondaryInkAlpha);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final sphereSize = (AppSizes.sphere / textScale).clamp(
+      AppSizes.sphereMin,
+      AppSizes.sphere,
+    );
+
+    final circleLabel = words.circleLabel(card);
+    final header = Row(
+      children: [
+        Expanded(
+          child: Text(
+            words.countdown(card.daysAway),
+            style: AppTypography.cardDetail.copyWith(color: ink),
+          ),
+        ),
+        if (circleLabel != null)
+          Flexible(
+            child: CircleMarkLabel(
+              label: circleLabel,
+              dot: CardPalette.of(card.circles.first.color)
+                  .sphere(brightness)
+                  .first,
+              ink: ink,
+            ),
+          ),
+      ],
+    );
+    final sphere = FaceSphere(
+      initials: CardWords.initials(card.names),
+      colors: swatch.sphere(brightness),
+      size: sideBySide ? AppSizes.sphereMin : sphereSize,
+    );
+    final name = Text(
+      words.names(card),
+      textAlign: sideBySide ? TextAlign.start : TextAlign.center,
+      style: AppTypography.cardName.copyWith(color: ink),
+    );
+    final footer = Row(
+      children: [
+        DateTile(
+          month: words.tileMonth(card.on),
+          day: words.tileDay(card.on),
+          fill: Color.lerp(fill, page, AppDepth.tile)!,
+          ink: ink,
+        ),
+        const SizedBox(width: AppSpacing.m),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                words.meaning(card),
+                style: AppTypography.cardMeaning.copyWith(color: ink),
+              ),
+              Text(
+                words.detail(card),
+                style: AppTypography.cardDetail.copyWith(color: secondary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final body = sideBySide
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              header,
+              const SizedBox(height: AppSpacing.m),
+              Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        sphere,
+                        const SizedBox(width: AppSpacing.m),
+                        Flexible(child: name),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.m),
+                  Expanded(child: footer),
+                ],
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              header,
+              const SizedBox(height: AppSpacing.m),
+              Center(child: sphere),
+              const SizedBox(height: AppSpacing.m),
+              name,
+              const SizedBox(height: AppSpacing.l),
+              footer,
+            ],
+          );
+
+    return ExcludeSemantics(
+      child: CardSurface(
+        fill: fill,
+        ink: ink,
+        pressed: pressed,
+        focused: focused,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            controller: scrollController,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
+                  0,
+                  double.infinity,
+                ),
+              ),
+              child: IntrinsicHeight(child: body),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

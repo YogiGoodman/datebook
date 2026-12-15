@@ -24,4 +24,5 @@ abstract final class AppMotion {
   static const riffleCard = Duration(milliseconds: 160);
   static const riffleGap = Duration(milliseconds: 55);
   static const riffleMax = Duration(milliseconds: 450);
+  static const riffleTurnDegrees = 95.0;
 }

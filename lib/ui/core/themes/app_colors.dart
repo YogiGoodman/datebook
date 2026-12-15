@@ -1,3 +1,4 @@
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Page and ink colours (D08, D64).
@@ -8,6 +9,31 @@ abstract final class AppColors {
   static const inkOnPageLight = Color(0xFF1C1C1E);
   static const inkOnPageDark = Color(0xFFFBFAF7);
   static const secondaryInkAlpha = 0.75;
+  static const sphereInitials = Color(0xFFFFFFFF);
+
+  /// What fills are mixed towards to darken them.
+  static const shade = Color(0xFF000000);
+  static const closingCardLight = Color(0xFFFBFAF7);
+  static const closingCardDark = Color(0xFF1C1C1E);
+  static const segmentTrackAlpha = 0.06;
+  static const closingButtonAlpha = 0.10;
+}
+
+/// How far colours are mixed for depth and shading (D24, D55, D80 to D83).
+abstract final class AppDepth {
+  static const near = 0.25;
+  static const far = 0.5;
+  static const leftPile = 0.4;
+  static const pageTint = 0.12;
+  static const pressedDarken = 0.08;
+  static const sphereLightStart = 0.55;
+  static const sphereLightEnd = 0.70;
+  static const sphereDarkStart = 0.15;
+  static const sphereDarkEnd = 0.20;
+  static const closingPattern = 0.06;
+  static const tile = 0.5;
+  static const hairline = 0.12;
+  static const inactiveDot = 0.3;
 }
 
 @immutable
@@ -33,6 +59,17 @@ final class CardSwatch {
 
   Color ink(Brightness brightness) =>
       brightness == Brightness.dark ? inkDark : inkLight;
+
+  /// The face sphere's diagonal fill (D82).
+  List<Color> sphere(Brightness brightness) => brightness == Brightness.dark
+      ? [
+          Color.lerp(dark, inkDark, AppDepth.sphereDarkStart)!,
+          Color.lerp(dark, AppColors.shade, AppDepth.sphereDarkEnd)!,
+        ]
+      : [
+          Color.lerp(light, inkLight, AppDepth.sphereLightStart)!,
+          Color.lerp(light, inkLight, AppDepth.sphereLightEnd)!,
+        ];
 }
 
 /// Every pair passes WCAG AA in both themes (D04, D05).
@@ -89,4 +126,7 @@ abstract final class CardPalette {
 
   /// Also the tie-break order for a new card's colour.
   static const values = [peach, butter, sage, mint, sky, lilac, rose];
+
+  static CardSwatch of(CardColor color) =>
+      values.firstWhere((swatch) => swatch.name == color.name);
 }
