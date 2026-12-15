@@ -16,5 +16,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Polish
 
-- [ ] T005 Update spec 005's empty-card text, the design system and the roadmap
+- [x] T005 Update spec 005's empty-card text, the design system and the roadmap
 - [ ] T006 Run the welcome and launch checks on an iPhone and an Android phone (delete the app first)

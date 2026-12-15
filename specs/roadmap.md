@@ -2,7 +2,7 @@
 
 The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
 
-**Progress: about 45% of v1** (15 December 2026). Specs 001 to 003 are done. Specs 004 to 007 are built and passed the device check on an iPhone; the Android phone check is left. Next: 008 Welcome.
+**Progress: about 50% of v1** (15 December 2026). Specs 001 to 003 are done. Specs 004 to 007 are built and passed the device check on an iPhone; the Android phone check is left. Spec 008 is built and waits for its device check. Next: 009 Settings.
 
 Specs 001 to 007 are complete with plans and tasks. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
 
@@ -15,7 +15,7 @@ Specs 001 to 007 are complete with plans and tasks. Later specs have their stori
 | **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | Built; iPhone checked, Android check left |
 | | [006 Card detail](006-card-detail/spec.md) | Open a card: every date, notes, and its actions | Built; iPhone checked, Android check left |
 | | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Built; iPhone checked, Android check left |
-| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Next |
+| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Built; device check left |
 | | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Draft |
 | **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Draft |
 | | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Draft |
