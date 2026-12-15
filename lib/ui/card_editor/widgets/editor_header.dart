@@ -17,6 +17,7 @@ class EditorHeader extends StatelessWidget {
     required this.initials,
     required this.color,
     required this.lines,
+    this.countdown = '',
     this.photo,
     this.onPhoto,
     this.photoLabel,
@@ -29,6 +30,9 @@ class EditorHeader extends StatelessWidget {
 
   /// What the date means, then when it is; either may be empty.
   final List<String> lines;
+
+  /// How far away the date is, top left as on the card; empty without one.
+  final String countdown;
   final String? photo;
 
   /// Null when the card can't have a photo, such as an anniversary.
@@ -121,22 +125,35 @@ class EditorHeader extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.l),
-            child: sideBySide
-                ? Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (countdown.isNotEmpty) ...[
+                  Text(
+                    countdown,
+                    style: AppTypography.cardDetail.copyWith(color: ink),
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                ],
+                if (sideBySide)
+                  Row(
                     children: [
                       sphere,
                       const SizedBox(width: AppSpacing.m),
                       Expanded(child: text),
                     ],
                   )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                else
+                  Column(
                     children: [
                       sphere,
                       const SizedBox(height: AppSpacing.m),
                       text,
                     ],
                   ),
+              ],
+            ),
           ),
         ),
       ),

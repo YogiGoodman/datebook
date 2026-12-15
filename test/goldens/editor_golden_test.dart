@@ -25,6 +25,7 @@ void main() {
                 initials: names.substring(0, 1),
                 color: CardColor.peach,
                 lines: const ['Turns 61', 'Birthday · Tuesday · 15 December'],
+                countdown: 'In 4 days',
                 onPhoto: () {},
                 photoLabel: 'Choose a photo',
               ),

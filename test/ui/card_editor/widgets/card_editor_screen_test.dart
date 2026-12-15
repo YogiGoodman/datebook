@@ -692,6 +692,49 @@ void main() {
   });
 
   group('D84 the card stays the hero', () {
+    testWidgets('the countdown sits top left once there is a date', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester, size: const Size(390, 844));
+      await editFront(tester, 'Pat');
+
+      final header = find.byType(EditorHeader);
+      final countdown = find.descendant(
+        of: header,
+        matching: find.text('In 4 days'),
+      );
+      expect(countdown, findsOneWidget);
+      final sphere = find.descendant(
+        of: header,
+        matching: find.byType(FaceSphere),
+      );
+      expect(
+        tester.getBottomLeft(countdown).dy,
+        lessThanOrEqualTo(tester.getTopLeft(sphere).dy),
+      );
+      expect(
+        tester.getTopLeft(countdown).dx,
+        lessThan(tester.getTopLeft(sphere).dx),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a new card has no countdown until it has a date', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(EditorHeader),
+          matching: find.textContaining(RegExp('^In |Today|Tomorrow')),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets(
       'at least three quarters of its width tall, name field on screen',
       (tester) async {
