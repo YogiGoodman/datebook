@@ -164,11 +164,13 @@ class CardActionsRow extends StatelessWidget {
   const CardActionsRow({
     required this.onSelected,
     required this.ink,
+    this.actions = CardAction.values,
     super.key,
   });
 
   final ValueChanged<CardAction> onSelected;
   final Color ink;
+  final List<CardAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +179,7 @@ class CardActionsRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        for (final action in CardAction.values)
+        for (final action in actions)
           IconButton(
             tooltip: action.label(strings),
             color: action == CardAction.delete ? error : ink,

@@ -2,11 +2,13 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
+import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
 import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
@@ -163,7 +165,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('S1.2 Close is a labelled button on the right on iOS', (
+    testWidgets('S1.2 Close is a labelled button on the left on iOS', (
       tester,
     ) async {
       await pumpApp(tester, platform: TargetPlatform.iOS);
@@ -409,6 +411,48 @@ void main() {
       for (final label in ['Edit', 'Add to circle', 'Share', 'Delete']) {
         expect(inDetail(find.byTooltip(label)), findsOneWidget);
       }
+    });
+
+    testWidgets('FR-006 Android: Close top left, Edit top right (D94)', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final close = tester.getCenter(inDetail(find.byTooltip('Close')));
+      final edit = tester.getCenter(inDetail(find.byTooltip('Edit')));
+      expect(close.dx, lessThan(size.width / 2));
+      expect(edit.dx, greaterThan(size.width / 2));
+      expect(edit.dy, closeTo(close.dy, 1));
+      final row = find.byType(CardActionsRow);
+      expect(
+        find.descendant(of: row, matching: find.byTooltip('Edit')),
+        findsNothing,
+      );
+      for (final label in ['Add to circle', 'Share', 'Delete']) {
+        expect(
+          find.descendant(of: row, matching: find.byTooltip(label)),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('FR-006 iOS: Close and Edit are words at the top (D94)', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openFront(tester);
+
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final close = tester.getCenter(find.widgetWithText(TextButton, 'Close'));
+      final edit = tester.getCenter(find.widgetWithText(TextButton, 'Edit'));
+      expect(close.dx, lessThan(size.width / 2));
+      expect(edit.dx, greaterThan(size.width / 2));
+
+      await tester.tap(find.widgetWithText(TextButton, 'Edit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CardEditorScreen), findsOneWidget);
     });
 
     testWidgets('S2.3 Delete, confirmed, leaves the detail; the person '
