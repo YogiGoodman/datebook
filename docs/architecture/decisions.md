@@ -144,3 +144,9 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Decision.** [image_picker](https://pub.dev/packages/image_picker) (Flutter team). It opens PHPicker on iOS and the Android photo picker, and resizes with `maxWidth`/`maxHeight`, so no image package is needed. It is wrapped by `PhotoPicker` in `lib/data/services/photos/` and used through `PhotoRepository`, which copies the picked file into the `photos` folder beside the database as `<uuid>.jpg` (data model). `requestFullMetadata: false` means iOS never asks for photo library permission; `NSPhotoLibraryUsageDescription` is still in `Info.plist` because App Store review requires it.
 - **Consequences.** Photos stay on the device and travel in backups and `.datebook` files with the rest of the data. Tests use a fake repository and a fake picker; picking a real photo is part of the device check.
 
+
+### A22. cupertino_icons for iOS icons
+
+- **Context.** On iOS the editor's rows use Cupertino icons: the pop-up arrows (⌃⌄), the menu's checkmark and the row chevron (D89). `CupertinoIcons` only names glyphs; the font comes from a separate package, and without it each glyph drew as a "?" box at the device check on 15 December 2026.
+- **Decision.** Add [cupertino_icons](https://pub.dev/packages/cupertino_icons) (Flutter team), the font `CupertinoIcons` draws from. Android keeps Material Icons, which `uses-material-design` already bundles.
+- **Consequences.** iOS icons render. A test checks that both icon fonts are in the app's font manifest.
