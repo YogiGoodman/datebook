@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
+import 'package:datebook/ui/card_editor/widgets/notifications_explainer.dart';
 import 'package:datebook/ui/coming_up/view_models/coming_up_view_model.dart';
 import 'package:datebook/ui/coming_up/widgets/bottom_bar.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
@@ -84,8 +85,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     _setIndex(target, after);
   }
 
-  /// The saved card comes to the front, now or when the cards catch up.
-  Future<void> _openEditor(String location) async {
+  /// The saved card comes to the front, now or when the cards catch up;
+  /// a new card may be followed by the notifications explanation.
+  Future<void> _openEditor(String location, {bool isNew = false}) async {
     final saved = await context.push<String>(location);
     if (saved == null || !mounted) return;
     _frontId = saved;
@@ -93,6 +95,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     if (state != null && state.cards.any((c) => c.occasionId == saved)) {
       _follow(null, state);
     }
+    if (isNew) await explainNotificationsIfDue(context, ref);
   }
 
   void _onAction(CardView card, CardAction action) {
@@ -196,7 +199,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   child: switch (state) {
                     null => const SizedBox.expand(),
                     _ when cards.isEmpty => _EmptyStack(
-                      onAdd: () => unawaited(_openEditor(Routes.newCard())),
+                      onAdd: () =>
+                          unawaited(_openEditor(Routes.newCard(), isNew: true)),
                     ),
                     final state => CardStack(
                       key: _stack,
@@ -210,7 +214,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   },
                 ),
                 BottomBar(
-                  onAdd: () => unawaited(_openEditor(Routes.newCard())),
+                  onAdd: () =>
+                      unawaited(_openEditor(Routes.newCard(), isNew: true)),
                   count: cards.length,
                   index: dotIndex,
                   onPrevious: () => moveDeck(

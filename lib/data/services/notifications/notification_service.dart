@@ -8,6 +8,9 @@ abstract interface class NotificationService {
   /// The route of the notification that opened the app, if one did.
   Future<String?> launchRoute();
 
+  /// Whether notifications are allowed now, without asking.
+  Future<bool> areAllowed();
+
   Future<bool> requestPermission();
 
   /// Makes the pending list exactly [reminders], in the device's current zone.

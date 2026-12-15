@@ -14,6 +14,7 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/reminders/reminder_copy.dart';
+import 'package:datebook/domain/use_cases/explain_notifications.dart';
 import 'package:datebook/domain/use_cases/rebook_reminders.dart';
 import 'package:datebook/domain/use_cases/watch_today.dart';
 import 'package:datebook/routing/router.dart';
@@ -109,6 +110,14 @@ final rebookRemindersProvider = Provider<RebookReminders>((ref) {
   ref.onDispose(rebook.dispose);
   return rebook;
 });
+
+final explainNotificationsProvider = Provider<ExplainNotifications>(
+  (ref) => ExplainNotifications(
+    settings: ref.watch(settingsRepositoryProvider),
+    notifications: ref.watch(notificationServiceProvider),
+    rebook: () => ref.read(rebookRemindersProvider)(),
+  ),
+);
 
 /// Opens the route of a tapped notification, then rebooks now, on every
 /// change and on every resume (FR-011).

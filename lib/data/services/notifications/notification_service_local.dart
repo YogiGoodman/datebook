@@ -67,6 +67,22 @@ final class NotificationServiceLocal implements NotificationService {
   }
 
   @override
+  Future<bool> areAllowed() async {
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final allowed =
+        (await ios?.checkPermissions())?.isEnabled ??
+        await android?.areNotificationsEnabled();
+    return allowed ?? false;
+  }
+
+  @override
   Future<bool> requestPermission() async {
     final ios = _plugin
         .resolvePlatformSpecificImplementation<

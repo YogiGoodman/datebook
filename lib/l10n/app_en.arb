@@ -594,5 +594,21 @@
   "dayBeforeField": "Remind me the day before",
   "@dayBeforeField": {
     "description": "Switch that adds a reminder on the day before this person's dates."
+  },
+  "explainTitle": "Get one quiet note a week before each month starts",
+  "@explainTitle": {
+    "description": "Title of the one-time explanation before the system asks for notifications."
+  },
+  "explainBody": "It lists that month's dates, so nothing catches you out. Datebook sends nothing else.",
+  "@explainBody": {
+    "description": "Body of the one-time notifications explanation."
+  },
+  "explainTurnOn": "Turn on",
+  "@explainTurnOn": {
+    "description": "Shows the system's notification permission prompt."
+  },
+  "explainNotNow": "Not now",
+  "@explainNotNow": {
+    "description": "Dismisses the notifications explanation for good."
   }
 }
