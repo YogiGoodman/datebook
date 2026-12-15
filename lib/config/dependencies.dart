@@ -67,6 +67,10 @@ final cardsProvider = StreamProvider<List<OccasionCard>>(
   (ref) => ref.watch(cardRepositoryProvider).watchCards(),
 );
 
+final circlesProvider = StreamProvider<List<Circle>>(
+  (ref) => ref.watch(circleRepositoryProvider).watchCircles(),
+);
+
 final circlesByPersonProvider = StreamProvider<Map<String, List<Circle>>>(
   (ref) => ref.watch(circleRepositoryProvider).watchCirclesByPerson(),
 );

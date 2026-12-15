@@ -4,6 +4,7 @@ import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/card_draft.dart';
+import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/ids.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/person.dart';
@@ -26,12 +27,25 @@ abstract class CardEditorState with _$CardEditorState {
 
     /// Everyone on a card, by id.
     required Map<String, Person> people,
+    required List<Circle> circles,
     required bool isNew,
   }) = _CardEditorState;
 
   const CardEditorState._();
 
   bool get hasChanges => draft != original;
+
+  /// People to offer as an anniversary's second person, by name.
+  List<Person> partnersFor(String query) {
+    final text = query.trim().toLowerCase();
+    if (text.isEmpty) return const [];
+    final first = draft.people.first.id;
+    return [
+      for (final person in people.values)
+        if (person.id != first && person.name.toLowerCase().contains(text))
+          person,
+    ]..sort((a, b) => a.name.compareTo(b.name));
+  }
 }
 
 final cardEditorViewModelProvider = AsyncNotifierProvider.autoDispose
@@ -47,10 +61,13 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
   @override
   Future<CardEditorState> build() async {
     // Read once: a draft must not reset when the cards or the day change.
-    // The listen keeps today alive while it loads.
-    ref.listen(todayProvider, (_, _) {});
+    // The listens keep today and the circles alive while they load.
+    ref
+      ..listen(todayProvider, (_, _) {})
+      ..listen(circlesProvider, (_, _) {});
     final today = await ref.read(todayProvider.future);
     final cards = await ref.read(cardRepositoryProvider).loadCards();
+    final circles = await ref.read(circlesProvider.future);
     final people = {
       for (final card in cards)
         for (final person in card.people) person.id: person,
@@ -66,7 +83,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     final draft = editing == null
         ? CardDraft(
             occasionId: newId(),
-            people: [DraftPerson(id: newId(), name: '')],
+            people: [_newPerson()],
             kind: OccasionKind.birthday,
             color: _newColor(people),
             circleId: target.circleId,
@@ -90,6 +107,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
       original: draft,
       today: today,
       people: people,
+      circles: circles,
       isNew: editing == null,
     );
   }
@@ -101,6 +119,57 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     final current = state.requireValue;
     state = AsyncData(current.copyWith(draft: change(current.draft)));
   }
+
+  void name(String name) => edit(
+    (draft) => draft.copyWith(
+      people: [
+        draft.people.first.copyWith(name: name),
+        ...draft.people.skip(1),
+      ],
+    ),
+  );
+
+  /// An anniversary has two people (D70); "In memory" starts without the
+  /// day-before nudge (story 2.3).
+  void chooseKind(OccasionKind kind) => edit((draft) {
+    final first = draft.people.first;
+    return draft.copyWith(
+      kind: kind,
+      people: kind == OccasionKind.anniversary
+          ? [first, draft.people.elementAtOrNull(1) ?? _newPerson()]
+          : [first],
+      remindDayBefore: kind == OccasionKind.memorial
+          ? false
+          : draft.remindDayBefore,
+    );
+  });
+
+  /// Typing renames a second person who is new or was already on the card;
+  /// typing over someone chosen from the list starts a new person instead.
+  void nameSecond(String name) => edit((draft) {
+    final second = draft.people[1];
+    final keep =
+        !state.requireValue.people.containsKey(second.id) ||
+        state.requireValue.original.people.any((p) => p.id == second.id);
+    return draft.copyWith(
+      people: [
+        draft.people.first,
+        keep ? second.copyWith(name: name) : _newPerson(name),
+      ],
+    );
+  });
+
+  void chooseSecond(Person person) => edit(
+    (draft) => draft.copyWith(
+      people: [
+        draft.people.first,
+        DraftPerson(id: person.id, name: person.name),
+      ],
+    ),
+  );
+
+  static DraftPerson _newPerson([String name = '']) =>
+      DraftPerson(id: newId(), name: name);
 
   /// One `saveCard`, so people, date and circle are one transaction
   /// (FR-002). An invalid date is an [InvalidOccasion].

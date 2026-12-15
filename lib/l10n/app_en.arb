@@ -545,5 +545,54 @@
   "discardConfirm": "Discard",
   "@discardConfirm": {
     "description": "Leaves the editor without saving."
+  },
+  "occasionField": "Occasion",
+  "@occasionField": {
+    "description": "Label of the editor's choice of birthday, anniversary, in memory or other."
+  },
+  "kindOther": "Other",
+  "@kindOther": {
+    "description": "The occasion choice for any other yearly date, such as a name day."
+  },
+  "labelField": "What is the date?",
+  "@labelField": {
+    "description": "Label of the field naming an Other date."
+  },
+  "labelHint": "For example, Name day",
+  "@labelHint": {
+    "description": "Hint inside the field naming an Other date."
+  },
+  "secondPerson": "With",
+  "@secondPerson": {
+    "description": "Label of an anniversary's second person field."
+  },
+  "secondPersonHint": "Choose or type a name",
+  "@secondPersonHint": {
+    "description": "Hint inside an anniversary's second person field."
+  },
+  "colorField": "Colour",
+  "@colorField": {
+    "description": "Label above the card colour swatches."
+  },
+  "colorName": "{color, select, peach{Peach} butter{Butter} sage{Sage} mint{Mint} sky{Sky} lilac{Lilac} rose{Rose} other{Colour}}",
+  "@colorName": {
+    "description": "A card colour's name, read by screen readers on its swatch.",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "circleField": "Circle",
+  "@circleField": {
+    "description": "Label of the editor's circle choice."
+  },
+  "noCircle": "No circle",
+  "@noCircle": {
+    "description": "The circle choice for a card in no circle."
+  },
+  "dayBeforeField": "Remind me the day before",
+  "@dayBeforeField": {
+    "description": "Switch that adds a reminder on the day before this person's dates."
   }
 }

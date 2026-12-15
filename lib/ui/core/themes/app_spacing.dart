@@ -44,6 +44,9 @@ abstract final class AppSizes {
   /// The live card at the top of the editor.
   static const double editorPreview = 220;
 
+  /// A colour swatch in the editor, inside its tap target.
+  static const double swatch = 36;
+
   /// The narrowest the editor's card is laid out before it scales down.
   static const double editorPreviewWidth = 360;
 }

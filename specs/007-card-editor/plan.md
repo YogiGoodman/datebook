@@ -4,7 +4,7 @@
 
 ## Approach
 
-The editor is a sheet route at `/card/new` and `/card/:occasionId/edit` (FR-001), pushed over whatever opened it with a `CustomTransitionPage` that rises from the bottom (`AppMotion.enter`, or a 150ms fade with Reduce Motion). Its top is the live card: the same `DateCard` the stack draws, built from the draft, so the sphere, name, date tile, colour and words change as each field changes (journey 4). The card is a preview, scaled down to fit and hidden from screen readers; under it sit the fields: name, date, the year switch, then occasion, a second person for anniversaries, a label for "other" dates, colour, circle and the day-before nudge (PR B), and a photo button (PR D). Cancel and Save are in the sheet's top bar, with the title under them so all three fit at 200% text. Save stays at 40% opacity and is announced as dimmed until there is a name and a date (story 1.2).
+The editor is a sheet route at `/card/new` and `/card/:occasionId/edit` (FR-001), pushed over whatever opened it with a `CustomTransitionPage` that rises from the bottom (`AppMotion.enter`, or a 150ms fade with Reduce Motion). Its top is the live card: the same `DateCard` the stack draws, built from the draft, so the sphere, name, date tile, colour and words change as each field changes (journey 4). The card is a preview, scaled down to fit and hidden from screen readers; under it sit the fields: name, occasion, a second person for anniversaries, a label for "other" dates, date, the year switch, colour, circle (new cards only) and the day-before nudge, then a photo button (PR D). Cancel and Save are in the sheet's top bar, with the title under them so all three fit at 200% text. Save stays at 40% opacity and is announced as dimmed until there is a name and a date, and a label for an "other" date (story 1.2).
 
 The keyboard never resizes the sheet (D31): `resizeToAvoidBottomInset: false`, and the sheet's content moves up by `MediaQuery.viewInsetsOf(context).bottom` only as far as the focused field needs, with `AppMotion.enter`.
 
@@ -34,7 +34,8 @@ flutter pub add image_picker
 | `lib/ui/card_editor/view_models/card_editor_view_model.dart` | ui | `CardEditorViewModel`, `CardEditorState` (draft, original, people to choose from, circles) |
 | `lib/ui/card_editor/widgets/card_editor_screen.dart` | ui | The sheet: top bar, live card preview, name, date and year, Delete, keyboard movement, discard confirmation |
 | `lib/ui/card_editor/widgets/date_field.dart` | ui | `pickDate(...)`: the platform picker, the optional year |
-| `lib/ui/card_editor/widgets/editor_fields.dart` | ui | Occasion, second person, label, colour swatches, circle, nudge |
+| `lib/ui/card_editor/widgets/editor_fields.dart` | ui | `KindField`, `SecondPersonField` (an `Autocomplete` over people on cards), `ColorSwatches`, `CircleField` |
+| `lib/config/dependencies.dart` | config | `circlesProvider`, which the editor reads once for the circle field |
 | `lib/ui/card_editor/widgets/notifications_explainer.dart` | ui | The one-time explanation sheet (story 4) |
 | `lib/ui/card_editor/widgets/sheet_transition.dart` | ui | `sheetPage(...)`: rise, or fade with Reduce Motion |
 | `lib/ui/coming_up/...`, `lib/ui/card_detail/...` | ui | Add (+) and Edit enabled; Coming up shows the saved card |
@@ -106,9 +107,10 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | `addDate` | Add the date |
 | `dateField`, `yearKnown`, `doneButton` | Date, Include the year, Done |
 | `kindOther` | Other |
-| `labelField` | What is the date? (e.g. Name day) |
+| `occasionField`, `kindOther` | Occasion, Other |
+| `labelField`, `labelHint` | What is the date?, For example, Name day |
 | `secondPerson`, `secondPersonHint` | With, Choose or type a name |
-| `colorField`, `colorName` | Colour, the seven colour names |
+| `colorField`, `colorName` | Colour, the seven colour names (a select on the colour) |
 | `circleField`, `noCircle` | Circle, No circle |
 | `dayBeforeField` | Remind me the day before |
 | `discardTitle`, `discardKeep`, `discardConfirm` | Discard your changes?, Keep editing, Discard |
@@ -123,7 +125,9 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 - **Saving brings the card to the front.** Coming up jumps to the saved card, so the person sees it land; the sheet's own close carries the motion.
 - **Editing a person edits them on every card.** Name, colour, photo and the nudge belong to the person (data model), so changing Mum's colour on her birthday changes her name-day card too. The editor says nothing about it; it's what people expect of a contact.
 - **Delete in the editor** reuses spec 006's confirmation and leaves the editor and the detail behind it.
-- **Circles can only be picked, not made,** until spec 010; with no circles the field shows No circle and nothing else.
+- **Circles can only be picked, not made,** until spec 010; with no circles the field shows No circle and nothing else. The field is for new cards only: a person can be in several circles, and moving or removing them belongs to Circles (spec 010), so editing a card leaves circles alone.
+- **The second person.** Suggestions come from people on cards, matched by name, never the first person. Choosing one puts that person on the card. Typing renames a second person who is new or was already on this card; typing over someone just chosen starts a new person, so nobody else is renamed by accident.
+- **In memory** turns the day-before nudge off when chosen; the person can turn it back on.
 - **The explanation follows the first saved card, not app launch** (D32), and only when notifications aren't already allowed.
 
 ## Test plan

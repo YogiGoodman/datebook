@@ -5,7 +5,10 @@ import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
+import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
+import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
@@ -109,7 +112,34 @@ Future<void> pickMaterial(
 Finder cardLabelled(String start) =>
     find.bySemanticsLabel(RegExp('^${RegExp.escape(start)}'));
 
-Finder get nameField => find.byType(TextField);
+Finder inEditor(Finder finder) =>
+    find.descendant(of: find.byType(CardEditorScreen), matching: finder);
+
+Future<void> tapInEditor(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> chooseKind(WidgetTester tester, String to) async {
+  await tapInEditor(tester, find.byType(KindField));
+  await tester.tap(find.text(to).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> nameAndDate(WidgetTester tester, String name) async {
+  await tester.enterText(nameField, name);
+  await tapInEditor(tester, find.text('Add the date'));
+  await pickMaterial(tester, monthsOn: 0, day: 3);
+}
+
+Future<void> save(WidgetTester tester) async {
+  await tester.tap(find.text('Save'));
+  await tester.pumpAndSettle();
+}
+
+Finder get nameField => find.widgetWithText(TextField, 'Name');
 
 String dotsLabel(WidgetTester tester) =>
     tester.getSemantics(find.byType(PageDots)).label;
@@ -198,7 +228,11 @@ void main() {
 
       expect(find.text('New card'), findsOneWidget);
       expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        tester
+            .widget<SwitchListTile>(
+              find.widgetWithText(SwitchListTile, 'Include the year'),
+            )
+            .value,
         isFalse,
       );
       expect(find.text('Delete'), findsNothing);
@@ -283,6 +317,7 @@ void main() {
       await pumpApp(tester);
       await editFront(tester, 'Pat');
 
+      await tester.ensureVisible(find.text('Delete'));
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(find.text("Delete Pat's birthday?"), findsOneWidget);
@@ -298,6 +333,150 @@ void main() {
       expect(find.byType(CardEditorScreen), findsNothing);
       expect(dotsLabel(tester), 'Card 1 of 1');
       semantics.dispose();
+    });
+  });
+
+  group('story 2', () {
+    setUp(() => addCard('leah', 'Leah', month: 6, day: 1));
+
+    testWidgets('S2.1 and S2.2 an anniversary with someone chosen is one '
+        'card for both', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Sam K');
+      await chooseKind(tester, 'Anniversary');
+
+      await tester.enterText(find.widgetWithText(TextField, 'With'), 'le');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leah').last);
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final occasion = library.occasions.values.singleWhere(
+        (o) => o.kind == OccasionKind.anniversary,
+      );
+      final ids = library.occasionPeople[occasion.id]!;
+      expect(ids, hasLength(2));
+      expect(ids.last, 'Leah');
+      expect(library.people[ids.first]!.name, 'Sam K');
+      expect(library.people, hasLength(4));
+      expect(cardLabelled('Sam K & Leah,'), findsOneWidget);
+    });
+
+    testWidgets('S2.1 a typed second person is a new person', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Sam K');
+      await chooseKind(tester, 'Anniversary');
+      expect(find.text('Save'), findsOneWidget);
+
+      await tester.enterText(find.widgetWithText(TextField, 'With'), 'Jo');
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final names = library.people.values.map((p) => p.name);
+      expect(names, containsAll(['Sam K', 'Jo']));
+    });
+
+    testWidgets('S2.3 In memory shows no age and turns the nudge off', (
+      tester,
+    ) async {
+      library.occasions['pat'] = library.occasions['pat']!.copyWith(year: 1940);
+      await pumpApp(tester);
+      await editFront(tester, 'Pat');
+      await tapInEditor(tester, find.text('Remind me the day before'));
+      expect(inEditor(find.textContaining('Turns')), findsOneWidget);
+
+      await chooseKind(tester, 'In memory');
+
+      expect(inEditor(find.textContaining('Turns')), findsNothing);
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.widgetWithText(SwitchListTile, 'Remind me the day before'),
+            )
+            .value,
+        isFalse,
+      );
+    });
+
+    testWidgets('an Other date saves only once it has a label', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+      await chooseKind(tester, 'Other');
+      expect(
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Save'))
+            .onPressed,
+        isNull,
+      );
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'What is the date?'),
+        'Name day',
+      );
+      await tester.pump();
+      await save(tester);
+
+      expect(
+        library.occasions.values.map((o) => o.label),
+        contains('Name day'),
+      );
+    });
+  });
+
+  group('story 5', () {
+    testWidgets('S5.2 the day-before nudge is saved on the person', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+
+      await tapInEditor(tester, find.text('Remind me the day before'));
+      await save(tester);
+
+      final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
+      expect(mum.remindDayBefore, isTrue);
+    });
+
+    testWidgets('S5.3 a swatch changes the card colour live', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      Color fill() =>
+          tester.widget<CardSurface>(inEditor(find.byType(CardSurface))).fill;
+      expect(fill(), isNot(CardPalette.sky.fill(Brightness.light)));
+
+      await tapInEditor(tester, find.bySemanticsLabel('Sky'));
+
+      expect(fill(), CardPalette.sky.fill(Brightness.light));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Sky')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+    });
+
+    testWidgets('a new card can join an existing circle', (tester) async {
+      library.circles['family'] = aCircle(id: 'family', name: 'Family');
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+
+      await tapInEditor(tester, inEditor(find.text('No circle')));
+      await tester.tap(find.text('Family').last);
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
+      expect(library.circleMembers['family'], [mum.id]);
+    });
+
+    testWidgets('editing has no circle field', (tester) async {
+      await pumpApp(tester);
+      await editFront(tester, 'Pat');
+
+      expect(inEditor(find.text('No circle')), findsNothing);
     });
   });
 

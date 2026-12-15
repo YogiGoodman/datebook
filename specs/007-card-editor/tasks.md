@@ -14,8 +14,8 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR B: kinds, people, colour and the nudge (stories 2, 5.2, 5.3)
 
-- [ ] T006 `card-editor: choose the occasion` (Anniversary's second person, In memory, Other's label) with story 2 tests
-- [ ] T007 `card-editor: choose colour, circle and the nudge` with story 5.2 and 5.3 tests
+- [x] T006 `card-editor: choose the occasion` (Anniversary's second person, In memory, Other's label) with story 2 tests
+- [x] T007 `card-editor: choose colour, circle and the nudge` with story 5.2 and 5.3 tests
 
 ## PR C: notifications at the right moment (story 4)
 

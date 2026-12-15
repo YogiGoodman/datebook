@@ -5,10 +5,12 @@ import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/domain/models/card_draft.dart';
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/card_editor/view_models/card_editor_view_model.dart';
 import 'package:datebook/ui/card_editor/widgets/date_field.dart';
+import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -37,6 +39,7 @@ class CardEditorScreen extends ConsumerStatefulWidget {
 
 class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   final _name = TextEditingController();
+  final _label = TextEditingController();
   var _leaving = false;
 
   CardEditorViewModel get _viewModel =>
@@ -45,6 +48,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _label.dispose();
     super.dispose();
   }
 
@@ -140,6 +144,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     ref.listen(provider, (before, next) {
       if (before?.value == null && next.value != null) {
         _name.text = next.value!.draft.people.first.name;
+        _label.text = next.value!.draft.label ?? '';
       }
       if (next.hasError) _leave();
     });
@@ -190,15 +195,36 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                         ),
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.done,
-                        onChanged: (name) => _viewModel.edit(
-                          (draft) => draft.copyWith(
-                            people: [
-                              draft.people.first.copyWith(name: name),
-                              ...draft.people.skip(1),
-                            ],
+                        onChanged: _viewModel.name,
+                      ),
+                      const SizedBox(height: AppSpacing.m),
+                      KindField(
+                        kind: draft.kind,
+                        onChanged: _viewModel.chooseKind,
+                      ),
+                      if (draft.kind == OccasionKind.anniversary) ...[
+                        const SizedBox(height: AppSpacing.m),
+                        SecondPersonField(
+                          name: draft.people[1].name,
+                          suggest: state.partnersFor,
+                          onTyped: _viewModel.nameSecond,
+                          onChosen: _viewModel.chooseSecond,
+                        ),
+                      ],
+                      if (draft.kind == OccasionKind.other) ...[
+                        const SizedBox(height: AppSpacing.m),
+                        TextField(
+                          controller: _label,
+                          decoration: InputDecoration(
+                            labelText: strings.labelField,
+                            hintText: strings.labelHint,
+                          ),
+                          textCapitalization: TextCapitalization.sentences,
+                          onChanged: (label) => _viewModel.edit(
+                            (draft) => draft.copyWith(label: label),
                           ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: AppSpacing.m),
                       _DateButton(
                         draft: draft,
@@ -217,6 +243,31 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                   : _viewModel.edit(
                                       (draft) => draft.copyWith(year: null),
                                     ),
+                      ),
+                      const SizedBox(height: AppSpacing.m),
+                      ColorSwatches(
+                        color: draft.color,
+                        onChanged: (color) => _viewModel.edit(
+                          (draft) => draft.copyWith(color: color),
+                        ),
+                      ),
+                      if (state.isNew) ...[
+                        const SizedBox(height: AppSpacing.m),
+                        CircleField(
+                          circles: state.circles,
+                          circleId: draft.circleId,
+                          onChanged: (id) => _viewModel.edit(
+                            (draft) => draft.copyWith(circleId: id),
+                          ),
+                        ),
+                      ],
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.dayBeforeField),
+                        value: draft.remindDayBefore,
+                        onChanged: (on) => _viewModel.edit(
+                          (draft) => draft.copyWith(remindDayBefore: on),
+                        ),
                       ),
                       if (!state.isNew) ...[
                         const SizedBox(height: AppSpacing.l),

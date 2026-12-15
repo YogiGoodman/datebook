@@ -35,12 +35,14 @@ abstract class CardDraft with _$CardDraft {
 
   const CardDraft._();
 
-  /// A name for everyone and a month and day (story 1.2).
+  /// A name for everyone, a month and day (story 1.2), and a label for an
+  /// other date.
   bool get isComplete =>
       people.isNotEmpty &&
       people.every((person) => person.name.trim().isNotEmpty) &&
       month != null &&
-      day != null;
+      day != null &&
+      (kind != OccasionKind.other || (label?.trim().isNotEmpty ?? false));
 
   Occasion toOccasion() => Occasion(
     id: occasionId,
