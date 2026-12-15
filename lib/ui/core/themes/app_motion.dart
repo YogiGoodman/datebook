@@ -21,6 +21,9 @@ abstract final class AppMotion {
   static const press = Durations.short2;
   static const fade = Durations.short3;
   static const tint = Durations.short4;
+
+  /// The editor sheet rising or falling.
+  static const sheetDuration = Durations.medium2;
   static const pressedScale = 0.98;
 
   /// How much the detail shrinks when dragged down its full height.

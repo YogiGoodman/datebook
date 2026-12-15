@@ -1,0 +1,392 @@
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/routing/router.dart';
+import 'package:datebook/routing/routes.dart';
+import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
+import 'package:datebook/ui/core/datebook_app.dart';
+import 'package:datebook/ui/core/ui/page_dots.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../testing/builders/builders.dart';
+import '../../../../testing/fakes/fake_app.dart';
+import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fixed_clock.dart';
+
+late FakeLibrary library;
+late List<String> haptics;
+
+void addCard(String id, String person, {required int month, required int day}) {
+  library
+    ..people[person] = aPerson(id: person, name: person)
+    ..occasions[id] = anOccasion(id: id, month: month, day: day, year: null)
+    ..occasionPeople[id] = [person];
+}
+
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  TargetPlatform platform = TargetPlatform.android,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  debugDefaultTargetPlatformOverride = platform;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearAllTestValues();
+    debugDefaultTargetPlatformOverride = null;
+  });
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        haptics.add('${call.arguments}');
+      }
+      return null;
+    },
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: fakeAppOverrides(
+        library: library,
+        clock: FixedClock(DateTime(2027, 1, 1, 12)),
+      ),
+      child: const DatebookApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(DatebookApp)));
+}
+
+Future<void> openNew(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Add a card'));
+  await tester.pumpAndSettle();
+}
+
+/// Edits the front card through its screen reader action.
+Future<void> editFront(WidgetTester tester, String name) async {
+  final node = tester.getSemantics(cardLabelled('$name,'));
+  tester
+      .renderObject(find.byType(PageView))
+      .owner!
+      .semanticsOwner!
+      .performAction(
+        node.id,
+        SemanticsAction.customAction,
+        CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Edit'),
+        ),
+      );
+  await tester.pumpAndSettle();
+}
+
+/// Picks [day] in Material's picker, [monthsOn] months after the one shown.
+Future<void> pickMaterial(
+  WidgetTester tester, {
+  required int monthsOn,
+  required int day,
+}) async {
+  for (var i = 0; i < monthsOn; i++) {
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(
+    find.descendant(of: find.byType(Dialog), matching: find.text('$day')),
+  );
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+Finder cardLabelled(String start) =>
+    find.bySemanticsLabel(RegExp('^${RegExp.escape(start)}'));
+
+Finder get nameField => find.byType(TextField);
+
+String dotsLabel(WidgetTester tester) =>
+    tester.getSemantics(find.byType(PageDots)).label;
+
+void main() {
+  setUp(() {
+    library = FakeLibrary();
+    haptics = [];
+    addCard('pat', 'Pat', month: 1, day: 5);
+    addCard('sam', 'Sam', month: 2, day: 1);
+  });
+
+  group('story 1', () {
+    testWidgets('S1.1 + to a saved birthday, brought to the front', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await openNew(tester);
+      await tester.enterText(nameField, 'Mum');
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      await pickMaterial(tester, monthsOn: 11, day: 10);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardEditorScreen), findsNothing);
+      final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
+      final occasionId = library.occasionPeople.entries
+          .singleWhere((entry) => entry.value.contains(mum.id))
+          .key;
+      expect(library.occasions[occasionId]!.kind, OccasionKind.birthday);
+      expect(
+        (
+          library.occasions[occasionId]!.month,
+          library.occasions[occasionId]!.day,
+        ),
+        (12, 10),
+      );
+      expect(dotsLabel(tester), 'Card 3 of 3');
+      expect(cardLabelled('Mum,'), findsOneWidget);
+      expect(haptics, contains('HapticFeedbackType.successNotification'));
+      semantics.dispose();
+    });
+
+    testWidgets('S1.2 Save is dimmed and announced so until name and date', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await openNew(tester);
+
+      Opacity saveOpacity() => tester.widget<Opacity>(
+        find.ancestor(of: find.text('Save'), matching: find.byType(Opacity)),
+      );
+      expect(saveOpacity().opacity, 0.4);
+      expect(
+        tester.getSemantics(find.text('Save')),
+        isSemantics(
+          label: 'Save',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+
+      await tester.enterText(nameField, 'Mum');
+      await tester.pump();
+      expect(saveOpacity().opacity, 0.4);
+
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      await pickMaterial(tester, monthsOn: 0, day: 3);
+      expect(saveOpacity().opacity, 1);
+      expect(
+        tester.getSemantics(find.text('Save')),
+        isSemantics(isEnabled: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('S1.3 a new card is a birthday with no year', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(find.text('New card'), findsOneWidget);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+      expect(find.text('Delete'), findsNothing);
+    });
+
+    testWidgets('S1.4 Android uses Material\'s picker on a leap year', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      // February 2028 has a 29th, so it can be picked without a year.
+      await pickMaterial(tester, monthsOn: 1, day: 29);
+      expect(find.text('February 29'), findsOneWidget);
+    });
+
+    testWidgets('S1.4 iOS uses wheels: month and day, or a date with a year', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoPicker), findsNWidgets(2));
+      expect(find.byType(CupertinoDatePicker), findsNothing);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Switch).hitTestable().first);
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoDatePicker), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2027'), findsOneWidget);
+    });
+  });
+
+  group('story 3', () {
+    testWidgets('S3.1 editing the date moves the card to its new place', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      expect(dotsLabel(tester), 'Card 1 of 2');
+
+      await editFront(tester, 'Pat');
+      expect(find.text('Edit card'), findsOneWidget);
+      expect(tester.widget<TextField>(nameField).controller!.text, 'Pat');
+      await tester.tap(find.text('January 5'));
+      await tester.pumpAndSettle();
+      await pickMaterial(tester, monthsOn: 1, day: 20);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(library.occasions['pat']!.month, 2);
+      expect(dotsLabel(tester), 'Card 2 of 2');
+      expect(cardLabelled('Pat,'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Edit in the detail opens the editor', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byType(PageView));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardEditorScreen), findsOneWidget);
+      expect(find.text('Edit card'), findsOneWidget);
+    });
+
+    testWidgets('S3.2 Delete in the editor asks, deletes and leaves', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await editFront(tester, 'Pat');
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text("Delete Pat's birthday?"), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(library.occasions.containsKey('pat'), isFalse);
+      expect(find.byType(CardEditorScreen), findsNothing);
+      expect(dotsLabel(tester), 'Card 1 of 1');
+      semantics.dispose();
+    });
+  });
+
+  group('leaving', () {
+    testWidgets('Cancel with no changes closes at once', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardEditorScreen), findsNothing);
+    });
+
+    testWidgets('Cancel with changes asks to discard them', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.enterText(nameField, 'Mum');
+      await tester.pump();
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard your changes?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CardEditorScreen), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CardEditorScreen), findsNothing);
+      expect(library.people, hasLength(2));
+    });
+  });
+
+  testWidgets('FR-001 a circle in the route pre-fills the circle', (
+    tester,
+  ) async {
+    library.circles['family'] = aCircle(id: 'family');
+    final container = await pumpApp(tester);
+
+    unawaited(
+      container.read(routerProvider).push(Routes.newCard(circleId: 'family')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(nameField, 'Mum');
+    await tester.tap(find.text('Add the date'));
+    await tester.pumpAndSettle();
+    await pickMaterial(tester, monthsOn: 0, day: 3);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
+    expect(library.circleMembers['family'], [mum.id]);
+  });
+
+  testWidgets('the keyboard moves the content, not the layout', (tester) async {
+    await pumpApp(tester, size: const Size(320, 568));
+    await openNew(tester);
+    final scaffold = tester.getSize(find.byType(Scaffold).last);
+    final save = tester.getTopLeft(find.text('Save'));
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.tap(nameField);
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byType(Scaffold).last), scaffold);
+    expect(tester.getTopLeft(find.text('Save')), save);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('FR-004 meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester);
+    await editFront(tester, 'Pat');
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    semantics.dispose();
+  });
+
+  testWidgets('FR-004 200% text fits 320 × 568', (tester) async {
+    await pumpApp(tester, size: const Size(320, 568), textScale: 2);
+    await editFront(tester, 'Pat');
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Edit card'), findsOneWidget);
+  });
+}

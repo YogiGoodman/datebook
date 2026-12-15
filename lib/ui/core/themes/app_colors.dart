@@ -9,6 +9,9 @@ abstract final class AppColors {
   static const inkOnPageLight = Color(0xFF1C1C1E);
   static const inkOnPageDark = Color(0xFFFBFAF7);
   static const secondaryInkAlpha = 0.75;
+
+  /// A control that can't be used yet, such as Save before a name and date.
+  static const dimmedAlpha = 0.4;
   static const sphereInitials = Color(0xFFFFFFFF);
 
   /// What fills are mixed towards to darken them.

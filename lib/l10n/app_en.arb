@@ -484,5 +484,66 @@
   "deleteFailed": "Couldn't delete. Try again.",
   "@deleteFailed": {
     "description": "Shown briefly when deleting a date failed."
+  },
+  "newCardTitle": "New card",
+  "@newCardTitle": {
+    "description": "Title of the editor when adding a card."
+  },
+  "editCardTitle": "Edit card",
+  "@editCardTitle": {
+    "description": "Title of the editor when changing a card."
+  },
+  "saveButton": "Save",
+  "@saveButton": {
+    "description": "Saves the card in the editor. Dimmed until there is a name and a date."
+  },
+  "nameField": "Name",
+  "@nameField": {
+    "description": "Label of the name field in the editor."
+  },
+  "addDate": "Add the date",
+  "@addDate": {
+    "description": "Button in the editor that opens the date picker when no date is set yet."
+  },
+  "dateField": "Date",
+  "@dateField": {
+    "description": "Screen-reader label of the editor's date button once a date is set."
+  },
+  "yearKnown": "Include the year",
+  "@yearKnown": {
+    "description": "Switch in the editor that adds a year to the date, so the card can count years."
+  },
+  "doneButton": "Done",
+  "@doneButton": {
+    "description": "Closes the iOS date picker and keeps the date."
+  },
+  "notALeapYear": "{year} had no 29 February. Pick another year or leave it out.",
+  "@notALeapYear": {
+    "description": "Shown when 29 February is saved with a year that is not a leap year.",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearOutOfRange": "The year must be between 1800 and this year.",
+  "@yearOutOfRange": {
+    "description": "Shown when a date's year is in the future or before 1800."
+  },
+  "saveFailed": "Couldn't save. Try again.",
+  "@saveFailed": {
+    "description": "Shown briefly when saving a card failed."
+  },
+  "discardTitle": "Discard your changes?",
+  "@discardTitle": {
+    "description": "Title of the confirmation when leaving the editor with unsaved changes."
+  },
+  "discardKeep": "Keep editing",
+  "@discardKeep": {
+    "description": "Dismisses the discard confirmation and stays in the editor."
+  },
+  "discardConfirm": "Discard",
+  "@discardConfirm": {
+    "description": "Leaves the editor without saving."
   }
 }

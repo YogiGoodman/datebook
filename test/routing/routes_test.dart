@@ -38,4 +38,11 @@ void main() {
     expect(uri.path, Routes.comingUp);
     expect(ComingUpFocus.parse(uri.queryParameters), const FocusCard('abc'));
   });
+
+  test('spec 007 FR-001 the editor paths, with an optional circle', () {
+    expect(Routes.newCard(), '/card/new');
+    expect(Routes.newCard(circleId: 'c 1'), '/card/new?circleId=c+1');
+    expect(Routes.editCard('abc'), '/card/abc/edit');
+    expect(Routes.editCard('a/b'), '/card/a%2Fb/edit');
+  });
 }

@@ -84,7 +84,21 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     _setIndex(target, after);
   }
 
+  /// The saved card comes to the front, now or when the cards catch up.
+  Future<void> _openEditor(String location) async {
+    final saved = await context.push<String>(location);
+    if (saved == null || !mounted) return;
+    _frontId = saved;
+    final state = ref.read(comingUpViewModelProvider).value;
+    if (state != null && state.cards.any((c) => c.occasionId == saved)) {
+      _follow(null, state);
+    }
+  }
+
   void _onAction(CardView card, CardAction action) {
+    if (action == CardAction.edit) {
+      unawaited(_openEditor(Routes.editCard(card.occasionId)));
+    }
     if (action != CardAction.delete) return;
     final viewModel = ref.read(comingUpViewModelProvider.notifier);
     unawaited(
@@ -181,7 +195,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                 Expanded(
                   child: switch (state) {
                     null => const SizedBox.expand(),
-                    _ when cards.isEmpty => const _EmptyStack(),
+                    _ when cards.isEmpty => _EmptyStack(
+                      onAdd: () => unawaited(_openEditor(Routes.newCard())),
+                    ),
                     final state => CardStack(
                       key: _stack,
                       cards: cards,
@@ -194,6 +210,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   },
                 ),
                 BottomBar(
+                  onAdd: () => unawaited(_openEditor(Routes.newCard())),
                   count: cards.length,
                   index: dotIndex,
                   onPrevious: () => moveDeck(
@@ -219,7 +236,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
 }
 
 class _EmptyStack extends StatelessWidget {
-  const _EmptyStack();
+  const _EmptyStack({required this.onAdd});
+
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +257,7 @@ class _EmptyStack extends StatelessWidget {
                 title: strings.emptyTitle,
                 line: strings.emptyLine,
                 primaryLabel: strings.addCard,
+                onPrimary: onAdd,
                 secondaryLabel: strings.importFromContacts,
               ),
             ),
