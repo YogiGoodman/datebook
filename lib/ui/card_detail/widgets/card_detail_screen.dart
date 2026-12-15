@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_detail/view_models/card_detail_view_model.dart';
@@ -6,6 +8,7 @@ import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
@@ -27,6 +30,15 @@ class CardDetailScreen extends ConsumerWidget {
     } else {
       context.go(gone ? Routes.comingUp : Routes.comingUpAt(occasionId));
     }
+  }
+
+  void _onAction(BuildContext context, WidgetRef ref, CardAction action) {
+    final state = ref.read(cardDetailViewModelProvider(occasionId)).value;
+    if (action != CardAction.delete || state == null) return;
+    final viewModel = ref.read(
+      cardDetailViewModelProvider(occasionId).notifier,
+    );
+    unawaited(deleteAfterConfirming(context, state.card, viewModel.delete));
   }
 
   @override
@@ -71,6 +83,10 @@ class CardDetailScreen extends ConsumerWidget {
                   _Header(card: state.card, palette: palette),
                   Expanded(
                     child: _Body(state: state, palette: palette),
+                  ),
+                  CardActionsRow(
+                    ink: ink,
+                    onSelected: (action) => _onAction(context, ref, action),
                   ),
                 ],
               ),

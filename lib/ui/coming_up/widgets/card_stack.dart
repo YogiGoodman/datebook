@@ -7,6 +7,7 @@ import 'package:datebook/ui/coming_up/widgets/stack_layout.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
@@ -45,6 +46,7 @@ class CardStack extends StatefulWidget {
     required this.controller,
     required this.onIndexChanged,
     this.onOpen,
+    this.onAction,
     super.key,
   });
 
@@ -54,8 +56,10 @@ class CardStack extends StatefulWidget {
   /// The front card's index, which moves at half a page.
   final ValueChanged<int> onIndexChanged;
 
-  /// Null until spec 006 builds card detail.
   final ValueChanged<CardView>? onOpen;
+
+  /// A hold-menu action or its screen-reader action (spec 006 story 2).
+  final void Function(CardView card, CardAction action)? onAction;
 
   @override
   State<CardStack> createState() => CardStackState();
@@ -360,6 +364,25 @@ class CardStackState extends State<CardStack> with TickerProviderStateMixin {
     final strings = AppLocalizations.of(context);
     final card = widget.cards[index];
     final onOpen = widget.onOpen;
+    final onAction = widget.onAction;
+    Widget page({required bool lifted}) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTapDown: (_) => setState(() => _pressed = index),
+      onTapUp: (_) => setState(() => _pressed = null),
+      onTapCancel: () => setState(() => _pressed = null),
+      onTap: onOpen == null ? null : () => onOpen(card),
+      child: lifted
+          ? DateCard(card: card, sideBySide: sideBySide)
+          : Visibility.maintain(
+              visible: false,
+              child: DateCard(
+                card: card,
+                sideBySide: sideBySide,
+                scrollController: _ghostFor(index),
+              ),
+            ),
+    );
     return Focus(
       onFocusChange: (focused) =>
           setState(() => _focused = focused ? index : null),
@@ -374,23 +397,18 @@ class CardStackState extends State<CardStack> with TickerProviderStateMixin {
           if (index > 0)
             CustomSemanticsAction(label: strings.cardActionPrevious): () =>
                 _goTo(index - 1),
+          if (onAction != null)
+            for (final action in CardAction.values)
+              if (action.enabled)
+                CustomSemanticsAction(label: action.label(strings)): () =>
+                    onAction(card, action),
         },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapDown: (_) => setState(() => _pressed = index),
-          onTapUp: (_) => setState(() => _pressed = null),
-          onTapCancel: () => setState(() => _pressed = null),
-          onTap: onOpen == null ? null : () => onOpen(card),
-          child: Visibility.maintain(
-            visible: false,
-            child: DateCard(
-              card: card,
-              sideBySide: sideBySide,
-              scrollController: _ghostFor(index),
-            ),
-          ),
-        ),
+        child: onAction == null
+            ? page(lifted: false)
+            : CardActionsMenu(
+                onSelected: (action) => onAction(card, action),
+                builder: (context, {required lifted}) => page(lifted: lifted),
+              ),
       ),
     );
   }

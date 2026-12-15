@@ -1,6 +1,6 @@
 # 006. Card detail
 
-**Status:** In progress · **Milestone:** M3 · **Depends on:** 005
+**Status:** In progress (device check left) · **Milestone:** M3 · **Depends on:** 005
 
 Opening a card shows everything about that date and that person: every date they have, their notes, and the same actions as the hold menu. See [journey 3](../../docs/reference/ux-decision-log.md#journeys) and D62. Call and Message on the day (journey 6) need a phone number from a linked contact, which only Import creates, so they are built in [spec 012](../012-import/spec.md) story 4.
 

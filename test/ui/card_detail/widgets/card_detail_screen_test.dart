@@ -341,6 +341,47 @@ void main() {
     semantics.dispose();
   });
 
+  group('story 2', () {
+    testWidgets('S2.2 the detail has the four actions', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      for (final label in ['Edit', 'Add to circle', 'Share', 'Delete']) {
+        expect(inDetail(find.byTooltip(label)), findsOneWidget);
+      }
+    });
+
+    testWidgets('S2.3 Delete, confirmed, leaves the detail; the person '
+        'and their other date stay', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.tap(inDetail(find.byTooltip('Delete')));
+      await tester.pumpAndSettle();
+      expect(find.text("Delete Mum's birthday?"), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+      expect(library.occasions.containsKey('mum'), isFalse);
+      expect(library.occasions.containsKey('mum-name-day'), isTrue);
+      expect(library.people.containsKey('Mum'), isTrue);
+    });
+
+    testWidgets('S2.3 Cancel keeps the detail open', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.tap(inDetail(find.byTooltip('Delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+      expect(library.occasions.containsKey('mum'), isTrue);
+    });
+  });
+
   testWidgets('meets the accessibility guidelines', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);

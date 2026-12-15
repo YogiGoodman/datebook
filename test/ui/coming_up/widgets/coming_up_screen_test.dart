@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/models/card_color.dart';
@@ -74,7 +75,8 @@ Future<ProviderContainer> pumpApp(
     SystemChannels.platform,
     (call) async {
       if (call.method == 'HapticFeedback.vibrate') {
-        haptics.add(call.arguments as String);
+        // Null for the system's long-press feedback.
+        haptics.add('${call.arguments}');
       }
       return null;
     },
@@ -720,6 +722,97 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
       AppColors.pageDark,
     );
+  });
+
+  group('spec 006 story 2: options on hold', () {
+    setUp(() => addCards(3));
+
+    Future<void> holdFront(WidgetTester tester) async {
+      final hold = await tester.startGesture(
+        tester.getCenter(find.byType(PageView)),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await hold.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('S2.3 Delete, confirmed, removes only that date', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await holdFront(tester);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text("Delete Person A's birthday?"), findsOneWidget);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+
+      expect(library.occasions.containsKey('person a'), isFalse);
+      expect(library.people.containsKey('person a'), isTrue);
+      expect(dotsLabel(tester), 'Card 1 of 2');
+      expect(cardLabelled('Person B,'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('S2.3 Cancel deletes nothing', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await holdFront(tester);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(library.occasions, hasLength(3));
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S2.1 iOS holds open the system menu and alert', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+
+      await holdFront(tester);
+      expect(find.text('Add to circle'), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+
+      expect(library.occasions, hasLength(2));
+    });
+
+    testWidgets('a screen reader has Delete as a card action', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      final node = tester.getSemantics(cardLabelled('Person A,'));
+      final delete = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Delete'),
+      );
+      final edit = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Edit'),
+      );
+      final ids = node.getSemanticsData().customSemanticsActionIds!;
+      expect(ids, contains(delete));
+      expect(ids, isNot(contains(edit)));
+
+      tester
+          .renderObject(find.byType(PageView))
+          .owner!
+          .semanticsOwner!
+          .performAction(node.id, SemanticsAction.customAction, delete);
+      await tester.pumpAndSettle();
+
+      expect(find.text("Delete Person A's birthday?"), findsOneWidget);
+      semantics.dispose();
+    });
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {

@@ -105,6 +105,10 @@ final class CardWords {
       (card.kind == OccasionKind.birthday ||
           card.kind == OccasionKind.anniversary);
 
+  /// The confirmation before deleting [card] (story 2.3).
+  String deleteTitle(CardView card) =>
+      _strings.deleteCardTitle(card.kind.name, names(card), card.label ?? '');
+
   String _kindName(OccasionKind kind) => switch (kind) {
     OccasionKind.birthday => _strings.kindBirthday,
     OccasionKind.anniversary => _strings.kindAnniversary,

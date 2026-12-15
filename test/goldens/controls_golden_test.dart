@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,20 @@ Widget bar(Widget child) => Center(child: SizedBox(width: 334, child: child));
 
 void main() {
   for (final MapEntry(key: name, value: variant) in goldenVariants.entries) {
+    testWidgets('CardActionsRow $name', (tester) async {
+      await pumpComponent(
+        tester,
+        bar(CardActionsRow(onSelected: (_) {}, ink: const Color(0xFF4A2310))),
+        size: const Size(390, 120),
+        brightness: variant.brightness,
+        textScale: variant.textScale,
+      );
+      await expectLater(
+        find.byType(CardActionsRow),
+        matchesGoldenFile('controls/card_actions_$name.png'),
+      );
+    });
+
     testWidgets('PageDots dots $name', (tester) async {
       await pumpComponent(
         tester,

@@ -8,7 +8,9 @@ import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
+import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +82,18 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
         : _index.clamp(0, after.cards.length).toInt();
     if (target != controller.page?.round()) controller.jumpToPage(target);
     _setIndex(target, after);
+  }
+
+  void _onAction(CardView card, CardAction action) {
+    if (action != CardAction.delete) return;
+    final viewModel = ref.read(comingUpViewModelProvider.notifier);
+    unawaited(
+      deleteAfterConfirming(
+        context,
+        card,
+        () => viewModel.delete(card.occasionId),
+      ),
+    );
   }
 
   void _backToToday() => _stack.currentState?.backToToday();
@@ -175,6 +189,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                       onIndexChanged: (index) => _setIndex(index, state),
                       onOpen: (card) =>
                           unawaited(context.push(Routes.card(card.occasionId))),
+                      onAction: _onAction,
                     ),
                   },
                 ),
