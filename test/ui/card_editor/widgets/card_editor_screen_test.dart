@@ -298,14 +298,15 @@ void main() {
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(Switch).hitTestable().first);
+      await tester.tap(find.byType(CupertinoSwitch).hitTestable().first);
       await tester.pumpAndSettle();
       expect(find.byType(CupertinoDatePicker), findsOneWidget);
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
+      // D89: on iOS the date is a row in its group, its value trailing.
       expect(
         find.descendant(
-          of: find.byType(OutlinedButton),
+          of: find.byType(CupertinoListTile),
           matching: find.textContaining('2027'),
         ),
         findsOneWidget,
@@ -371,6 +372,88 @@ void main() {
       expect(find.byType(CardEditorScreen), findsNothing);
       expect(dotsLabel(tester), 'Card 1 of 1');
       semantics.dispose();
+    });
+  });
+
+  group('D89 native choices', () {
+    testWidgets('FR-007 iOS: the occasion is a pop-up row in a group', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      final row = find.ancestor(
+        of: inEditor(find.text('Occasion')),
+        matching: find.byType(CupertinoListTile),
+      );
+      expect(row, findsOneWidget);
+      expect(
+        find.ancestor(of: row, matching: find.byType(CupertinoListSection)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Birthday')),
+        findsOneWidget,
+      );
+
+      await tapInEditor(tester, row);
+      final items = find.byType(CupertinoMenuItem);
+      expect(items, findsNWidgets(4));
+      final checked = tester
+          .widgetList<CupertinoMenuItem>(items)
+          .where((item) => item.leading != null)
+          .map((item) => (item.child as Text).data);
+      expect(checked, ['Birthday']);
+
+      await tester.tap(find.text('In memory').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: row, matching: find.text('In memory')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('FR-007 Android: the occasion is a filled dropdown menu', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      final menu = tester.widget<DropdownMenu<OccasionKind>>(
+        find.byType(DropdownMenu<OccasionKind>),
+      );
+      expect(menu.inputDecorationTheme?.filled, isTrue);
+      await chooseKind(tester, 'In memory');
+      expect(
+        tester
+            .widget<DropdownMenu<OccasionKind>>(
+              find.byType(DropdownMenu<OccasionKind>),
+            )
+            .initialSelection,
+        OccasionKind.memorial,
+      );
+    });
+
+    testWidgets('FR-008 iOS: Discard confirms with an action sheet', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+      await tester.enterText(nameField, 'Sam');
+      await tester.pump();
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CupertinoActionSheet), findsOneWidget);
+      expect(
+        tester
+            .widget<CupertinoActionSheetAction>(
+              find.widgetWithText(CupertinoActionSheetAction, 'Discard'),
+            )
+            .isDestructiveAction,
+        isTrue,
+      );
     });
   });
 

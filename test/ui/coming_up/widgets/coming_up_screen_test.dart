@@ -774,7 +774,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('S2.1 iOS holds open the system menu and alert', (
+    testWidgets('S2.1 iOS holds open the system menu and action sheet', (
       tester,
     ) async {
       await pumpApp(tester, platform: TargetPlatform.iOS);
@@ -783,7 +783,7 @@ void main() {
       expect(find.text('Add to circle'), findsOneWidget);
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+      expect(find.byType(CupertinoActionSheet), findsOneWidget);
       await tester.tap(find.text('Delete').last);
       await tester.pumpAndSettle();
 

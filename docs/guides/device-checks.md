@@ -80,8 +80,8 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 1. Touch and hold a card for about a second. iOS shows the system menu with a preview of the card; Android shows a menu at your finger. Delete is last and red.
 2. Choose **Edit**. Change the date to one further away and Save. The card moves to its new place and stays in front.
 3. Tap the card to open its detail. Drag it down past about a quarter of the screen: it closes. Drag a little and let go: it springs back.
-4. Open the detail again and tap **Edit**. Tap **Delete**, then confirm. The editor closes and the card is gone from Coming up.
-5. Edit any card, change the name, tap **Cancel**. "Discard your changes?" appears; **Keep editing** stays, **Discard** leaves without saving.
+4. Open the detail again and tap **Edit**. The fields sit in grouped rows: on iOS, Occasion and Circle are rows showing their value with ⌃⌄ arrows that open a menu with a check on the current one; on Android they are filled dropdown fields that open a menu below. Tap **Delete**: iOS shows an action sheet from the bottom with a red Delete and Cancel; Android shows a dialog. Confirm. The editor closes and the card is gone from Coming up.
+5. Edit any card, change the name, tap **Cancel**. "Discard your changes?" appears (an action sheet on iOS, a dialog on Android); **Keep editing** stays, **Discard** leaves without saving.
 
 ## 5. Keyboard, large text and appearance (all screens)
 

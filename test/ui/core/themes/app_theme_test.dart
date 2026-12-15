@@ -28,6 +28,18 @@ void main() {
     expect(theme.colorScheme.onSurface, AppColors.inkOnPageDark);
   });
 
+  test('D89 a filled field stands apart from the page in both themes', () {
+    for (final theme in [
+      AppTheme.light(),
+      AppTheme.dark(platform: TargetPlatform.android),
+    ]) {
+      expect(
+        theme.colorScheme.surfaceContainerHighest,
+        isNot(theme.colorScheme.surface),
+      );
+    }
+  });
+
   test('the palette has the seven card colours in order (D06)', () {
     expect(CardPalette.values.map((s) => s.name), [
       'peach',
