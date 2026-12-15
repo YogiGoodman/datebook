@@ -54,6 +54,9 @@ abstract final class AppSizes {
   static const double editorCardShare = 0.45;
   static const double photoBadge = 24;
   static const double photoBadgeIcon = 14;
+
+  /// How many characters from a name's limit its counter appears (D85).
+  static const int nameCounterWithin = 10;
 }
 
 /// Window size class breakpoints in logical pixels (D15).

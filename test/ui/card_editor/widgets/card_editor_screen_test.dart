@@ -528,6 +528,75 @@ void main() {
       expect(photos.deleted, ['mum.jpg']);
     });
 
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets('S5.4 a photo can be removed (${platform.name})', (
+        tester,
+      ) async {
+        library.people['Pat'] = library.people['Pat']!.copyWith(
+          photoPath: 'pat.jpg',
+        );
+        final semantics = tester.ensureSemantics();
+        await pumpApp(tester, platform: platform);
+        await editFront(tester, 'Pat');
+
+        await tapInEditor(tester, find.bySemanticsLabel('Change photo'));
+        expect(find.text('Choose another photo'), findsOneWidget);
+        await tester.tap(find.text('Remove photo'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
+          isNull,
+        );
+        expect(find.bySemanticsLabel('Choose a photo'), findsOneWidget);
+        expect(photos.deleted, isEmpty);
+        await save(tester);
+
+        expect(library.people['Pat']!.photoPath, isNull);
+        expect(photos.deleted, ['pat.jpg']);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('S5.4 Cancel keeps the photo', (tester) async {
+      library.people['Pat'] = library.people['Pat']!.copyWith(
+        photoPath: 'pat.jpg',
+      );
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await editFront(tester, 'Pat');
+
+      await tapInEditor(tester, find.bySemanticsLabel('Change photo'));
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
+        '/photos/pat.jpg',
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('S5.4 Choose another photo replaces it', (tester) async {
+      library.people['Pat'] = library.people['Pat']!.copyWith(
+        photoPath: 'pat.jpg',
+      );
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await editFront(tester, 'Pat');
+      photos.next = 'new.jpg';
+
+      await tapInEditor(tester, find.bySemanticsLabel('Change photo'));
+      await tester.tap(find.text('Choose another photo'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
+        '/photos/new.jpg',
+      );
+      semantics.dispose();
+    });
+
     testWidgets('an anniversary for two has no photo button', (tester) async {
       await pumpApp(tester);
       await openNew(tester);
@@ -807,6 +876,40 @@ void main() {
         lessThanOrEqualTo(tester.getTopLeft(kind).dx),
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('S1.5 names', () {
+    testWidgets('take up to 100 characters as people read them', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      await tester.enterText(nameField, 'a' * 120);
+      await tester.pump();
+      expect(tester.widget<TextField>(nameField).controller!.text.length, 100);
+
+      // One family emoji is several code points but one character.
+      await tester.enterText(nameField, '👨‍👩‍👧' * 101);
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(nameField).controller!.text.characters.length,
+        100,
+      );
+    });
+
+    testWidgets('show a counter only in the last 10', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      await tester.enterText(nameField, 'a' * 89);
+      await tester.pump();
+      expect(find.text('89/100'), findsNothing);
+
+      await tester.enterText(nameField, 'a' * 90);
+      await tester.pump();
+      expect(find.text('90/100'), findsOneWidget);
     });
   });
 

@@ -99,6 +99,6 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `confirm` | The platform alert with Cancel and a confirm button, red when destructive; used by Delete and Discard | D62 | 007 |
 | `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 | 010 |
 
-The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
+The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker, the photo's action sheet (D86) and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
 
 `cardRect`, `behindCountFor` and `windowClassOf` in `card_size.dart` place the front card for every window size (D15, D73, D74).
