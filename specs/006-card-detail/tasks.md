@@ -21,5 +21,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 ## Polish
 
 - [x] T009 Update the design system's component table and the roadmap; 006 is marked done when T010 passes
-- [ ] T011 `card-detail: move Edit to the top right` with FR-006 tests (D94)
+- [x] T011 `card-detail: move Edit to the top right` with FR-006 tests (D94)
 - [ ] T010 Run the screen checklist on an iPhone and an Android phone, including the iOS hold-menu preview and the swipe-down feel

@@ -85,12 +85,21 @@ class CardDetailScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _CloseBar(ink: ink, onClose: () => _close(context)),
+                  _TopBar(
+                    ink: ink,
+                    onClose: () => _close(context),
+                    onEdit: () => _onAction(context, ref, CardAction.edit),
+                  ),
                   Expanded(
                     child: _Body(state: state, palette: palette),
                   ),
                   CardActionsRow(
                     ink: ink,
+                    actions: const [
+                      CardAction.addToCircle,
+                      CardAction.share,
+                      CardAction.delete,
+                    ],
                     onSelected: (action) => _onAction(context, ref, action),
                   ),
                 ],
@@ -105,32 +114,43 @@ class CardDetailScreen extends ConsumerWidget {
 
 typedef _Palette = ({Color fill, Color ink, Color secondary});
 
-class _CloseBar extends StatelessWidget {
-  const _CloseBar({required this.ink, required this.onClose});
+/// Close at the top left and Edit at the top right, as Calendar's event and
+/// a Material top app bar (D94).
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.ink,
+    required this.onClose,
+    required this.onEdit,
+  });
 
   final Color ink;
   final VoidCallback onClose;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
-    final label = AppLocalizations.of(context).closeButton;
+    final strings = AppLocalizations.of(context);
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    Widget button(String label, IconData icon, VoidCallback onPressed) => ios
+        ? TextButton(
+            onPressed: onPressed,
+            style: TextButton.styleFrom(foregroundColor: ink),
+            child: Text(label),
+          )
+        : IconButton(
+            onPressed: onPressed,
+            color: ink,
+            tooltip: label,
+            icon: Icon(icon),
+          );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
-      child: Align(
-        alignment: ios ? Alignment.centerRight : Alignment.centerLeft,
-        child: ios
-            ? TextButton(
-                onPressed: onClose,
-                style: TextButton.styleFrom(foregroundColor: ink),
-                child: Text(label),
-              )
-            : IconButton(
-                onPressed: onClose,
-                color: ink,
-                tooltip: label,
-                icon: const Icon(Icons.close),
-              ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          button(strings.closeButton, Icons.close, onClose),
+          button(strings.cardActionEdit, CardAction.edit.icon, onEdit),
+        ],
       ),
     );
   }
