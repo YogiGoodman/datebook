@@ -37,4 +37,5 @@ flutter test test/domain/dates/date_rules_test.dart        # one file
 - Comment only what a reader would otherwise get wrong, in one or two lines; the reasoning lives in specs and decisions. See [comments](docs/standards/coding.md#comments).
 - Add or update tests with every behaviour change; a bug fix starts with a failing test (C12).
 - Update the spec and docs in the same change as the behaviour (C6).
+- When a setup, build or device problem is found and solved, update `docs/setup.md` and its troubleshooting table in the same change. Never leave a stale step in the docs.
 - One logical change per pull request; it is squash-merged into one commit. Title `area: imperative summary`, description says why. See [`CONTRIBUTING.md`](CONTRIBUTING.md#the-commit-on-main).

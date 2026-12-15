@@ -50,6 +50,7 @@ Each new package needs an entry in [decisions](docs/architecture/decisions.md) f
 ## Documentation
 
 - Docs live next to the code in `docs/` and `specs/`, and change in the same pull request as the behaviour they describe.
+- When you hit a setup, build or tooling problem and solve it, update [setup](docs/setup.md) (and its troubleshooting table) in the same pull request as the fix, or in its own `docs:` pull request if there is no code change. A step that didn't work as written is a docs bug.
 - Each fact has one home. Link to it instead of repeating it.
 - Every external claim links its source. Prefer the platform's own documentation.
 - Write for someone who has never seen the project, including a coding agent. If they would need to ask, the doc is missing something.

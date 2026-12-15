@@ -1,6 +1,6 @@
 # Setup
 
-From a fresh clone to the app running on a phone. If a step here doesn't work, that's a bug in this page: fix it in the same pull request as whatever you learned.
+From a fresh clone to the app running on a phone. If a step here doesn't work, that's a bug in this page: fix it in the same pull request as whatever you learned, and add the symptom to [troubleshooting](#troubleshooting).
 
 ## What you need
 
@@ -28,6 +28,8 @@ flutter test                                                 # should be all gre
 flutter run                                                  # picks a connected device or simulator
 ```
 
+Never run `flutter create .` in this repository. The `android/` and `ios/` folders carry changes the template doesn't have (`compileSdk` 37, desugaring, the notification receivers, the iOS notification delegate), and the command would overwrite or duplicate them.
+
 Generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) are not in git ([A10](architecture/decisions.md#a10-generated-code-is-git-ignored)). Run the `build_runner` line again after you change a freezed model or a drift table, or leave `dart run build_runner watch` running while you work. Localisations regenerate on `flutter pub get` and on every build.
 
 ## Before you push
@@ -41,11 +43,11 @@ flutter test
 TZ=Pacific/Kiritimati flutter test   # CI also runs UTC and America/Los_Angeles
 ```
 
-Tests in `integration_test/` need a device or simulator: `flutter test integration_test -d <device>`. The reminders test asks for notification permission the first time: tap Allow on the device. If you tapped Don't Allow earlier, turn notifications on for Datebook in Settings, or delete the app and run again.
+Tests in `integration_test/` need a running device or simulator: `flutter test integration_test -d <device>`, where `<device>` is a name or id from `flutter devices`, such as `-d iPhone` or `-d emulator-5554`. Ids from `flutter emulators` (such as `apple_ios_simulator`) only launch an emulator; start it with `flutter emulators --launch <id>` first. The reminders test asks for notification permission the first time: tap Allow on the device. If you tapped Don't Allow earlier, turn notifications on for Datebook in Settings, or delete the app and run again.
 
 ## Running on your own devices
 
-- **iPhone or iPad.** Open `ios/Runner.xcworkspace` in Xcode once, pick your team under Signing & Capabilities, then `flutter run -d <device>`.
+- **iPhone or iPad.** Run `flutter build ios --config-only` once, then open `ios/Runner.xcworkspace` in Xcode (the workspace, not `Runner.xcodeproj`, which leaves out the plugins), pick your team under Signing & Capabilities, then `flutter run -d <device>`.
 - **Android phone.** Turn on developer options and USB debugging, then `flutter run -d <device>`. GrapheneOS works like any Android phone.
 - **Mac.** Runs the iPad app ("Designed for iPad") from Xcode's run destination list. There is no separate macOS target.
 
@@ -73,4 +75,7 @@ Tests in `integration_test/` need a device or simulator: `flutter test integrati
 | iOS build fails after changing plugins | `cd ios && pod install --repo-update`, then rebuild |
 | Golden tests fail only on your Mac | Goldens are generated on Linux in CI; check the image diff in the pull request instead of updating them locally |
 | `requires ... to compile against version 37` | Install SDK Platform 37 in Android Studio's SDK Manager; `compileSdk` is 37 because of flutter_local_notifications ([A7](architecture/decisions.md#a7-flutter_local_notifications-with-inexact-alarms)) |
+| `No supported devices found with name or id matching ...` | Use a name or id from `flutter devices`, not from `flutter emulators` |
+| The reminders integration test finds nothing pending on iOS | Notifications were never allowed: tap Allow on the prompt, or delete Datebook from the simulator if Don't Allow was tapped, then run again |
+| Xcode can't find plugin modules | You opened `Runner.xcodeproj`; open `ios/Runner.xcworkspace` instead |
 | Notifications never appear on Android | Notifications are off until the app asks after your first card; check the app's notification settings |
