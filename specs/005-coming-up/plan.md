@@ -287,7 +287,7 @@ Values marked Derived get decision log rows D80 to D83 in the same pull request.
 | FR-006 | `test/ui/core/ui/circle_mark_test.dart` |
 | FR-007, story 4.2 | `test/ui/coming_up/view_models/coming_up_view_model_test.dart` and the screen test |
 | Story 5 | `test/routing/router_test.dart` and `ComingUpState.pageFor` in the view model test |
-| Story 6 | `test/ui/core/ui/card_size_test.dart` and the screen test at 320, 390, 700 and 1024 wide, 400 tall, and 200% text |
+| Story 6 | `test/ui/core/ui/card_size_test.dart` and the screen test at 320, 390, 700 and 1024 wide, 400 tall, and 200% text; `test/ui/core/ui/date_card_test.dart` for long names (6.5, 6.6) |
 | Haptics | Screen test reading `SystemChannels.platform` calls |
 | SC-002 | `test/goldens/` for each shared component, light, dark, 200% |
 | SC-003 | Manual: profile build on the GrapheneOS phone, recorded in the pull request |

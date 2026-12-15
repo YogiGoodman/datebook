@@ -30,5 +30,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 - [x] T011 Update the design system, the setup guide (photo permission strings) and the roadmap; 007 is marked done when T012 passes
 - [x] T013 `card-editor: cap names and let a photo be removed` with story 1.5 and story 5.4 tests (D85, D86)
-- [ ] T014 `ui: apply one long-name rule to the card, editor and detail` with spec 005 story 6.5 and 6.6, FR-006 and detail tests (D87)
+- [x] T014 `ui: apply one long-name rule to the card, editor and detail` with spec 005 story 6.5 and 6.6, FR-006 and detail tests (D87)
 - [ ] T012 Run the screen checklist on an iPhone and an Android phone, together with the device checks left from specs 004 to 006

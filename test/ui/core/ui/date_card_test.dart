@@ -2,25 +2,36 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../testing/harness.dart';
 
-CardView mum({List<CircleMark> circles = const []}) => CardView(
+CardView mum({
+  List<CircleMark> circles = const [],
+  String name = 'Mum Jones',
+}) => CardView(
   occasionId: 'mum',
   kind: OccasionKind.birthday,
-  names: const ['Mum Jones'],
+  names: [name],
   color: CardColor.peach,
   on: const LocalDate(2026, 12, 10),
   daysAway: 3,
   circles: circles,
   count: 60,
 );
+
+const longName =
+    'Maria Fernanda Isabel Cristina de los Angeles Gutierrez Montenegro y '
+    'Valdes Arrieta Sotomayor Bellas';
+const longWord = 'Featherstonehaughwolfeschlegelstein';
 
 const family = CircleMark(name: 'Family', color: CardColor.sage);
 const work = CircleMark(name: 'Work', color: CardColor.sky);
@@ -92,6 +103,53 @@ void main() {
       tester.getSize(find.byType(FaceSphere)).width,
       lessThan(tester.getSize(find.byType(DateCard)).width / 2),
     );
+  });
+
+  group('D87 long names', () {
+    RenderParagraph nameOf(WidgetTester tester, String name) =>
+        tester.renderObject<RenderParagraph>(find.text(name));
+
+    for (final size in [const Size(334, 557), const Size(264, 420)]) {
+      testWidgets('S6.5 a 100-character name keeps the date row on the '
+          '${size.width.toInt()}pt card', (tester) async {
+        expect(longName.length, 100);
+        await pumpCard(tester, mum(name: longName), cardSize: size);
+
+        expect(tester.takeException(), isNull);
+        final card = tester.getRect(find.byType(DateCard));
+        expect(
+          tester.getRect(find.text('Turns 60')).bottom,
+          lessThanOrEqualTo(card.bottom - AppSpacing.l),
+        );
+        expect(
+          tester.getSize(find.byType(FaceSphere)).width,
+          inInclusiveRange(AppSizes.sphereMin, AppSizes.sphere - 1),
+        );
+        final paragraph = nameOf(tester, longName);
+        expect(paragraph.maxLines, greaterThanOrEqualTo(AppSizes.nameLines));
+        expect(paragraph.didExceedMaxLines, isTrue);
+        expect(paragraph.text.toPlainText(), longName);
+      });
+    }
+
+    testWidgets('a name that fits keeps the full sphere', (tester) async {
+      await pumpCard(tester, mum());
+
+      expect(tester.getSize(find.byType(FaceSphere)).width, AppSizes.sphere);
+      expect(nameOf(tester, 'Mum Jones').didExceedMaxLines, isFalse);
+    });
+
+    testWidgets('S6.6 a word wider than the card shrinks to 75% at most', (
+      tester,
+    ) async {
+      await pumpCard(tester, mum(name: longWord));
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<Text>(find.text(longWord)).style!.fontSize,
+        AppTypography.cardName.fontSize! * AppSizes.nameMinScale,
+      );
+    });
   });
 
   testWidgets('D04 card text meets contrast guidelines', (tester) async {

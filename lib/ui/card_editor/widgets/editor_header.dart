@@ -8,6 +8,7 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
+import 'package:datebook/ui/core/ui/name_room.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The card as it is being edited, kept the hero of the screen (D84): the
@@ -68,7 +69,7 @@ class EditorHeader extends StatelessWidget {
           ),
     ];
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final sphere = _Photo(
+    _Photo photoOf(double size) => _Photo(
       initials: initials,
       photo: photo,
       colors: swatch.sphere(brightness),
@@ -76,109 +77,141 @@ class EditorHeader extends StatelessWidget {
       ink: ink,
       label: photoLabel,
       onTap: onPhoto,
-      // Larger text takes room from the photo first, as on the card.
-      size: sideBySide
-          ? AppSizes.editorSphereMin
-          : (AppSizes.editorSphere / textScale).clamp(
-              AppSizes.editorSphereMin,
-              AppSizes.editorSphere,
-            ),
+      size: size,
     );
-    final text = LayoutBuilder(
-      builder: (context, box) {
-        final name = fittedSize(
-          names,
-          nameStyle,
-          box.maxWidth,
-          MediaQuery.textScalerOf(context),
-          Directionality.of(context),
-        );
-        // Lines shrink with the name, though not below their size at 100%
-        // text, and never outgrow it.
-        final shrink = max(1 / textScale, name / nameStyle.fontSize!);
-        TextStyle sized(TextStyle style) =>
-            style.copyWith(fontSize: min(style.fontSize! * shrink, name - 1));
-        return Column(
-          crossAxisAlignment: sideBySide
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.stretch,
-          children: [
-            FittedName(names, style: nameStyle, center: !sideBySide),
-            if (lines.any((line) => line.isNotEmpty))
-              const SizedBox(height: AppSpacing.s),
-            for (final (i, line) in lines.indexed)
-              if (line.isNotEmpty)
-                FittedName(
-                  line,
-                  style: sized(lineStyles[min(i, 1)]),
-                  center: !sideBySide,
+    // Larger text takes room from the photo first, as on the card.
+    final sphereMax = (AppSizes.editorSphere / textScale).clamp(
+      AppSizes.editorSphereMin,
+      AppSizes.editorSphere,
+    );
+    final hasLines = lines.any((line) => line.isNotEmpty);
+    Widget linesFor(double width) {
+      final name = fittedSize(
+        names,
+        nameStyle,
+        width,
+        MediaQuery.textScalerOf(context),
+        Directionality.of(context),
+      );
+      // Lines shrink with the name, though not below their size at 100%
+      // text, and never outgrow it.
+      final shrink = max(1 / textScale, name / nameStyle.fontSize!);
+      TextStyle sized(TextStyle style) =>
+          style.copyWith(fontSize: min(style.fontSize! * shrink, name - 1));
+      return Column(
+        crossAxisAlignment: sideBySide
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, line) in lines.indexed)
+            if (line.isNotEmpty)
+              FittedName(
+                line,
+                style: sized(lineStyles[min(i, 1)]),
+                center: !sideBySide,
+              ),
+        ],
+      );
+    }
+
+    final hasTop = countdown.isNotEmpty || circle != null;
+    final top = hasTop
+        ? Row(
+            children: [
+              Expanded(
+                child: Text(
+                  countdown,
+                  style: AppTypography.cardDetail.copyWith(color: ink),
                 ),
-          ],
-        );
-      },
-    );
+              ),
+              if (circle case final circle?)
+                Flexible(
+                  child: CircleMarkLabel(
+                    label: circle,
+                    dot: CardPalette.of(circleColor ?? color)
+                        .sphere(brightness)
+                        .first,
+                    ink: ink,
+                  ),
+                ),
+            ],
+          )
+        : const SizedBox.shrink();
 
     return CardSurface(
       fill: swatch.fill(brightness),
       ink: ink,
-      child: LayoutBuilder(
-        builder: (context, constraints) => ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: sideBySide
-                ? 0
-                : min(
-                    constraints.maxWidth * AppSizes.editorCardRatio,
-                    window.height * AppSizes.editorCardShare,
-                  ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (countdown.isNotEmpty || circle != null) ...[
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth;
+            if (sideBySide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (hasTop) ...[top, const SizedBox(height: AppSpacing.m)],
                   Row(
                     children: [
+                      photoOf(AppSizes.editorSphereMin),
+                      const SizedBox(width: AppSpacing.m),
                       Expanded(
-                        child: Text(
-                          countdown,
-                          style: AppTypography.cardDetail.copyWith(color: ink),
-                        ),
-                      ),
-                      if (circle case final circle?)
-                        Flexible(
-                          child: CircleMarkLabel(
-                            label: circle,
-                            dot: CardPalette.of(circleColor ?? color)
-                                .sphere(brightness)
-                                .first,
-                            ink: ink,
+                        child: LayoutBuilder(
+                          builder: (context, text) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              FittedName(
+                                names,
+                                style: nameStyle,
+                                maxLines: AppSizes.nameLines,
+                              ),
+                              if (hasLines)
+                                const SizedBox(height: AppSpacing.s),
+                              linesFor(text.maxWidth),
+                            ],
                           ),
                         ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.m),
                 ],
-                if (sideBySide)
-                  Row(
-                    children: [
-                      sphere,
-                      const SizedBox(width: AppSpacing.m),
-                      Expanded(child: text),
-                    ],
-                  )
-                else
-                  Column(
-                    children: [
-                      sphere,
-                      const SizedBox(height: AppSpacing.m),
-                      text,
-                    ],
-                  ),
-              ],
-            ),
-          ),
+              );
+            }
+            final scaler = MediaQuery.textScalerOf(context);
+            final direction = Directionality.of(context);
+            final fitted = nameStyle.copyWith(
+              fontSize: fittedSize(names, nameStyle, width, scaler, direction),
+            );
+            return NameRoom(
+              // The card keeps its proportion: a long name takes the
+              // photo's room, not more of the screen (D84, D87).
+              height:
+                  min(
+                    (width + 2 * AppSpacing.l) * AppSizes.editorCardRatio,
+                    window.height * AppSizes.editorCardShare,
+                  ) -
+                  2 * AppSpacing.l,
+              sphereMax: sphereMax,
+              sphereMin: AppSizes.editorSphereMin,
+              nameMinHeight:
+                  AppSizes.nameLines * lineHeight(fitted, scaler, direction),
+              gaps: (
+                hasTop ? AppSpacing.m : 0,
+                AppSpacing.m,
+                hasLines ? AppSpacing.s : 0,
+              ),
+              spread: false,
+              top: top,
+              sphere: photoOf,
+              name: FittedName(
+                names,
+                style: nameStyle,
+                center: true,
+                fillHeight: true,
+              ),
+              bottom: linesFor(width),
+            );
+          },
         ),
       ),
     );
