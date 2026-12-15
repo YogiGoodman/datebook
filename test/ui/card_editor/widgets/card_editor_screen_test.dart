@@ -461,6 +461,33 @@ void main() {
       });
     }
 
+    testWidgets('iOS: the ⌃⌄ is secondary and small, its menu hangs from it', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      final chevron = inEditor(
+        find.byIcon(CupertinoIcons.chevron_up_chevron_down),
+      );
+      final icon = tester.widget<Icon>(chevron);
+      expect(icon.size, AppSizes.rowAccessory);
+      expect(
+        icon.color,
+        isSameColorAs(
+          CupertinoColors.secondaryLabel.resolveFrom(tester.element(chevron)),
+        ),
+      );
+
+      await tapInEditor(tester, find.byType(KindField));
+      final menu = find.byType(CupertinoMenuItem).last;
+      // Its trailing edge lines up with the ⌃⌄, as a pop-up button's menu.
+      expect(
+        tester.getTopRight(menu).dx,
+        closeTo(tester.getTopRight(chevron).dx, 12),
+      );
+    });
+
     testWidgets('iOS: rows are at least 52pt and groups 24pt apart', (
       tester,
     ) async {

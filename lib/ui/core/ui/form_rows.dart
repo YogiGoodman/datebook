@@ -138,7 +138,10 @@ class ChoiceField<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_ios(context)) {
-      return CupertinoMenuAnchor(
+      return _CupertinoChoice(
+        label: label,
+        current: _current,
+        icon: icon,
         menuChildren: [
           for (final (option, text) in options)
             CupertinoMenuItem(
@@ -149,21 +152,6 @@ class ChoiceField<T> extends StatelessWidget {
               child: Text(text),
             ),
         ],
-        builder: (context, controller, _) => Semantics(
-          button: true,
-          label: label,
-          value: _current,
-          excludeSemantics: true,
-          onTap: controller.open,
-          child: CupertinoListTile(
-            padding: formTilePadding(),
-            leading: _leading(context, icon),
-            title: Text(label),
-            additionalInfo: Text(_current),
-            trailing: const Icon(CupertinoIcons.chevron_up_chevron_down),
-            onTap: controller.isOpen ? controller.close : controller.open,
-          ),
-        ),
       );
     }
     return _MaterialChoice(
@@ -180,6 +168,56 @@ class ChoiceField<T> extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The whole row opens the menu, which hangs from the ⌃⌄ at the row's
+/// trailing edge, as a pop-up button's menu (D89, D97).
+class _CupertinoChoice extends StatefulWidget {
+  const _CupertinoChoice({
+    required this.label,
+    required this.current,
+    required this.menuChildren,
+    this.icon,
+  });
+
+  final String label;
+  final String current;
+  final List<Widget> menuChildren;
+  final RowIcon? icon;
+
+  @override
+  State<_CupertinoChoice> createState() => _CupertinoChoiceState();
+}
+
+class _CupertinoChoiceState extends State<_CupertinoChoice> {
+  final _menu = MenuController();
+
+  void _toggle() => _menu.isOpen ? _menu.close() : _menu.open();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: widget.label,
+    value: widget.current,
+    excludeSemantics: true,
+    onTap: _menu.open,
+    child: CupertinoListTile(
+      padding: formTilePadding(),
+      leading: _leading(context, widget.icon),
+      title: Text(widget.label),
+      additionalInfo: Text(widget.current),
+      trailing: CupertinoMenuAnchor(
+        controller: _menu,
+        menuChildren: widget.menuChildren,
+        child: Icon(
+          CupertinoIcons.chevron_up_chevron_down,
+          size: AppSizes.rowAccessory,
+          color: FormColors.secondary(context),
+        ),
+      ),
+      onTap: _toggle,
+    ),
+  );
 }
 
 /// The whole row opens the menu, which hangs from the value as on iOS.

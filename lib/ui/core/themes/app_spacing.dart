@@ -48,6 +48,9 @@ abstract final class AppSizes {
   static const double rowIcon = 20;
   static const double rowMinHeight = 52;
 
+  /// A choice row's ⌃⌄, drawn at about the value's cap height.
+  static const double rowAccessory = 18;
+
   /// iOS list rows' leading slot, as CupertinoListTile draws it.
   static const double iosRowLeading = 28;
 

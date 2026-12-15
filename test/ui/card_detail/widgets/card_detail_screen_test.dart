@@ -11,6 +11,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
+import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -440,6 +441,28 @@ void main() {
           findsOneWidget,
         );
       }
+    });
+
+    testWidgets('the bar sits 16pt in, with room under it (D97)', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openFront(tester);
+
+      final close = find.ancestor(
+        of: find.byIcon(CupertinoIcons.xmark),
+        matching: find.byType(IconButton),
+      );
+      final edit = find.widgetWithText(TextButton, 'Edit');
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      // The 48pt target pads the 44pt circle by 2pt on each side.
+      expect(tester.getTopLeft(close).dx + 2, closeTo(16, 0.5));
+      expect(size.width - tester.getTopRight(edit).dx, closeTo(16, 0.5));
+      final photo = inDetail(find.byType(FaceSphere)).first;
+      expect(
+        tester.getTopLeft(photo).dy - tester.getBottomLeft(close).dy,
+        greaterThanOrEqualTo(16),
+      );
     });
 
     testWidgets('FR-006 iOS: Close and Edit sit on containers (D97)', (

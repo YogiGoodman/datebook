@@ -455,8 +455,12 @@ class _TopBar extends StatelessWidget {
         style: AppText.of(context).sheetTitle,
       ),
     );
+    // Inset like the system's bars (D97); the 48pt targets pad the circles.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+      padding: const EdgeInsets.symmetric(
+        horizontal:
+            AppSpacing.m - (AppSizes.minTarget - AppSizes.barButton) / 2,
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final scaler = MediaQuery.textScalerOf(context);
