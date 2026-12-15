@@ -10,7 +10,7 @@ From a fresh clone to the app running on a phone. If a step here doesn't work, t
 | Flutter | Exactly the version in `pubspec.yaml` under `environment.flutter` (currently 3.50.3, stable) | One version for everyone and for CI ([A11](architecture/decisions.md#a11-the-flutter-version-is-pinned-in-pubspecyaml)) |
 | Xcode | The version `flutter doctor` asks for, with the iOS simulator | iOS and iPad builds |
 | CocoaPods | The version `flutter doctor` asks for | iOS plugins |
-| Android Studio | Current stable, with the Android SDK, platform tools and an emulator | Android builds; it bundles the JDK Gradle uses |
+| Android Studio | Current stable, with the Android SDK, SDK Platform 37, platform tools and an emulator | Android builds; it bundles the JDK Gradle uses |
 | VS Code | Current, with the Dart and Flutter extensions | Recommended editor; Android Studio also works |
 
 Install Flutter from the [official install guide](https://docs.flutter.dev/get-started/install), then switch to the pinned version. Either check out the tag in your Flutter folder (`git -C "$(dirname "$(dirname "$(which flutter)")")" checkout 3.50.3`) or use [FVM](https://fvm.app) (`fvm use 3.50.3`, then prefix commands with `fvm`).
@@ -72,4 +72,5 @@ Tests in `integration_test/` need a device or simulator: `flutter test integrati
 | `The current Flutter SDK version is ... but ... is required` | Switch to the version pinned in `pubspec.yaml` |
 | iOS build fails after changing plugins | `cd ios && pod install --repo-update`, then rebuild |
 | Golden tests fail only on your Mac | Goldens are generated on Linux in CI; check the image diff in the pull request instead of updating them locally |
+| `requires ... to compile against version 37` | Install SDK Platform 37 in Android Studio's SDK Manager; `compileSdk` is 37 because of flutter_local_notifications ([A7](architecture/decisions.md#a7-flutter_local_notifications-with-inexact-alarms)) |
 | Notifications never appear on Android | Notifications are off until the app asks after your first card; check the app's notification settings |

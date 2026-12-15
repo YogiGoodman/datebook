@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.yogigoodman.datebook"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 need 37 (A7).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
