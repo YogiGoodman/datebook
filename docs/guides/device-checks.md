@@ -1,0 +1,136 @@
+# Device checks
+
+The checks a person runs on an iPhone and an Android phone before a spec is marked done. Tests cover behaviour; these cover what only a real screen, a real keyboard and the real system dialogs can show. Each step says what to do and what you should see. Note anything that differs, with a screenshot.
+
+Commands run from the repository root on your Mac. `<ios>` is your simulator or phone name and `<android>` your emulator or phone id, both from `flutter devices` (for example `iPhone` and `emulator-5554`).
+
+## 0. Get ready
+
+```sh
+git checkout main && git pull
+flutter pub get                       # packages and the generated strings
+dart run build_runner build           # generated models
+(cd ios && pod install)               # after any new plugin, such as image_picker
+flutter devices                       # find <ios> and <android>
+```
+
+Start from a fresh install, so first-run behaviour shows:
+
+```sh
+xcrun simctl uninstall booted com.yogigoodman.datebook    # iOS simulator
+adb -s <android> uninstall com.yogigoodman.datebook       # Android
+```
+
+On a physical iPhone, delete the app from the Home Screen instead.
+
+Run the app, one platform at a time:
+
+```sh
+flutter run -d <ios>
+flutter run -d <android>
+```
+
+In the terminal, `r` reloads after a code change and `q` quits.
+
+## 1. First card and the notifications sheet (specs 007 and 004)
+
+1. The empty stack shows "No dates yet" with Add a card. Tap **Add a card**.
+2. The editor rises from the bottom: Cancel on the left, "New card" in the middle, Save on the right and dimmed.
+3. Type a name. The card at the top, in its own colour, shows it under a large photo circle, as on the card itself. The card takes about a third of the screen and the **Name** field is still visible below it; the rest of the fields scroll. Save is still dimmed.
+4. Tap **Add the date**. iOS shows two wheels (month and day) with Done; Android shows the Material calendar. Pick a date and confirm. The header now reads "Birthday" and "Weekday · date". Save is no longer dimmed.
+5. Tap **Save**. You feel the success haptic (phone only), the editor closes and the new card is in front.
+6. The sheet "Get one quiet note a week before each month starts" appears. Tap **Turn on**, then **Allow** in the system prompt.
+7. Add a second card. The sheet doesn't appear again.
+
+Check that reminders were booked:
+
+```sh
+flutter test integration_test/reminders_test.dart -d <ios>
+flutter test integration_test/reminders_test.dart -d <android>
+```
+
+Both end with "All tests passed!". On iOS, if you tapped Don't Allow earlier, delete the app and start again.
+
+## 2. Anniversary, In memory and Other (spec 007)
+
+1. Tap **+**. Type "Sam". Under Occasion, choose **Anniversary**. A "With" field appears.
+2. Type the first letters of a person already on a card and pick them from the list. Add a date and Save. One card names both people, such as "Sam & Leah".
+3. Tap **+** again. Type a name, choose **In memory**, add a date with **Include the year** on, and Save. The card shows no age and no celebratory words.
+4. Tap **+**. Type a name and choose **Other**. Save stays dimmed until "What is the date?" has a label such as "Name day". Save, and the card shows the label.
+
+## 3. Photos (spec 007)
+
+Put a photo on the simulator or emulator first:
+
+```sh
+xcrun simctl addmedia booted ~/Pictures/any-photo.jpg     # iOS simulator
+```
+
+On the Android emulator, drag a JPEG from Finder onto its window; it lands in Downloads, which the photo picker shows. On a phone, use any photo you have.
+
+1. Edit a card for one person. Tap the photo circle (it has a small camera badge). The system photo picker opens. iOS doesn't ask for permission to your library, which is expected.
+2. Pick a photo. It shows in the circle at once. Tap **Save**.
+3. The photo shows on the card in Coming up, and in the detail when you tap the card.
+4. Edit again, pick a different photo, then **Cancel** and **Discard**. The card still shows the first photo.
+5. On an anniversary, the circle shows both initials and isn't a button.
+
+## 4. Edit, move and delete (specs 006 and 007)
+
+1. Touch and hold a card for about a second. iOS shows the system menu with a preview of the card; Android shows a menu at your finger. Delete is last and red.
+2. Choose **Edit**. Change the date to one further away and Save. The card moves to its new place and stays in front.
+3. Tap the card to open its detail. Drag it down past about a quarter of the screen: it closes. Drag a little and let go: it springs back.
+4. Open the detail again and tap **Edit**. Tap **Delete**, then confirm. The editor closes and the card is gone from Coming up.
+5. Edit any card, change the name, tap **Cancel**. "Discard your changes?" appears; **Keep editing** stays, **Discard** leaves without saving.
+
+## 5. Keyboard, large text and appearance (all screens)
+
+Keyboard: edit a card and tap **Name**. The keyboard rises over the sheet without the layout jumping, and you can scroll to every field above it (D31).
+
+Large text. On the simulator or emulator:
+
+```sh
+xcrun simctl ui booted content_size accessibility-extra-extra-extra-large   # iOS, largest
+xcrun simctl ui booted content_size large                                   # iOS, back to default
+adb -s <android> shell settings put system font_scale 2.0                   # Android, 200%
+adb -s <android> shell settings put system font_scale 1.0                   # Android, back
+```
+
+On a phone: iOS Settings > Accessibility > Display & Text Size > Larger Text; Android Settings > Display > Font size.
+
+At the largest size, check Coming up, the detail and the editor:
+
+- No name or word is broken in the middle or cut off. In the editor, the photo gets smaller to make room, a single very long word shrinks to fit, and "Birthday" and the date are never larger than the name.
+- In the editor, the title drops under Cancel and Save when they can't share a line.
+- Turn the phone to landscape with the editor open: the photo moves beside the name.
+- Nothing overflows (no yellow and black stripes in a debug build).
+
+Dark mode and contrast:
+
+```sh
+xcrun simctl ui booted appearance dark       # iOS (light to undo)
+adb -s <android> shell cmd uimode night yes  # Android (no to undo)
+```
+
+Also turn on Increase Contrast (iOS) and High contrast text (Android) once and look over each screen.
+
+Reduce Motion: iOS Settings > Accessibility > Motion > Reduce Motion; Android Settings > Accessibility > Remove animations. Opening the editor and the detail fades instead of sliding or growing.
+
+Screen reader: on a phone, turn on VoiceOver (iOS) or TalkBack (Android). Swipe through the editor: every field has a name; the photo reads "Choose a photo, button"; a dimmed Save reads as dimmed. On the simulator, Xcode > Open Developer Tool > Accessibility Inspector shows the same labels.
+
+## 6. Smoothness (spec 005, SC-003)
+
+Profile builds run only on a physical phone, not a simulator:
+
+```sh
+flutter run --profile -d <your-phone>
+```
+
+1. With a dozen or more cards, swipe through the stack quickly, then turn on Remove animations or Reduce Motion and swipe again.
+2. In the terminal, press `P` to show the performance overlay. Both bars should stay under the green line while swiping; red spikes mean dropped frames.
+3. On iPhone, with a card far down the stack in front, tap the status bar: the riffle runs back to today without stutter.
+
+SC-003 asks for 48 cards. Until import (spec 012) exists, that means adding them by hand, so a dozen is enough for a first look.
+
+## Recording the result
+
+Tick the device check task in each spec's `tasks.md` (004 T015, 005 T020, 006 T010, 007 T012) in a pull request that says which phones and OS versions you used, and attach screenshots of anything that looked wrong.
