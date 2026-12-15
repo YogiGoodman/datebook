@@ -54,10 +54,10 @@ tool/check.sh                 # everything, about five minutes
 tool/check.sh --no-devices    # only the CI checks
 tool/check.sh --ios           # CI checks and the iOS simulator
 tool/check.sh --android       # CI checks and the Android emulator
-flutter run -d iPhone         # then look at the app (or -d emulator-5554)
+flutter run                   # then look at the app; pick the simulator or emulator
 ```
 
-It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVICE` or `ANDROID_EMULATOR` (an id from `flutter emulators`) to use others. It stops at the first failure, so the last lines show what broke. On a Mac it skips the golden tests, which only match on Linux; CI runs them on every pull request.
+For iOS it uses a booted iPhone simulator, booting the first available one if none is, and never a connected iPhone; for Android it uses `emulator-5554`. Set `IOS_DEVICE`, `ANDROID_DEVICE` or `ANDROID_EMULATOR` (an id from `flutter emulators`) to use others. It stops at the first failure, so the last lines show what broke. On a Mac it skips the golden tests, which only match on Linux; CI runs them on every pull request.
 
 ## Running on your own devices
 
@@ -107,3 +107,7 @@ Before a spec is marked done, run the [device checks](guides/device-checks.md) o
 | "Untrusted Developer" or the app won't open the first time | Trust your team in Settings › General › VPN & Device Management on the phone |
 | The app on the iPhone closes or won't start once the cable is out | It's a debug build; run `flutter run --release -d <device>` |
 | Notifications never appear on Android | Notifications are off until the app asks after your first card; check the app's notification settings |
+| `tool/check.sh --ios` stops with `FileSystemException: writeFrom failed ... Broken pipe` from `flutter devices` | Fixed in `tool/check.sh`: it read `flutter devices` through `grep -q`, which closes the pipe early. Pull `main` |
+| `Unable to find application named 'Simulator'` | Fixed in `tool/check.sh`, which opens Simulator by its path in Xcode. To open it yourself: `open -a "$(xcode-select -p)/Applications/Simulator.app"` |
+| `xcrun: error: unable to find utility "simctl"` | The command line tools point at the stand-alone tools, not Xcode: run `sudo xcode-select -s /Applications/Xcode.app` |
+| `No iPhone simulator` from `tool/check.sh` | Add one in Xcode under Window › Devices and Simulators, or install an iOS runtime in Xcode › Settings › Components |

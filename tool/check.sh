@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # The check to run after every merge: CI's checks, then the device tests.
 # Usage: tool/check.sh [--no-devices | --ios | --android]
-# Override devices with IOS_DEVICE, ANDROID_DEVICE and ANDROID_EMULATOR.
+# Override devices with IOS_DEVICE, ANDROID_DEVICE and ANDROID_EMULATOR; by
+# default iOS uses a booted iPhone simulator, booting one if none is.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-IOS_DEVICE="${IOS_DEVICE:-iPhone}"
+IOS_DEVICE="${IOS_DEVICE:-}"
 ANDROID_DEVICE="${ANDROID_DEVICE:-emulator-5554}"
 ANDROID_EMULATOR="${ANDROID_EMULATOR:-}"
 
@@ -21,9 +22,17 @@ esac
 
 step() { printf '\n==> %s\n' "$*"; }
 
+# Output is captured before grep: piping into `grep -q` closes the pipe early,
+# which crashes `flutter devices` with "Broken pipe" and fails under pipefail.
+has_device() {
+  local devices
+  devices="$(flutter devices 2>/dev/null || true)"
+  grep -qF -- "$1" <<<"$devices"
+}
+
 wait_for_device() {
   for _ in $(seq 1 60); do
-    flutter devices 2>/dev/null | grep -q "$1" && return 0
+    has_device "$1" && return 0
     sleep 3
   done
   echo "No device matching '$1' after 3 minutes." >&2
@@ -47,17 +56,39 @@ flutter analyze
 flutter test $tags
 TZ=Pacific/Kiritimati flutter test $tags
 
+# The id of a booted iPhone simulator, booting the first available one if
+# none is. A name such as "iPhone" would also match a connected iPhone.
+ios_simulator() {
+  local uuid='[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}'
+  local list ids
+  list="$(xcrun simctl list devices booted)"
+  ids="$(grep iPhone <<<"$list" | grep -Eo "$uuid" || true)"
+  if [ -z "$ids" ]; then
+    list="$(xcrun simctl list devices available)"
+    ids="$(grep iPhone <<<"$list" | grep -Eo "$uuid" || true)"
+    [ -n "$ids" ] || { echo "No iPhone simulator; add one in Xcode under Window > Devices and Simulators." >&2; return 1; }
+    xcrun simctl boot "${ids%%$'\n'*}" >&2
+  fi
+  # By path: `open -a Simulator` fails when Launch Services hasn't seen Xcode's copy.
+  open -a "$(xcode-select -p)/Applications/Simulator.app"
+  echo "${ids%%$'\n'*}"
+}
+
 if $run_ios; then
-  step "iOS simulator: $IOS_DEVICE"
-  flutter devices | grep -q "$IOS_DEVICE" || { open -a Simulator; wait_for_device "$IOS_DEVICE"; }
+  if [ -z "$IOS_DEVICE" ]; then
+    IOS_DEVICE="$(ios_simulator)"
+  fi
+  step "iOS: $IOS_DEVICE"
+  wait_for_device "$IOS_DEVICE"
   flutter test integration_test -d "$IOS_DEVICE"
 fi
 
 if $run_android; then
   step "Android emulator: $ANDROID_DEVICE"
-  if ! flutter devices | grep -q "$ANDROID_DEVICE"; then
+  if ! has_device "$ANDROID_DEVICE"; then
     if [ -z "$ANDROID_EMULATOR" ]; then
-      ANDROID_EMULATOR="$(flutter emulators 2>/dev/null | awk -F' • ' '/android/ {print $1; exit}' | xargs)"
+      emulators="$(flutter emulators 2>/dev/null || true)"
+      ANDROID_EMULATOR="$(awk -F' • ' '/android/ {print $1; exit}' <<<"$emulators" | xargs)"
     fi
     [ -n "$ANDROID_EMULATOR" ] || { echo "No Android emulator found; create one in Android Studio." >&2; exit 1; }
     flutter emulators --launch "$ANDROID_EMULATOR"
@@ -67,4 +98,4 @@ if $run_android; then
 fi
 
 step "All checks passed"
-echo "To look at the app: flutter run -d $IOS_DEVICE   (or -d $ANDROID_DEVICE)"
+echo "To look at the app: flutter run -d ${IOS_DEVICE:-<iPhone simulator>}   (or -d $ANDROID_DEVICE)"
