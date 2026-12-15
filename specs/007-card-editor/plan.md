@@ -1,0 +1,151 @@
+# 007. Card editor: plan
+
+**Spec:** [spec.md](spec.md)
+
+## Approach
+
+The editor is a sheet route at `/card/new` and `/card/:occasionId/edit` (FR-001), pushed over whatever opened it with a `CustomTransitionPage` that rises from the bottom (`AppMotion.enter`, or a 150ms fade with Reduce Motion). Its top is the live card: the same `DateCard` the stack draws, built from the draft, so the sphere, name, date tile, colour and words change as each field changes (journey 4). Tapping a part of the card edits it: the name is a text field laid over the card's name, the date tile opens the date picker, and the sphere opens the photo picker (PR D). Under the card sit the other fields: occasion, a second person for anniversaries, a label for "other" dates, colour, circle and the day-before nudge. Cancel and Save are in the sheet's top bar. Save stays at 40% opacity and is announced as dimmed until there is a name and a date (story 1.2).
+
+The keyboard never resizes the sheet (D31): `resizeToAvoidBottomInset: false`, and the sheet's content moves up by `MediaQuery.viewInsetsOf(context).bottom` only as far as the focused field needs, with `AppMotion.enter`.
+
+A `CardEditorViewModel` (a Riverpod `Notifier` family keyed by the route's occasion id, or null for new) holds an immutable `CardDraft`: people (one, or two for an anniversary, each an existing `Person` or a new one), kind, month, day, optional year, label, colour, circle and the nudge. A new draft takes its defaults from D52: Birthday, no year, No circle, the nudge off, and the colour from `pickColor`, the palette colour least used so far (FR-003). `save()` validates with `validateYearlyDate` and calls `CardRepository.saveCard` once (FR-002); reminders follow on their own, because `RebookReminders` watches the cards. After a save the sheet closes, Coming up brings the saved card to the front and `AppHaptics.saved` plays.
+
+The date is picked, never typed (D30). The year is a separate, optional part of the date: "Add year" turns it on. On iOS the picker is a `CupertinoDatePicker` in `monthDay` mode, or `date` mode once a year is on. On Android it is Material's `showDatePicker`; without a year it shows the next leap year, so 29 February can be picked, and only the month and day are kept.
+
+The first card ever saved is followed by one explanation sheet (story 4, D32, D35): "Get one quiet note a week before each month starts", Turn on and Not now. Turn on calls `NotificationService.requestPermission()` and, if allowed, rebooks at once (iOS drops bookings made before permission). Either way `notifications.explained` is written, so it never shows again.
+
+## Packages
+
+PR D adds the photo picker:
+
+```sh
+flutter pub add image_picker
+```
+
+`image_picker` is the Flutter team's plugin for the system photo picker (Photos on iOS, the Android photo picker). It returns a file and resizes with `maxWidth`/`maxHeight`, so no image package is needed. Recorded as A21 in [decisions](../../docs/architecture/decisions.md). Photos are written by a `PhotoStore` service in `lib/data/services/photos/`, under the app's documents folder, so backups include them; the path is `photos/<personId>.jpg`, relative, as the data model says.
+
+## Files
+
+| File | Layer | What it holds |
+|---|---|---|
+| `lib/domain/models/card_draft.dart` | domain | `CardDraft`, `DraftPerson`, `isComplete`, `toOccasion()` and `toPeople()` |
+| `lib/domain/cards/pick_color.dart` | domain | `pickColor(existing)`: least used, ties in palette order (FR-003) |
+| `lib/routing/routes.dart`, `router.dart` | routing | `Routes.newCard({circleId})`, `Routes.editCard(id)` and the two sheet routes |
+| `lib/ui/card_editor/view_models/card_editor_view_model.dart` | ui | `CardEditorViewModel`, `CardEditorState` (draft, original, people to choose from, circles) |
+| `lib/ui/card_editor/widgets/card_editor_screen.dart` | ui | The sheet: top bar, live card, fields, keyboard movement, discard confirmation |
+| `lib/ui/card_editor/widgets/editable_card.dart` | ui | The live `DateCard` with its name field, date tile and sphere as targets |
+| `lib/ui/card_editor/widgets/date_field.dart` | ui | `pickDate(...)`: the platform picker, the optional year |
+| `lib/ui/card_editor/widgets/editor_fields.dart` | ui | Occasion, second person, label, colour swatches, circle, nudge |
+| `lib/ui/card_editor/widgets/notifications_explainer.dart` | ui | The one-time explanation sheet (story 4) |
+| `lib/ui/card_editor/widgets/sheet_transition.dart` | ui | `sheetPage(...)`: rise, or fade with Reduce Motion |
+| `lib/ui/coming_up/...`, `lib/ui/card_detail/...` | ui | Add (+) and Edit enabled; Coming up shows the saved card |
+| `lib/ui/core/ui/card_actions.dart` | ui | `CardAction.edit` joins `enabledCardActions` |
+| `lib/data/services/photos/photo_store.dart` (PR D) | data | `PhotoStore`: pick, resize to 3x the sphere, save, delete |
+| `lib/l10n/app_en.arb` | ui | The messages below |
+
+## Types and signatures
+
+```dart
+// lib/domain/models/card_draft.dart
+@freezed
+abstract class DraftPerson with _$DraftPerson {
+  /// [id] is an existing person's, or a new one made when the draft starts.
+  const factory DraftPerson({required String id, required String name, String? photoPath}) = _DraftPerson;
+}
+
+@freezed
+abstract class CardDraft with _$CardDraft {
+  const factory CardDraft({
+    required String occasionId,
+    required List<DraftPerson> people, // one, or two for an anniversary
+    required OccasionKind kind,
+    required CardColor color,
+    int? month,
+    int? day,
+    int? year,
+    String? label,
+    String? circleId,
+    @Default(false) bool remindDayBefore,
+  }) = _CardDraft;
+
+  const CardDraft._();
+
+  /// A name for everyone and a month and day (story 1.2).
+  bool get isComplete;
+  Occasion toOccasion();
+  /// Keeps an existing person's notes and photo.
+  List<Person> toPeople(Map<String, Person> existing);
+}
+
+// lib/domain/cards/pick_color.dart
+CardColor pickColor(Iterable<Person> people);
+
+// lib/ui/card_editor/view_models/card_editor_view_model.dart
+final cardEditorViewModelProvider =
+    AsyncNotifierProvider.family<CardEditorViewModel, CardEditorState, EditorTarget>(...);
+
+@freezed
+sealed class EditorTarget with _$EditorTarget {
+  const factory EditorTarget.newCard({String? circleId}) = NewCard;
+  const factory EditorTarget.edit(String occasionId) = EditCard;
+}
+
+class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
+  void update(CardDraft Function(CardDraft draft) change);
+  bool get hasChanges;
+  /// The saved card's id, or the date's validation failure.
+  Future<Result<String>> save();
+  Future<bool> delete();
+}
+```
+
+## Messages
+
+| Key | English |
+|---|---|
+| `newCardTitle`, `editCardTitle` | New card, Edit card |
+| `saveButton` | Save |
+| `nameField` | Name |
+| `addDate` | Add the date |
+| `addYear`, `removeYear` | Add year, Remove year |
+| `kindOther` | Other |
+| `labelField` | What is the date? (e.g. Name day) |
+| `secondPerson`, `secondPersonHint` | With, Choose or type a name |
+| `colorField`, `colorName` | Colour, the seven colour names |
+| `circleField`, `noCircle` | Circle, No circle |
+| `dayBeforeField` | Remind me the day before |
+| `discardTitle`, `discardKeep`, `discardConfirm` | Discard changes?, Keep editing, Discard |
+| `notALeapYear` | {year} had no 29 February |
+| `explainTitle`, `explainBody`, `explainTurnOn`, `explainNotNow` | Get one quiet note a week before each month starts, …, Turn on, Not now |
+| `choosePhoto` | Choose a photo |
+
+## Decisions
+
+- **The live card is the form's top half.** Journey 4 edits the card itself, so the name, date and photo are tapped on the card, and the fields that aren't on a card sit underneath. Each target is a labelled button or text field for screen readers (FR-004).
+- **The year is its own switch.** Neither platform picker can leave the year out on its own, so "Add year" adds it. On Android the yearless picker shows the next leap year so 29 February exists; only the month and day are kept. A year that makes 29 February impossible is refused with a message (spec 002).
+- **Saving brings the card to the front.** Coming up jumps to the saved card, so the person sees it land; the sheet's own close carries the motion.
+- **Editing a person edits them on every card.** Name, colour, photo and the nudge belong to the person (data model), so changing Mum's colour on her birthday changes her name-day card too. The editor says nothing about it; it's what people expect of a contact.
+- **Delete in the editor** reuses spec 006's confirmation and leaves the editor and the detail behind it.
+- **Circles can only be picked, not made,** until spec 010; with no circles the field shows No circle and nothing else.
+- **The explanation follows the first saved card, not app launch** (D32), and only when notifications aren't already allowed.
+
+## Test plan
+
+| Requirement or scenario | Test file |
+|---|---|
+| FR-003 | `test/domain/cards/pick_color_test.dart` |
+| `CardDraft` | `test/domain/models/card_draft_test.dart`: complete, to occasion, keeps notes and photos |
+| FR-001 | `test/routing/routes_test.dart` and the screen test: both routes, `circleId` pre-fills |
+| FR-002, story 1 | `test/ui/card_editor/widgets/card_editor_screen_test.dart`: + to saved card in four taps; one `saveCard`; Save dimmed and announced; defaults; platform pickers |
+| Story 2 | screen test: second person chosen or typed; one "Sam & Leah" card; In memory words |
+| Story 3 | screen test: edit moves the card; Delete from the editor; discard confirmation |
+| Story 4 | `notifications_explainer_test.dart` and the screen test: first save only, Turn on asks and rebooks, Not now, never again |
+| Story 5 | screen test: colour live, the nudge saved; `photo_store_test.dart` with a fake picker (PR D) |
+| Edge cases | screen test: 29 February in a non-leap year refused; the keyboard moves the card, not the layout |
+| FR-004 | screen test: labels, tap targets, contrast, 200% text on 320 × 568 |
+
+## Risks
+
+- **The keyboard and the sheet.** Moving the card by the keyboard height without resizing is easy to get wrong on small phones; the screen test pumps a 300pt inset at 320 × 568, and the device check covers both platforms.
+- **The leap-year picker on Android** shows a year that isn't the person's. If it confuses on device, the fallback is a two-wheel month and day picker.
+- **Photos.** `image_picker` behaves differently on each platform; the service is behind an interface and tested with a fake, and the device check picks a real photo.
