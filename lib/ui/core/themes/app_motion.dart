@@ -1,3 +1,4 @@
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Springs for what a finger moves, easing for the rest (D19 to D24, D65).
@@ -25,4 +26,25 @@ abstract final class AppMotion {
   static const riffleGap = Duration(milliseconds: 55);
   static const riffleMax = Duration(milliseconds: 450);
   static const riffleTurnDegrees = 95.0;
+
+  /// The duration [settle] is built with, for moves the app animates itself.
+  static const settleDuration = Duration(milliseconds: 350);
+  static final settleCurve = SpringCurve(settle, settleDuration);
+
+  static const returnDuration = Duration(milliseconds: 300);
+  static final returnCurve = SpringCurve(returnToRest, returnDuration);
+}
+
+/// A spring as a [Curve], so `animateTo` moves match finger-driven ones.
+class SpringCurve extends Curve {
+  SpringCurve(SpringDescription spring, this.duration)
+    : _simulation = SpringSimulation(spring, 0, 1, 0);
+
+  final Duration duration;
+  final SpringSimulation _simulation;
+
+  @override
+  double transformInternal(double t) => _simulation.x(
+    t * duration.inMicroseconds / Duration.microsecondsPerSecond,
+  );
 }

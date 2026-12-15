@@ -15,6 +15,7 @@ part 'coming_up_view_model.freezed.dart';
 abstract class ComingUpState with _$ComingUpState {
   const factory ComingUpState({
     required List<CardView> cards,
+    required LocalDate today,
     required bool hintPending,
   }) = _ComingUpState;
 
@@ -63,6 +64,7 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
         for (final entry in upcoming(cards, today))
           CardView.from(entry, circles),
       ],
+      today: today,
       hintPending: !seen,
     );
   }

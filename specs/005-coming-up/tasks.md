@@ -24,10 +24,10 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR C: the stack (stories 2 and 4)
 
-- [ ] T013 `coming-up: place cards from the page value` (`placeCard`, `paintOrder`, `deckShift`) with FR-001, FR-002, FR-008 tests
-- [ ] T014 `coming-up: page through the deck` (`CardStack`, semantics, left-pile tap, bounce and stretch, threshold haptic, background tint) with story 2 tests
-- [ ] T015 `coming-up: lay out the screen` (segmented control, bottom bar, empty card, disabled controls) with FR-005 and story 4.1 tests
-- [ ] T016 `coming-up: nudge the stack once on first run` with story 4.2 tests
+- [x] T013 `coming-up: place cards from the page value` (`placeCard`, `paintOrder`, `deckShift`) with FR-001, FR-002, FR-008 tests
+- [x] T014 `coming-up: page through the deck` (`CardStack`, semantics, left-pile tap, bounce and stretch, threshold haptic, background tint) with story 2 tests
+- [x] T015 `coming-up: lay out the screen` (segmented control, bottom bar, empty card, disabled controls) with FR-005 and story 4.1 tests
+- [x] T016 `coming-up: nudge the stack once on first run` with story 4.2 tests
 
 ## PR D: back to today (story 3)
 

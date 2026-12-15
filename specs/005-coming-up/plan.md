@@ -6,7 +6,7 @@
 
 The stack is two layers in one `Stack`, the shape the [v1 plan](../../docs/reference/v1-architecture-plan.md#stacks-navigation-and-hints) describes:
 
-1. **A `PageView` on top** gives the paging, physics, page snapping and screen-reader paging. Its pages are the card's size and draw nothing visible: each page is the card's `Semantics` node (one sentence, Next card, Previous card, Open) and its press and focus target. The pager's item count is the number of cards plus one; the last index is the closing card.
+1. **A `PageView` on top** gives the paging, physics and screen-reader paging. Its pages are the card's size and draw nothing visible: each page is the card's `Semantics` node (one sentence, Next card, Previous card, Open) and its press and focus target, holding an invisible, laid-out copy of the card (`Visibility.maintain`). The copy is what a finger scrolls at large text sizes (the drawn card mirrors its offset) and, on the closing card, what Back to today's tap lands on. `DeckPhysics` does the snapping itself (`pageSnapping: false`) so a committed swipe settles with `AppMotion.settle` and a cancelled one returns with `AppMotion.returnToRest`. The pager's item count is the number of cards plus one; the last index is the closing card.
 2. **The deck underneath** is drawn from `PageController.page` alone. `placeCard` is a pure function from a card's index and the page value to its offset and depth mix, or to nothing when the card isn't built (FR-001, FR-002). The deck is wrapped in `ExcludeSemantics`, because the pages already carry the semantics.
 
 Bouncing and stretching come from the platform's default physics (D56). On iOS the page value runs past the ends and `deckShift` moves the whole deck with it. On Android a `StretchingOverscrollIndicator` wraps both layers, so the deck stretches, not the invisible pages; the `PageView`'s own indicator is turned off with a `ScrollConfiguration`.
@@ -35,6 +35,7 @@ flutter pub add cupertino_ui
 | `lib/ui/core/ui/card_view.dart` | ui | `CardView` and `CircleMark`, shared by every screen that draws a `DateCard` |
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | Segmented control, card area, bottom bar; status-bar tap; first-run nudge |
 | `lib/ui/coming_up/widgets/card_stack.dart` | ui | The `PageView`, the deck, the left-pile tap target, overscroll |
+| `lib/ui/coming_up/widgets/deck_physics.dart` | ui | `DeckPhysics`: one page per swipe, settle or return springs |
 | `lib/ui/coming_up/widgets/stack_layout.dart` | ui | `StackGeometry`, `CardPlacement`, `placeCard`, `deckShift`, `paintOrder` (pure) |
 | `lib/ui/coming_up/widgets/riffle.dart` | ui | `RiffleTiming`, `riffleAngle` (pure) and `RiffleOverlay` |
 | `lib/ui/coming_up/widgets/bottom_bar.dart` | ui | Settings, `PageDots`, Add |
@@ -113,6 +114,7 @@ abstract class CardView with _$CardView {
 abstract class ComingUpState with _$ComingUpState {
   const factory ComingUpState({
     required List<CardView> cards,
+    required LocalDate today,
     required bool hintPending,       // hint.pagingSeen is false
   }) = _ComingUpState;
 
@@ -259,6 +261,9 @@ Values marked Derived get decision log rows D80 to D83 in the same pull request.
 - **Today is a stream.** A `Timer` to the next local midnight is reset on every emission and resume, so a clock or zone change is picked up at the next resume at the latest.
 - **Controls whose screens don't exist yet are disabled** (`onPressed: null`), so the layout is final now and each later spec only wires a callback.
 - **One behind under 480pt tall.** The layout table's compact-height rule, kept for Android phones in landscape; iPhone is portrait only (spec 001).
+- **Invisible copies on the pages.** Painting is skipped for them, so they cost layout only, and the drawn deck stays free of `Opacity` (FR-008). The alternative, drawing the deck on top, would let the cards' own scroll views swallow the drags the pager needs.
+- **A day change on the first card stays on the first card.** Otherwise the stack keeps the same card in front when cards change, so a card passing at midnight while you're looking at a later one doesn't move you. `ComingUpState` carries `today` to tell the two apart.
+- **The Android segmented button** is styled ink-on-track like the rest of the page, because Material's default selected colours fail text contrast against the page neutral.
 - **UX log corrections.** The layout table still said 20pt margins and 440pt, from before D73 and D74; the haptics table had three moments, from before D76. Both are corrected here.
 
 ## Test plan
