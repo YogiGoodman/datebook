@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,5 +45,44 @@ void main() {
 
     expect(peach.fill(Brightness.light), const Color(0xFFF7D0AE));
     expect(peach.ink(Brightness.dark), const Color(0xFFFBE3D2));
+  });
+
+  test('D88 the dark card colours are the brighter set and pass AA', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
+    }
+
+    expect(
+      [for (final swatch in CardPalette.values) swatch.fill(Brightness.dark)],
+      const [
+        Color(0xFF723310),
+        Color(0xFF5F4600),
+        Color(0xFF214D2A),
+        Color(0xFF01514D),
+        Color(0xFF1C4279),
+        Color(0xFF482974),
+        Color(0xFF731D40),
+      ],
+    );
+    for (final swatch in CardPalette.values) {
+      final fill = swatch.fill(Brightness.dark);
+      final ink = swatch.ink(Brightness.dark);
+      final secondary = Color.alphaBlend(
+        ink.withValues(alpha: AppColors.secondaryInkAlpha),
+        fill,
+      );
+      expect(
+        contrast(ink, fill),
+        greaterThanOrEqualTo(7.5),
+        reason: swatch.name,
+      );
+      expect(
+        contrast(secondary, fill),
+        greaterThanOrEqualTo(4.5),
+        reason: swatch.name,
+      );
+    }
   });
 }
