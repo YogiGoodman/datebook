@@ -288,7 +288,7 @@ Circles is a peer of the home stack, not a child, so switching between them cros
 
 **Circles are optional.** Nobody has to group anyone. A new card needs only a name and a date; its circle starts as No circle and stays that way unless someone changes it. Import never creates circles. Until the first circle exists, Circles shows one card that says what circles are for, with a New circle button, and nothing else in the app mentions them. Apple's onboarding guidance is to [postpone nonessential setup and provide reasonable defaults](https://developer.apple.com/design/human-interface-guidelines/onboarding) (D49).
 
-**Empty screens are cards too.** With no cards, Coming up shows a single card with one line of text, Add a card and Import from Contacts. With no circles, Circles shows its intro card. This is the same pattern as Apple's [content-unavailable view](https://developer.apple.com/documentation/swiftui/contentunavailableview): a label, a short description and the actions that fill the screen (D48).
+**Empty screens are cards too.** With no cards, Coming up shows a single card, the welcome (spec 008), with one line of text, Start with an empty card and Import from Contacts. With no circles, Circles shows its intro card. This is the same pattern as Apple's [content-unavailable view](https://developer.apple.com/documentation/swiftui/contentunavailableview): a label, a short description and the actions that fill the screen (D48).
 
 **Fewest taps.** The bottom bar holds Settings, the page dots and Add, so Add is one tap from either stack and sits within thumb reach (D47). Every main task below takes four taps or fewer, not counting typing a name.
 

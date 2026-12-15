@@ -1,6 +1,6 @@
 # 008. Welcome
 
-**Status:** Planned · **Milestone:** M3 · **Depends on:** 005, 007; uses 012 when it lands
+**Status:** Built; device check left · **Milestone:** M3 · **Depends on:** 005, 007; uses 012 when it lands
 
 The first launch: one welcome card that leads to the first card, by import or by hand, with no account, tour or permission prompt at launch ([journey 1](../../docs/reference/ux-decision-log.md#journeys), D32, D36, D48).
 

@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../testing/builders/builders.dart';
 import '../../../../testing/fakes/fake_app.dart';
 import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fake_notification_service.dart';
 import '../../../../testing/fakes/fixed_clock.dart';
 
 late FakeLibrary library;
@@ -56,6 +57,7 @@ Future<ProviderContainer> pumpApp(
   double textScale = 1,
   bool reduceMotion = false,
   TargetPlatform platform = TargetPlatform.android,
+  FakeNotificationService? notifications,
 }) async {
   tester.view
     ..physicalSize = size
@@ -83,7 +85,11 @@ Future<ProviderContainer> pumpApp(
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: fakeAppOverrides(library: library, clock: clock),
+      overrides: fakeAppOverrides(
+        library: library,
+        clock: clock,
+        notifications: notifications,
+      ),
       child: const DatebookApp(),
     ),
   );
@@ -115,6 +121,17 @@ Color tint(WidgetTester tester) =>
                 .decoration!
             as BoxDecoration)
         .color!;
+
+Future<void> holdFront(WidgetTester tester) async {
+  final hold = await tester.startGesture(
+    tester.getCenter(find.byType(PageView)),
+  );
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await hold.up();
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUp(() {
@@ -513,8 +530,8 @@ void main() {
     ) async {
       await pumpApp(tester);
 
-      expect(find.text('No dates yet'), findsOneWidget);
-      expect(find.text('Add a card'), findsOneWidget);
+      expect(find.text('Keep the dates that matter'), findsOneWidget);
+      expect(find.text('Start with an empty card'), findsOneWidget);
       expect(find.text('Import from Contacts'), findsOneWidget);
       expect(find.byType(PageDots), findsNothing);
     });
@@ -728,17 +745,6 @@ void main() {
   group('spec 006 story 2: options on hold', () {
     setUp(() => addCards(3));
 
-    Future<void> holdFront(WidgetTester tester) async {
-      final hold = await tester.startGesture(
-        tester.getCenter(find.byType(PageView)),
-      );
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await hold.up();
-      await tester.pumpAndSettle();
-    }
-
     testWidgets('S2.3 Delete, confirmed, removes only that date', (
       tester,
     ) async {
@@ -827,5 +833,73 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
+  });
+
+  group('spec 008 welcome', () {
+    testWidgets('008 S1.1 no cards shows the welcome card', (tester) async {
+      await pumpApp(tester);
+
+      expect(find.text('Keep the dates that matter'), findsOneWidget);
+      expect(
+        find.text('Add a birthday, an anniversary or a day to remember.'),
+        findsOneWidget,
+      );
+      expect(find.text('Start with an empty card'), findsOneWidget);
+      expect(find.text('No dates yet'), findsNothing);
+      // Import from Contacts waits for spec 012, drawn disabled.
+      final import = find.ancestor(
+        of: find.text('Import from Contacts'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      );
+      expect(tester.widget<ButtonStyleButton>(import).onPressed, isNull);
+    });
+
+    testWidgets('008 S1.2 Start with an empty card opens the editor', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.text('Start with an empty card'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New card'), findsOneWidget);
+    });
+
+    testWidgets('008 S1.3 nothing asks for a permission at launch', (
+      tester,
+    ) async {
+      final notifications = FakeNotificationService();
+      await pumpApp(tester, notifications: notifications);
+
+      expect(find.text('Keep the dates that matter'), findsOneWidget);
+      expect(notifications.permissionRequests, 0);
+    });
+
+    testWidgets(
+      '008 FR-001 the welcome returns when the last card is deleted',
+      (tester) async {
+        addCards(1);
+        await pumpApp(tester);
+        expect(find.text('Keep the dates that matter'), findsNothing);
+
+        await holdFront(tester);
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete').last);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Keep the dates that matter'), findsOneWidget);
+      },
+    );
+
+    testWidgets('008 FR-002 nothing about the welcome is stored', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Start with an empty card'));
+      await tester.pumpAndSettle();
+
+      expect(library.settings, isEmpty);
+    });
   });
 }

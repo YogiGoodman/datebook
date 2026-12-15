@@ -52,9 +52,9 @@ void main() {
         tester,
         framed(
           const EmptyCard(
-            title: 'No dates yet',
+            title: 'Keep the dates that matter',
             line: 'Add a birthday, an anniversary or a day to remember.',
-            primaryLabel: 'Add a card',
+            primaryLabel: 'Start with an empty card',
             secondaryLabel: 'Import from Contacts',
           ),
         ),

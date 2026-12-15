@@ -94,7 +94,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `DateTile` | Month over day | D02 | 005 |
 | `CircleMarkLabel` | The circle's dot and name, so colour is never the only cue | D61 | 005 |
 | `ClosingCard` | "That's everyone for the next 12 months" and Back to today | D63, D64 | 005 |
-| `EmptyCard` | One label, one line, one primary and at most one secondary action | D48 | 005 |
+| `EmptyCard` | One label, one line, one primary and at most one secondary action; Coming up's is the welcome | D48 | 005, 008 |
 | `PageDots` | Dots, or "3 of 48" past seven cards; tapping either side moves | D28, D57, D72 | 005 |
 | `SegmentedSwitch` | Coming up \| Circles; Cupertino on iOS, Material on Android | D59 | 005 |
 | `CardHero` | The card growing into its detail and back: a straight flight on the expand spring | D20, D23 | 006 |

@@ -45,7 +45,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 
 **Acceptance scenarios**
 
-1. **Given** no cards, **when** Coming up shows, **then** one empty card offers Add a card and Import from Contacts (D48), and no dots show.
+1. **Given** no cards, **when** Coming up shows, **then** one empty card, the welcome from spec 008, offers Start with an empty card and Import from Contacts (D48), and no dots show.
 2. **Given** the first time two or more cards appear, **when** Coming up shows, **then** the front card nudges 28pt left and springs back once, and never again (D58). Reduce Motion skips it.
 
 ### Story 5: Opened from a reminder (P2)
@@ -83,7 +83,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 - The date tile is the short month in capitals over the day, from the device locale. The weekday is the occurrence's full weekday name.
 - The initials are the first letters of a person's first and last words ("MJ", or "M" for one word). A shared card shows each person's first letter ("SL"). The card takes the first person's colour.
 - The screen reader reads one sentence: "Mum Jones, Turns 60, Thursday 10 December, In 3 days, Family", with the date in the device's region.
-- The empty card reads "No dates yet", then "Add a birthday, an anniversary or a day to remember.", with Add a card and Import from Contacts.
+- The empty card is the welcome (spec 008): "Keep the dates that matter", then "Add a birthday, an anniversary or a day to remember.", with Start with an empty card and Import from Contacts.
 - The closing card's count reads "48 dates". On the closing card the last dot stays active and the counter reads "48 of 48".
 
 ## Edge cases
