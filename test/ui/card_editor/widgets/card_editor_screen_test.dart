@@ -720,6 +720,51 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('the circle sits top right, as on the card', (tester) async {
+      library
+        ..circles['family'] = aCircle(id: 'family')
+        ..circleMembers['family'] = ['Pat'];
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester, size: const Size(390, 844));
+      await editFront(tester, 'Pat');
+
+      final header = find.byType(EditorHeader);
+      final circle = find.descendant(of: header, matching: find.text('Family'));
+      final countdown = find.descendant(
+        of: header,
+        matching: find.text('In 4 days'),
+      );
+      expect(circle, findsOneWidget);
+      expect(
+        tester.getCenter(circle).dy,
+        closeTo(tester.getCenter(countdown).dy, 1),
+      );
+      expect(
+        tester.getTopLeft(circle).dx,
+        greaterThan(tester.getTopRight(countdown).dx),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a new card shows the circle it is being added to', (
+      tester,
+    ) async {
+      library.circles['family'] = aCircle(id: 'family');
+      final container = await pumpApp(tester);
+      unawaited(
+        container.read(routerProvider).push(Routes.newCard(circleId: 'family')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(EditorHeader),
+          matching: find.text('Family'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a new card has no countdown until it has a date', (
       tester,
     ) async {

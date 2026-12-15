@@ -30,6 +30,9 @@ abstract class CardEditorState with _$CardEditorState {
     required Map<String, Person> people,
     required List<Circle> circles,
 
+    /// The circles each person is in, for the card's header (D61).
+    required Map<String, List<Circle>> circlesByPerson,
+
     /// Where photos are, to show the draft's.
     required String photosDirectory,
     required bool isNew,
@@ -38,6 +41,27 @@ abstract class CardEditorState with _$CardEditorState {
   const CardEditorState._();
 
   bool get hasChanges => draft != original;
+
+  /// The draft's circles in their order, as the card marks them.
+  List<Circle> get cardCircles => {
+    for (final list in draftCircles.values)
+      for (final circle in list) circle.id: circle,
+  }.values.toList()..sort((a, b) => a.position.compareTo(b.position));
+
+  /// The circles the card will show: its people's, and the one a new card
+  /// is being added to.
+  Map<String, List<Circle>> get draftCircles {
+    final chosen = circles.where((c) => c.id == draft.circleId).firstOrNull;
+    return {
+      for (final person in draft.people)
+        person.id: [
+          ...?circlesByPerson[person.id],
+          if (chosen != null &&
+              !(circlesByPerson[person.id] ?? const []).contains(chosen))
+            chosen,
+        ],
+    };
+  }
 
   /// People to offer as an anniversary's second person, by name.
   List<Person> partnersFor(String query) {
@@ -68,10 +92,12 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     // The listens keep today and the circles alive while they load.
     ref
       ..listen(todayProvider, (_, _) {})
-      ..listen(circlesProvider, (_, _) {});
+      ..listen(circlesProvider, (_, _) {})
+      ..listen(circlesByPersonProvider, (_, _) {});
     final today = await ref.read(todayProvider.future);
     final cards = await ref.read(cardRepositoryProvider).loadCards();
     final circles = await ref.read(circlesProvider.future);
+    final circlesByPerson = await ref.read(circlesByPersonProvider.future);
     final photosDirectory = await ref.read(photoRepositoryProvider).directory();
     final people = {
       for (final card in cards)
@@ -117,6 +143,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
       today: today,
       people: people,
       circles: circles,
+      circlesByPerson: circlesByPerson,
       photosDirectory: photosDirectory,
       isNew: editing == null,
     );

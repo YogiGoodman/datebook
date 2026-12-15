@@ -138,7 +138,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final entry = upcoming([
       OccasionCard(occasion: draft.toOccasion(), people: people),
     ], state.today).single;
-    return CardView.from(entry, const {});
+    return CardView.from(entry, state.draftCircles);
   }
 
   /// The card as it will be saved: its colour, photo, name, and what the
@@ -180,6 +180,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       color: draft.color,
       lines: lines,
       countdown: countdown,
+      circle: words.circlesLabel([
+        for (final circle in state.cardCircles)
+          CircleMark(name: circle.name, color: circle.color),
+      ]),
+      circleColor: state.cardCircles.firstOrNull?.color,
       photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
       onPhoto: single ? () => unawaited(_choosePhoto()) : null,
       photoLabel: photoPath == null ? strings.choosePhoto : strings.changePhoto,

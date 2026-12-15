@@ -26,6 +26,8 @@ void main() {
                 color: CardColor.peach,
                 lines: const ['Turns 61', 'Birthday · Tuesday · 15 December'],
                 countdown: 'In 4 days',
+                circle: 'Family',
+                circleColor: CardColor.sage,
                 onPhoto: () {},
                 photoLabel: 'Choose a photo',
               ),
