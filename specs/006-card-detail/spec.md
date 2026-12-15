@@ -30,7 +30,7 @@ Opening a card shows everything about that date and that person: every date they
 - **FR-003**: The header (photo, name and meaning), the dates and the notes MUST share the detail's only scrolling area, with platform scroll physics; the Close bar and the actions stay put. A swipe down with the scroll at its top closes the detail (story 1.2). (Journey 3 says notes alone scroll; the dates join them so 200% text never overflows, and the header joins them so a 100-character name shows in full (FR-005, D87), as a contact's name scrolls with its fields in Contacts. Decided by the owner on 15 December 2026.)
 - **FR-004**: Edit, Add to circle and Share MUST show in the hold menu and the detail but stay disabled until specs 007, 010 and 013 build them, so the menu's layout is final now (as spec 005 did for Settings and Add).
 - **FR-005**: The detail's title MUST show the whole name, with no line limit, wrapping only between words; a word wider than the line shrinks to 75% of its size at most and wraps inside itself only past that (D87).
-- **FR-006**: The detail MUST show Close at the top left and Edit at the top right, with Add to circle, Share and Delete in the actions row at the bottom (D94).
+- **FR-006**: The detail MUST show Close at the top left and Edit at the top right, with Add to circle, Share and Delete in the actions row at the bottom (D94). On iOS Close is the ✕ symbol and Edit the word (D96).
 
 ## Decided at the device check (15 December 2026)
 
