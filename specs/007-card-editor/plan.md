@@ -12,7 +12,7 @@ A `CardEditorViewModel` (a Riverpod `AsyncNotifier` family keyed by an `EditorTa
 
 The date is picked, never typed (D30). The year is a separate, optional part of the date: "Include the year" turns it on and opens the picker with a year. On iOS, `CupertinoDatePicker` has no month-and-day mode, so the picker is two `CupertinoPicker` wheels (month, then the days of that month in a leap year), or a `CupertinoDatePicker` in `date` mode once a year is on. On Android it is Material's `showDatePicker`; without a year it shows the next leap year, so 29 February can be picked, and only the month and day are kept.
 
-The first card ever saved is followed by one explanation sheet (story 4, D32, D35): "Get one quiet note a week before each month starts", Turn on and Not now. Turn on calls `NotificationService.requestPermission()` and, if allowed, rebooks at once (iOS drops bookings made before permission). Either way `notifications.explained` is written, so it never shows again.
+The first card ever saved is followed by one explanation sheet (story 4, D32, D35): "Get one quiet note a week before each month starts", Turn on and Not now. Turn on calls `NotificationService.requestPermission()` and, if allowed, rebooks at once (iOS drops bookings made before permission). Either way `notifications.explained` is written, so it never shows again. It is due after any new card while that flag is unwritten and notifications aren't allowed, which in practice is the first card; editing never shows it.
 
 ## Packages
 
@@ -36,7 +36,9 @@ flutter pub add image_picker
 | `lib/ui/card_editor/widgets/date_field.dart` | ui | `pickDate(...)`: the platform picker, the optional year |
 | `lib/ui/card_editor/widgets/editor_fields.dart` | ui | `KindField`, `SecondPersonField` (an `Autocomplete` over people on cards), `ColorSwatches`, `CircleField` |
 | `lib/config/dependencies.dart` | config | `circlesProvider`, which the editor reads once for the circle field |
-| `lib/ui/card_editor/widgets/notifications_explainer.dart` | ui | The one-time explanation sheet (story 4) |
+| `lib/ui/card_editor/widgets/notifications_explainer.dart` | ui | `explainNotificationsIfDue(...)`: the one-time explanation sheet (story 4), shown by Coming up after a new card is saved |
+| `lib/domain/use_cases/explain_notifications.dart` | domain | `ExplainNotifications`: `isDue()` (not explained, not allowed) and `answer(turnOn:)` (write the flag, ask, rebook if allowed) |
+| `lib/data/services/notifications/notification_service.dart` | data | `areAllowed()`, so the explanation never shows once notifications are on |
 | `lib/ui/card_editor/widgets/sheet_transition.dart` | ui | `sheetPage(...)`: rise, or fade with Reduce Motion |
 | `lib/ui/coming_up/...`, `lib/ui/card_detail/...` | ui | Add (+) and Edit enabled; Coming up shows the saved card |
 | `lib/ui/core/ui/confirm.dart` | ui | `confirm(...)`: the platform alert shared by Delete and Discard |
@@ -140,7 +142,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | FR-002, story 1 | `test/ui/card_editor/widgets/card_editor_screen_test.dart`: + to saved card in four taps; one `saveCard`; Save dimmed and announced; defaults; platform pickers |
 | Story 2 | screen test: second person chosen or typed; one "Sam & Leah" card; In memory words |
 | Story 3 | screen test: edit moves the card; Delete from the editor; discard confirmation |
-| Story 4 | `notifications_explainer_test.dart` and the screen test: first save only, Turn on asks and rebooks, Not now, never again |
+| Story 4 | `test/domain/use_cases/explain_notifications_test.dart` and the screen test: after a new card only, Turn on asks and rebooks, a decline books nothing, Not now, never again, 200% text |
 | Story 5 | screen test: colour live, the nudge saved; `photo_store_test.dart` with a fake picker (PR D) |
 | Edge cases | screen test: 29 February in a non-leap year refused; the keyboard moves the card, not the layout |
 | FR-004 | screen test: labels, tap targets, contrast, 200% text on 320 × 568 |

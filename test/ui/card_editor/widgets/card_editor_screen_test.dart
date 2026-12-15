@@ -20,10 +20,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../testing/builders/builders.dart';
 import '../../../../testing/fakes/fake_app.dart';
 import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fake_notification_service.dart';
 import '../../../../testing/fakes/fixed_clock.dart';
 
 late FakeLibrary library;
 late List<String> haptics;
+late FakeNotificationService notifications;
 
 void addCard(String id, String person, {required int month, required int day}) {
   library
@@ -61,6 +63,7 @@ Future<ProviderContainer> pumpApp(
     ProviderScope(
       overrides: fakeAppOverrides(
         library: library,
+        notifications: notifications,
         clock: FixedClock(DateTime(2027, 1, 1, 12)),
       ),
       child: const DatebookApp(),
@@ -148,6 +151,8 @@ void main() {
   setUp(() {
     library = FakeLibrary();
     haptics = [];
+    // Story 4 turns this off to see the explanation.
+    notifications = FakeNotificationService()..allowed = true;
     addCard('pat', 'Pat', month: 1, day: 5);
     addCard('sam', 'Sam', month: 2, day: 1);
   });
@@ -477,6 +482,75 @@ void main() {
       await editFront(tester, 'Pat');
 
       expect(inEditor(find.text('No circle')), findsNothing);
+    });
+  });
+
+  group('story 4', () {
+    setUp(() => notifications.allowed = false);
+
+    testWidgets('S4.1 a saved card is followed by the explanation; Turn on '
+        'asks', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+      await save(tester);
+
+      expect(
+        find.text('Get one quiet note a week before each month starts'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Turn on'));
+      await tester.pumpAndSettle();
+
+      expect(notifications.permissionRequests, 1);
+      expect(find.text('Turn on'), findsNothing);
+    });
+
+    testWidgets('S4.3 after Not now it never shows again', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+      await save(tester);
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      await openNew(tester);
+      await nameAndDate(tester, 'Dad');
+      await save(tester);
+
+      expect(find.text('Not now'), findsNothing);
+      expect(notifications.permissionRequests, 0);
+    });
+
+    testWidgets('an edit is not followed by the explanation', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await editFront(tester, 'Pat');
+      await tester.enterText(nameField, 'Patricia');
+      await save(tester);
+
+      expect(find.text('Turn on'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('meets the accessibility guidelines at 200% text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+      await save(tester);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Turn on'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
     });
   });
 

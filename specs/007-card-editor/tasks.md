@@ -19,7 +19,7 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR C: notifications at the right moment (story 4)
 
-- [ ] T008 `card-editor: explain notifications after the first card` with story 4 tests
+- [x] T008 `card-editor: explain notifications after the first card` with story 4 tests
 
 ## PR D: photos (story 5.1)
 

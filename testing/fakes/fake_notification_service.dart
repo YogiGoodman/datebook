@@ -6,6 +6,10 @@ final class FakeNotificationService implements NotificationService {
   final pending = <int, Reminder>{};
   var replaceCount = 0;
   var permissionRequests = 0;
+  var allowed = false;
+
+  /// What the system prompt answers.
+  var grant = true;
   String? channelName;
   String? launch;
   Future<void>? gate;
@@ -20,9 +24,13 @@ final class FakeNotificationService implements NotificationService {
   Future<String?> launchRoute() async => launch;
 
   @override
+  Future<bool> areAllowed() async => allowed;
+
+  @override
   Future<bool> requestPermission() async {
     permissionRequests++;
-    return true;
+    allowed = grant;
+    return grant;
   }
 
   @override
