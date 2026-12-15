@@ -36,7 +36,7 @@ In the terminal, `r` reloads after a code change and `q` quits.
 
 1. The empty stack shows "No dates yet" with Add a card. Tap **Add a card**.
 2. The editor rises from the bottom: Cancel on the left, "New card" in the middle, Save on the right and dimmed.
-3. Type a name. The header shows it beside the photo circle, in the card's colour. Save is still dimmed.
+3. Type a name. The card at the top, in its own colour, shows it under a large photo circle, as on the card itself. The card takes about a third of the screen and the **Name** field is still visible below it; the rest of the fields scroll. Save is still dimmed.
 4. Tap **Add the date**. iOS shows two wheels (month and day) with Done; Android shows the Material calendar. Pick a date and confirm. The header now reads "Birthday" and "Weekday · date". Save is no longer dimmed.
 5. Tap **Save**. You feel the success haptic (phone only), the editor closes and the new card is in front.
 6. The sheet "Get one quiet note a week before each month starts" appears. Tap **Turn on**, then **Allow** in the system prompt.
@@ -99,8 +99,9 @@ On a phone: iOS Settings > Accessibility > Display & Text Size > Larger Text; An
 
 At the largest size, check Coming up, the detail and the editor:
 
-- No name or word is broken in the middle or cut off. In the editor, a long name stacks under the photo, and a single very long word shrinks to fit.
+- No name or word is broken in the middle or cut off. In the editor, the photo gets smaller to make room, a single very long word shrinks to fit, and "Birthday" and the date are never larger than the name.
 - In the editor, the title drops under Cancel and Save when they can't share a line.
+- Turn the phone to landscape with the editor open: the photo moves beside the name.
 - Nothing overflows (no yellow and black stripes in a debug build).
 
 Dark mode and contrast:
