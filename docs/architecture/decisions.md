@@ -65,7 +65,7 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 
 - **Context.** iOS keeps at most 64 pending local notifications per app. Since Android 14, [`SCHEDULE_EXACT_ALARM` is denied by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) and `USE_EXACT_ALARM` is for alarm-clock and calendar apps.
 - **Decision.** [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) with `timezone` and `flutter_timezone`. Android uses `AndroidScheduleMode.inexactAllowWhileIdle`. The app requests neither exact-alarm permission. The plugin's boot receiver restores reminders after a reboot.
-- **Consequences.** A digest may arrive some minutes late, which doesn't matter for a note a week ahead. The app must rebook on time-zone changes itself (see the [date and time guide](../guides/date-and-time.md#time-zone-changes-and-travel)).
+- **Consequences.** A digest may arrive some minutes late, which doesn't matter for a note a week ahead. The app must rebook on time-zone changes itself (see the [date and time guide](../guides/date-and-time.md#time-zone-changes-and-travel)). Version 23 and its androidx.core dependency need `compileSdk` 37, so `android/app/build.gradle.kts` sets it explicitly instead of Flutter's default (36 in Flutter 3.50); `targetSdk` and `minSdk` stay on Flutter's defaults.
 
 ### A8. Errors as values with `Result<T>`
 
