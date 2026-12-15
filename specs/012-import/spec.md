@@ -1,6 +1,6 @@
 # 012. Import
 
-**Status:** Draft · **Milestone:** M5 · **Depends on:** 003, 004
+**Status:** Draft · **Milestone:** M5 · **Depends on:** 003, 004, 006
 
 Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCard, iCalendar and CSV files. Every source opens as a preview where cards can be picked or left out ([v1 plan](../../docs/reference/v1-architecture-plan.md#import-and-export), [journey 1](../../docs/reference/ux-decision-log.md#journeys), [date and time guide](../../docs/guides/date-and-time.md#import-and-export-formats)).
 
@@ -32,9 +32,21 @@ Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCa
 
 1. **Given** Import from Calendar and permission, **when** the preview opens, **then** it lists yearly recurring all-day events from the calendars the person picks, each as an "other" date with the event title as its label.
 
+### Story 4: Call or message on the day (P2)
+
+Moved here from spec 006, because the phone number comes from the contact a card was imported from ([journey 6](../../docs/reference/ux-decision-log.md#journeys)).
+
+**Acceptance scenarios**
+
+1. **Given** today is the date and the person has a phone number from Contacts, **when** the card shows, **then** Call and Message buttons, 48pt tall, replace the footer detail.
+2. **Given** Call, **when** tapped, **then** the system phone app opens with the number. Message opens the system composer.
+3. **Given** no phone number, **when** the card shows on the day, **then** no buttons appear.
+4. **Given** an "In memory" card on the day, **when** it shows, **then** no Call or Message buttons appear.
+
 ## Requirements
 
 - **FR-001**: Every importer MUST map its source to domain models through the contract in `lib/domain/contract/` and MUST be a pure, unit-tested function from bytes to a preview list.
 - **FR-002**: Fixtures MUST cover Apple Contacts, Google Contacts and Outlook vCards, Apple and Google Calendar `.ics` exports, and Excel, Numbers and Google Sheets CSVs.
 - **FR-003**: Packages for Contacts, Calendar and file picking MUST each get a decision entry, and each MUST sit behind a service.
 - **FR-004**: The Datebook file type MUST be registered (iOS UTType, Android intent filter) so `.datebook` files open in the app.
+- **FR-005**: The phone number MUST come from the person's linked contact at the moment of use and never be stored [NEEDS CLARIFICATION: or stored on import from Contacts? Storing it adds a column and a privacy surface; reading live needs Contacts permission on the day]. Either way the person needs a contact link, a new column with a migration (C3).

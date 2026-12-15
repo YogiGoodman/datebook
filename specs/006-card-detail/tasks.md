@@ -1,0 +1,24 @@
+# 006. Card detail: tasks
+
+**Plan:** [plan.md](plan.md)
+
+Each task is a small step that leaves the build green. `[P]` marks tasks that can be done in parallel with the one before. Tick a task when it lands on `main`. The spec is built in two pull requests, marked **PR A** and **PR B**.
+
+## PR A: open and close (story 1)
+
+- [ ] T001 `card-detail: add the view model` (`CardDetailState`, other dates, notes) with story 1.3 tests
+- [ ] T002 `routing: add /card/:occasionId` with FR-001 tests
+- [ ] T003 `card-detail: lay out the detail` (header card, dates, notes as the only scroll view, Close) with FR-003 and accessibility tests
+- [ ] T004 `card-detail: grow the card from the stack` (hero, `AppMotion.expand`, Reduce Motion fade, stack's Open action) with story 1.1 and 1.4 tests
+- [ ] T005 `card-detail: swipe down to close` (`DetailDismiss`, back, cold-start Close) with story 1.2 tests
+
+## PR B: options on hold (story 2)
+
+- [ ] T006 `ui: add the card actions` (`CardActionsMenu`, `CardActionsRow`, disabled actions) with story 2.1 tests and goldens
+- [ ] T007 `coming-up: hold a card for its options` with story 2.1 screen tests
+- [ ] T008 `card-detail: delete a date` (confirmation, delete, leave the detail, stack follows) with story 2.2 and 2.3 tests
+
+## Polish
+
+- [ ] T009 Update the design system's component table and the roadmap; 006 is marked done when T010 passes
+- [ ] T010 Run the screen checklist on an iPhone and an Android phone, including the iOS hold-menu preview and the swipe-down feel

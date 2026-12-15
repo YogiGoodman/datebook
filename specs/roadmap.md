@@ -11,13 +11,13 @@ Specs 001 to 005 are complete with plans and tasks. Later specs have their stori
 | | [003 Local data](003-local-data/spec.md) | People, dates, couples, "In memory" days and circles are stored and migrate safely | Done |
 | | [004 Reminders](004-reminders/spec.md) | A year of digests and nudges is booked and kept in step with the data | In progress (device check left) |
 | **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | In progress (device check left) |
-| | [006 Card detail](006-card-detail/spec.md) | Open a card; call or message on the day | Draft |
+| | [006 Card detail](006-card-detail/spec.md) | Open a card: every date, notes, and its actions | In progress |
 | | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Draft |
 | | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Draft |
 | | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Draft |
 | **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Draft |
 | | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Draft |
-| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files | Draft |
+| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Draft |
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Draft |
 | **M6 Release** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Draft |
 | | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | Draft |

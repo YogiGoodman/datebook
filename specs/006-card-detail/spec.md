@@ -1,8 +1,8 @@
 # 006. Card detail
 
-**Status:** Draft · **Milestone:** M3 · **Depends on:** 005
+**Status:** In progress · **Milestone:** M3 · **Depends on:** 005
 
-Opening a card shows everything about that date and that person: every date they have, notes, and on the day, quick ways to call or message. See [journeys 3 and 6](../../docs/reference/ux-decision-log.md#journeys) and D62.
+Opening a card shows everything about that date and that person: every date they have, their notes, and the same actions as the hold menu. See [journey 3](../../docs/reference/ux-decision-log.md#journeys) and D62. Call and Message on the day (journey 6) need a phone number from a linked contact, which only Import creates, so they are built in [spec 012](../012-import/spec.md) story 4.
 
 ## User stories
 
@@ -23,22 +23,14 @@ Opening a card shows everything about that date and that person: every date they
 2. **Given** the opened detail, **when** shown, **then** the same four actions are available in it.
 3. **Given** Delete, **when** chosen, **then** a confirmation names what will be deleted ("Delete Mum's birthday?") and nothing is deleted without it (C3).
 
-### Story 3: On the day (P2)
-
-**Acceptance scenarios**
-
-1. **Given** today is the date and the person has a phone number from Contacts, **when** the card shows, **then** Call and Message buttons, 48pt tall, replace the footer detail.
-2. **Given** Call, **when** tapped, **then** the system phone app opens with the number. Message opens the system composer.
-3. **Given** no phone number, **when** the card shows on the day, **then** no buttons appear.
-4. **Given** an "In memory" card on the day, **when** it shows, **then** no Call or Message buttons appear.
-
 ## Requirements
 
 - **FR-001**: The detail MUST be reachable at `/card/:occasionId` so a payload or deep link can open it.
-- **FR-002**: Share MUST hand a one-card `.datebook` file to the system share sheet (uses spec 013's writer).
+- **FR-002**: Share MUST hand a one-card `.datebook` file to the system share sheet; it is wired by spec 013, which builds the writer.
 - **FR-003**: Notes MUST be the only scrolling area, with platform scroll physics.
-- **FR-004**: The phone number MUST come from the person's linked contact at the moment of use and never be stored [NEEDS CLARIFICATION: or stored on import from Contacts? Storing it adds a column and a privacy surface; reading live needs Contacts permission on the day].
+- **FR-004**: Edit, Add to circle and Share MUST show in the hold menu and the detail but stay disabled until specs 007, 010 and 013 build them, so the menu's layout is final now (as spec 005 did for Settings and Add).
 
 ## Out of scope
 
+- Call and Message on the day, and where the phone number comes from: [spec 012](../012-import/spec.md) story 4.
 - Gift ideas (named in journey 3 but not in the data model; left out by C1 unless a spec adds them).
