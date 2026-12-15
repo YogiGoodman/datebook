@@ -28,5 +28,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Polish
 
-- [ ] T011 Update the design system, the setup guide (photo permission strings) and the roadmap; 007 is marked done when T012 passes
+- [x] T011 Update the design system, the setup guide (photo permission strings) and the roadmap; 007 is marked done when T012 passes
 - [ ] T012 Run the screen checklist on an iPhone and an Android phone, together with the device checks left from specs 004 to 006

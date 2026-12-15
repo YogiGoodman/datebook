@@ -86,7 +86,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 |---|---|---|---|
 | `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70 | 005 |
 | `CardSurface` | The shape every card shares: fill, radius, one shadow, pressed and focused states | D24 | 005 |
-| `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue | D05, D82 | 005 |
+| `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue; photos since 007 | D05, D82 | 005 |
 | `DateTile` | Month over day | D02 | 005 |
 | `CircleMarkLabel` | The circle's dot and name, so colour is never the only cue | D61 | 005 |
 | `ClosingCard` | "That's everyone for the next 12 months" and Back to today | D63, D64 | 005 |
@@ -96,6 +96,9 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `CardHero` | The card growing into its detail and back: a straight flight on the expand spring | D20, D23 | 006 |
 | `CardActionsMenu` | The hold menu: system context menu on iOS, a Material menu at the finger elsewhere; Delete last and red | D62 | 006 |
 | `CardActionsRow` | The same four actions in the opened card | D62 | 006 |
+| `confirm` | The platform alert with Cancel and a confirm button, red when destructive; used by Delete and Discard | D62 | 007 |
 | `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 | 010 |
+
+The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
 
 `cardRect`, `behindCountFor` and `windowClassOf` in `card_size.dart` place the front card for every window size (D15, D73, D74).
