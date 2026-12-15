@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_test/flutter_test.dart';

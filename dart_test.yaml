@@ -1,0 +1,4 @@
+tags:
+  # Reference images are made on Linux; other systems render text slightly
+  # differently, so tool/check.sh skips these off Linux.
+  golden:

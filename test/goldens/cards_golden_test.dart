@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';

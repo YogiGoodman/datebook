@@ -48,6 +48,7 @@ These are the [Flutter accessibility testing](https://docs.flutter.dev/ui/access
 - Built-in `matchesGoldenFile`, no extra package (C1).
 - Reference images are generated on Linux in continuous integration's Flutter version, with the Ahem test font, so they are stable across machines.
 - Update them with `flutter test --update-goldens test/goldens` and review the image diff in the pull request.
+- Golden test files start with `@Tags(['golden'])`. On a Mac or Windows run `flutter test --exclude-tags golden`; CI runs them.
 
 ## Running tests
 
@@ -55,5 +56,6 @@ These are the [Flutter accessibility testing](https://docs.flutter.dev/ui/access
 flutter test                                   # everything
 flutter test test/domain/dates                 # one folder
 flutter test --plain-name '29 February'        # matching tests
+flutter test --exclude-tags golden             # everything but goldens (macOS, Windows)
 TZ=Pacific/Kiritimati flutter test test/domain # another process time zone
 ```

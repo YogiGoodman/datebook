@@ -57,7 +57,7 @@ tool/check.sh --android       # CI checks and the Android emulator
 flutter run -d iPhone         # then look at the app (or -d emulator-5554)
 ```
 
-It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVICE` or `ANDROID_EMULATOR` (an id from `flutter emulators`) to use others. It stops at the first failure, so the last lines show what broke.
+It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVICE` or `ANDROID_EMULATOR` (an id from `flutter emulators`) to use others. It stops at the first failure, so the last lines show what broke. On a Mac it skips the golden tests, which only match on Linux; CI runs them on every pull request.
 
 ## Running on your own devices
 
@@ -87,7 +87,7 @@ It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVI
 | `Removed option: --delete-conflicting-outputs` | Drop the flag; current build_runner removed it |
 | `The current Flutter SDK version is ... but ... is required` | Switch to the version pinned in `pubspec.yaml` |
 | iOS build fails after changing plugins | `cd ios && pod install --repo-update`, then rebuild |
-| Golden tests fail only on your Mac | Goldens are generated on Linux in CI; check the image diff in the pull request instead of updating them locally |
+| Golden tests fail only on your Mac | Goldens are generated on Linux in CI and text renders a few pixels differently on macOS. Run `flutter test --exclude-tags golden` (`tool/check.sh` does this for you) and check the image diff in the pull request instead of updating them locally |
 | `requires ... to compile against version 37` | Install SDK Platform 37 in Android Studio's SDK Manager; `compileSdk` is 37 because of flutter_local_notifications ([A7](architecture/decisions.md#a7-flutter_local_notifications-with-inexact-alarms)) |
 | `No supported devices found with name or id matching ...` | Use a name or id from `flutter devices`, not from `flutter emulators` |
 | The reminders integration test finds nothing pending on iOS | Notifications were never allowed: tap Allow on the prompt, or delete Datebook from the simulator if Don't Allow was tapped, then run again |
