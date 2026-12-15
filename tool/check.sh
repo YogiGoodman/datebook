@@ -37,11 +37,15 @@ step "Packages and generated code"
 flutter pub get
 dart run build_runner build
 
+# Golden images are made on Linux and differ by a few pixels elsewhere; CI checks them.
+tags=""
+[[ "$(uname)" == Linux ]] || tags="--exclude-tags golden"
+
 step "Format, analyze, test (as CI does)"
 dart format --output=none --set-exit-if-changed lib test testing integration_test
 flutter analyze
-flutter test
-TZ=Pacific/Kiritimati flutter test
+flutter test $tags
+TZ=Pacific/Kiritimati flutter test $tags
 
 if $run_ios; then
   step "iOS simulator: $IOS_DEVICE"
