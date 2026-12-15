@@ -10,7 +10,7 @@ Specs 001 to 004 are complete with plans and tasks. Later specs have their stori
 | **M2 Core** | [002 Date engine](002-date-engine/spec.md) | Every date rule exists as tested pure Dart | Done |
 | | [003 Local data](003-local-data/spec.md) | People, dates, couples, "In memory" days and circles are stored and migrate safely | Done |
 | | [004 Reminders](004-reminders/spec.md) | A year of digests and nudges is booked and kept in step with the data | In progress (device check left) |
-| **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | Accepted |
+| **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | In progress |
 | | [006 Card detail](006-card-detail/spec.md) | Open a card; call or message on the day | Draft |
 | | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Draft |
 | | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Draft |

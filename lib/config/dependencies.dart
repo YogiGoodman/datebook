@@ -10,8 +10,10 @@ import 'package:datebook/data/repositories/settings/settings_repository_drift.da
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
 import 'package:datebook/data/services/time_zone/time_zone_service.dart';
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/reminders/reminder_copy.dart';
 import 'package:datebook/domain/use_cases/rebook_reminders.dart';
+import 'package:datebook/domain/use_cases/watch_today.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/ui/core/localization/reminder_copy_l10n.dart';
 import 'package:datebook/utils/clock.dart';
@@ -20,6 +22,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+/// Fires each time the app comes back to the foreground.
+final appResumesProvider = Provider<Stream<void>>((ref) {
+  final resumes = StreamController<void>.broadcast();
+  final listener = AppLifecycleListener(onResume: () => resumes.add(null));
+  ref.onDispose(() {
+    listener.dispose();
+    unawaited(resumes.close());
+  });
+  return resumes.stream;
+});
+
+final watchTodayProvider = Provider<WatchToday>(
+  (ref) => WatchToday(clock: ref.watch(clockProvider)),
+);
+
+final todayProvider = StreamProvider<LocalDate>(
+  (ref) =>
+      ref.watch(watchTodayProvider)(resumes: ref.watch(appResumesProvider)),
+);
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.onDevice();

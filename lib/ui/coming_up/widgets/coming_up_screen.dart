@@ -1,10 +1,13 @@
 import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Placeholder until spec 005.
 class ComingUpScreen extends StatelessWidget {
-  const ComingUpScreen({super.key});
+  const ComingUpScreen({super.key, this.focus});
+
+  final ComingUpFocus? focus;
 
   @override
   Widget build(BuildContext context) {

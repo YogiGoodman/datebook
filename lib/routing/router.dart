@@ -10,7 +10,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: Routes.comingUp,
-        builder: (context, state) => const ComingUpScreen(),
+        builder: (context, state) => ComingUpScreen(
+          focus: ComingUpFocus.parse(state.uri.queryParameters),
+        ),
       ),
     ],
   );

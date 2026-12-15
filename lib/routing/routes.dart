@@ -1,3 +1,46 @@
 abstract final class Routes {
   static const comingUp = '/coming-up';
 }
+
+/// Which card Coming up opens on, from a reminder's route (spec 005 story 5).
+sealed class ComingUpFocus {
+  const ComingUpFocus();
+
+  /// Null when neither `month` (`2027-01`) nor `card` is given, or `month` is
+  /// malformed.
+  static ComingUpFocus? parse(Map<String, String> query) {
+    if (query['card'] case final id? when id.isNotEmpty) return FocusCard(id);
+    final match = RegExp(r'^(\d{4})-(\d{2})$').firstMatch(query['month'] ?? '');
+    if (match == null) return null;
+    final month = int.parse(match.group(2)!);
+    if (month < 1 || month > 12) return null;
+    return FocusMonth(int.parse(match.group(1)!), month);
+  }
+}
+
+final class FocusMonth extends ComingUpFocus {
+  const FocusMonth(this.year, this.month);
+
+  final int year;
+  final int month;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FocusMonth && other.year == year && other.month == month;
+
+  @override
+  int get hashCode => Object.hash(year, month);
+}
+
+final class FocusCard extends ComingUpFocus {
+  const FocusCard(this.occasionId);
+
+  final String occasionId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FocusCard && other.occasionId == occasionId;
+
+  @override
+  int get hashCode => occasionId.hashCode;
+}

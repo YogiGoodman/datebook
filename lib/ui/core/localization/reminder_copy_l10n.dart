@@ -2,6 +2,7 @@ import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/reminders/reminder.dart';
 import 'package:datebook/domain/reminders/reminder_copy.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,12 +23,7 @@ final class ReminderCopyL10n implements ReminderCopy {
         AppLocalizations.supportedLocales,
       ),
     );
-    final dateLocale = Intl.verifiedLocale(
-      deviceLocales.isEmpty ? null : deviceLocales.first.toLanguageTag(),
-      DateFormat.localeExists,
-      onFailure: (_) => strings.localeName,
-    );
-    return ReminderCopyL10n(strings, dateLocale ?? strings.localeName);
+    return ReminderCopyL10n(strings, dateLocaleFor(deviceLocales, strings));
   }
 
   final AppLocalizations _strings;
@@ -95,10 +91,5 @@ final class ReminderCopyL10n implements ReminderCopy {
     };
   }
 
-  String _names(List<String> names) => switch (names) {
-    [final only] => only,
-    [final a, final b] => _strings.namesTwo(a, b),
-    [...final rest, final last] => _strings.namesMany(rest.join(', '), last),
-    [] => '',
-  };
+  String _names(List<String> names) => joinNames(_strings, names);
 }
