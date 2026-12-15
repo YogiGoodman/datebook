@@ -163,6 +163,9 @@ final class RiffleTiming {
   double angle(int k, Duration elapsed);
 }
 
+/// The pages a riffle from [front] deals, newest first, ending on the first card.
+List<int> riffleIndices(int front);
+
 // lib/ui/core/localization/card_words.dart
 final class CardWords {
   CardWords(AppLocalizations strings, String dateLocale);
@@ -212,6 +215,7 @@ final class CardWords {
 | `AppColors.closingCardLight`, `closingCardDark` | `#FBFAF7`, `#1C1C1E` | D64 |
 | `AppColors.segmentTrackAlpha`, `closingButtonAlpha` | 0.06, 0.10 | D75 |
 | `AppMotion.riffleTurnDegrees` | 95 | D65 |
+| `AppMotion.riffleCurve`, `rifflePerspective` | ease-out, 0.001 | D65; the perspective is Derived and tuned on device |
 | `AppDepth.tile`, `hairline`, `inactiveDot` | 0.5, 0.12, 0.3 | Derived; the date tile, the neutral cards' edge, unselected dots |
 | `AppDepth.sphere*` | 0.55 to 0.70 light, 0.15 to 0.20 dark | D82 |
 | `AppColors.sphereInitials`, `shade` | white, black | D05, D24 |
@@ -264,6 +268,9 @@ Values marked Derived get decision log rows D80 to D83 in the same pull request.
 - **Invisible copies on the pages.** Painting is skipped for them, so they cost layout only, and the drawn deck stays free of `Opacity` (FR-008). The alternative, drawing the deck on top, would let the cards' own scroll views swallow the drags the pager needs.
 - **A day change on the first card stays on the first card.** Otherwise the stack keeps the same card in front when cards change, so a card passing at midnight while you're looking at a later one doesn't move you. `ComingUpState` carries `today` to tell the two apart.
 - **The Android segmented button** is styled ink-on-track like the rest of the page, because Material's default selected colours fail text contrast against the page neutral.
+- **A long riffle still lands on today.** Past eight cards the riffle deals the seven before the front and then the first card, so the card that lands is always today's.
+- **The stack owns the riffle.** `CardStackState.backToToday` and `interrupt` are reached through a `GlobalKey` from the screen's three triggers and its pointer listener; the overlay draws over the card rect and ignores input, so the touch that interrupts also reaches the pager.
+- **Reduce Motion fades the old front card out** over the first card, already in place. The landing haptic still plays, since D76 is feedback and not motion.
 - **UX log corrections.** The layout table still said 20pt margins and 440pt, from before D73 and D74; the haptics table had three moments, from before D76. Both are corrected here.
 
 ## Test plan

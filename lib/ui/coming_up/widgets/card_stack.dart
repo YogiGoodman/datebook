@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/coming_up/widgets/deck_physics.dart';
+import 'package:datebook/ui/coming_up/widgets/riffle.dart';
 import 'package:datebook/ui/coming_up/widgets/stack_layout.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
@@ -10,7 +11,6 @@ import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/closing_card.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
-
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,7 +43,6 @@ class CardStack extends StatefulWidget {
     required this.cards,
     required this.controller,
     required this.onIndexChanged,
-    this.onBackToToday,
     this.onOpen,
     super.key,
   });
@@ -53,16 +52,27 @@ class CardStack extends StatefulWidget {
 
   /// The front card's index, which moves at half a page.
   final ValueChanged<int> onIndexChanged;
-  final VoidCallback? onBackToToday;
 
   /// Null until spec 006 builds card detail.
   final ValueChanged<CardView>? onOpen;
 
   @override
-  State<CardStack> createState() => _CardStackState();
+  State<CardStack> createState() => CardStackState();
 }
 
-class _CardStackState extends State<CardStack> {
+class CardStackState extends State<CardStack> with TickerProviderStateMixin {
+  late final _riffle = AnimationController(vsync: this)
+    ..addStatusListener((status) {
+      if (status == AnimationStatus.completed) _land(haptic: true);
+    });
+  late final _fade = AnimationController(vsync: this, duration: AppMotion.fade)
+    ..addStatusListener((status) {
+      if (status == AnimationStatus.completed) _land(haptic: true);
+    });
+  List<int>? _dealing;
+  var _timing = RiffleTiming.forCards(0);
+  int? _fadingFrom;
+  var _sideBySide = false;
   final _ghostScroll = <int, ScrollController>{};
   final _deckScroll = <int, ScrollController>{};
   var _dragStartPage = 0.0;
@@ -82,6 +92,8 @@ class _CardStackState extends State<CardStack> {
 
   @override
   void dispose() {
+    _riffle.dispose();
+    _fade.dispose();
     for (final controller in [..._ghostScroll.values, ..._deckScroll.values]) {
       controller.dispose();
     }
@@ -99,6 +111,51 @@ class _CardStackState extends State<CardStack> {
 
   ScrollController _deckFor(int index) =>
       _deckScroll.putIfAbsent(index, ScrollController.new);
+
+  bool get _gathering => _dealing != null || _fadingFrom != null;
+
+  /// Gathers the deck back to the first card: the riffle, or a cross-fade
+  /// with Reduce Motion (story 3).
+  void backToToday() {
+    final controller = widget.controller;
+    if (!controller.hasClients || _gathering) return;
+    final front = _page.round();
+    if (front <= 0) {
+      _goTo(0);
+      return;
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      setState(() => _fadingFrom = front);
+      controller.jumpToPage(0);
+      unawaited(_fade.forward(from: 0));
+      return;
+    }
+    final dealing = riffleIndices(front);
+    setState(() {
+      _dealing = dealing;
+      _timing = RiffleTiming.forCards(dealing.length);
+    });
+    _riffle.duration = _timing.total;
+    unawaited(_riffle.forward(from: 0));
+  }
+
+  /// A touch during the riffle puts the first card in front at once (S3.4).
+  void interrupt() {
+    if (!_gathering) return;
+    _riffle.stop();
+    _fade.stop();
+    _land(haptic: false);
+  }
+
+  void _land({required bool haptic}) {
+    if (!mounted) return;
+    if (_dealing != null) widget.controller.jumpToPage(0);
+    setState(() {
+      _dealing = null;
+      _fadingFrom = null;
+    });
+    if (haptic) unawaited(AppHaptics.riffleLanded());
+  }
 
   void _goTo(int page) =>
       moveDeck(context, widget.controller, page, lastIndex: _lastIndex);
@@ -133,6 +190,7 @@ class _CardStackState extends State<CardStack> {
         final rect = cardRect(box.biggest, behindCount: behind);
         final geometry = StackGeometry.forCard(rect, behindCount: behind);
         final sideBySide = behind == 1;
+        _sideBySide = sideBySide;
 
         Widget stack = Stack(
           clipBehavior: Clip.none,
@@ -186,6 +244,11 @@ class _CardStackState extends State<CardStack> {
                     )
                   : const SizedBox.shrink(),
             ),
+            if (_gathering)
+              Positioned.fromRect(
+                rect: rect,
+                child: IgnorePointer(child: ExcludeSemantics(child: _gather())),
+              ),
           ],
         );
         if (android) {
@@ -198,6 +261,25 @@ class _CardStackState extends State<CardStack> {
       },
     );
   }
+
+  Widget _gather() {
+    final from = _fadingFrom;
+    if (from != null) {
+      return FadeTransition(
+        opacity: ReverseAnimation(_fade),
+        child: _restingCard(from),
+      );
+    }
+    return RiffleOverlay(
+      animation: _riffle,
+      timing: _timing,
+      cards: [for (final index in _dealing!) _restingCard(index)],
+    );
+  }
+
+  Widget _restingCard(int index) => index == _lastIndex
+      ? ClosingCard(count: widget.cards.length)
+      : DateCard(card: widget.cards[index], sideBySide: _sideBySide);
 
   Widget _deck(Rect rect, StackGeometry geometry, bool sideBySide) {
     final page = _page;
@@ -261,7 +343,7 @@ class _CardStackState extends State<CardStack> {
           container: true,
           child: ClosingCard(
             count: widget.cards.length,
-            onBackToToday: widget.onBackToToday,
+            onBackToToday: backToToday,
           ),
         ),
       );

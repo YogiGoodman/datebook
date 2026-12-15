@@ -25,14 +25,23 @@ class ComingUpScreen extends ConsumerStatefulWidget {
   ConsumerState<ComingUpScreen> createState() => _ComingUpScreenState();
 }
 
-class _ComingUpScreenState extends ConsumerState<ComingUpScreen> {
+class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
+    with WidgetsBindingObserver {
+  final _stack = GlobalKey<CardStackState>();
   PageController? _controller;
   var _index = 0;
   String? _frontId;
   var _hintStarted = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller?.dispose();
     super.dispose();
   }
@@ -72,10 +81,12 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen> {
     _setIndex(target, after);
   }
 
-  void _backToToday() {
-    final controller = _controller;
-    if (controller == null || !controller.hasClients) return;
-    controller.jumpToPage(0);
+  void _backToToday() => _stack.currentState?.backToToday();
+
+  /// iOS only: the system's scroll-to-top gesture (D66).
+  @override
+  void handleStatusBarTap() {
+    if (ModalRoute.of(context)?.isCurrent ?? true) _backToToday();
   }
 
   Future<void> _maybeNudge(ComingUpState state) async {
@@ -134,51 +145,54 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen> {
 
     return Scaffold(
       backgroundColor: page,
-      body: AnimatedContainer(
-        duration: AppMotion.tint,
-        color: tint,
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-                child: Center(
-                  child: SegmentedSwitch(
-                    selected: HomeSegment.comingUp,
-                    onReselect: _backToToday,
+      body: Listener(
+        onPointerDown: (_) => _stack.currentState?.interrupt(),
+        child: AnimatedContainer(
+          duration: AppMotion.tint,
+          color: tint,
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+                  child: Center(
+                    child: SegmentedSwitch(
+                      selected: HomeSegment.comingUp,
+                      onReselect: _backToToday,
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: switch (state) {
-                  null => const SizedBox.expand(),
-                  _ when cards.isEmpty => const _EmptyStack(),
-                  final state => CardStack(
-                    cards: cards,
-                    controller: _controller!,
-                    onIndexChanged: (index) => _setIndex(index, state),
-                    onBackToToday: _backToToday,
+                Expanded(
+                  child: switch (state) {
+                    null => const SizedBox.expand(),
+                    _ when cards.isEmpty => const _EmptyStack(),
+                    final state => CardStack(
+                      key: _stack,
+                      cards: cards,
+                      controller: _controller!,
+                      onIndexChanged: (index) => _setIndex(index, state),
+                    ),
+                  },
+                ),
+                BottomBar(
+                  count: cards.length,
+                  index: dotIndex,
+                  onPrevious: () => moveDeck(
+                    context,
+                    _controller!,
+                    _index - 1,
+                    lastIndex: cards.length,
                   ),
-                },
-              ),
-              BottomBar(
-                count: cards.length,
-                index: dotIndex,
-                onPrevious: () => moveDeck(
-                  context,
-                  _controller!,
-                  _index - 1,
-                  lastIndex: cards.length,
+                  onNext: () => moveDeck(
+                    context,
+                    _controller!,
+                    _index + 1,
+                    lastIndex: cards.length,
+                  ),
                 ),
-                onNext: () => moveDeck(
-                  context,
-                  _controller!,
-                  _index + 1,
-                  lastIndex: cards.length,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

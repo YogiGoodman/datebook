@@ -31,8 +31,8 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR D: back to today (story 3)
 
-- [ ] T017 `coming-up: time the riffle` (`RiffleTiming`) with FR-009 tests
-- [ ] T018 `coming-up: riffle back to today` (overlay, interruption, haptic, Reduce Motion fade, status-bar tap, Coming up tap) with story 3 tests
+- [x] T017 `coming-up: time the riffle` (`RiffleTiming`) with FR-009 tests
+- [x] T018 `coming-up: riffle back to today` (overlay, interruption, haptic, Reduce Motion fade, status-bar tap, Coming up tap) with story 3 tests
 
 ## Polish
 

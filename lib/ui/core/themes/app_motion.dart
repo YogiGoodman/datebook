@@ -26,6 +26,10 @@ abstract final class AppMotion {
   static const riffleGap = Duration(milliseconds: 55);
   static const riffleMax = Duration(milliseconds: 450);
   static const riffleTurnDegrees = 95.0;
+  static const riffleCurve = Curves.easeOut;
+
+  /// Matrix4 entry (3, 2): how strongly a turning card foreshortens.
+  static const rifflePerspective = 0.001;
 
   /// The duration [settle] is built with, for moves the app animates itself.
   static const settleDuration = Duration(milliseconds: 350);
