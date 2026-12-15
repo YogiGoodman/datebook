@@ -6,13 +6,14 @@ import 'package:datebook/routing/router.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
+import 'package:datebook/ui/card_editor/widgets/editor_header.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,6 +119,24 @@ Future<void> pickMaterial(
 
 Finder cardLabelled(String start) =>
     find.bySemanticsLabel(RegExp('^${RegExp.escape(start)}'));
+
+/// Lines each laid-out [text] takes; more lines than words means a word
+/// was broken.
+List<int> linesOf(WidgetTester tester, String text) => [
+  for (final paragraph in tester.renderObjectList<RenderParagraph>(
+    find.descendant(
+      of: find.byType(EditorHeader),
+      matching: find.byType(RichText),
+    ),
+  ))
+    if (paragraph.text.toPlainText() == text)
+      {
+        for (final box in paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: text.length),
+        ))
+          box.top.round(),
+      }.length,
+];
 
 Finder inEditor(Finder finder) =>
     find.descendant(of: find.byType(CardEditorScreen), matching: finder);
@@ -281,7 +300,13 @@ void main() {
       expect(find.byType(CupertinoDatePicker), findsOneWidget);
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('2027'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(OutlinedButton),
+          matching: find.textContaining('2027'),
+        ),
+        findsOneWidget,
+      );
     });
   });
 
@@ -474,13 +499,13 @@ void main() {
       await openNew(tester);
       photos.next = 'mum.jpg';
 
-      await tapInEditor(tester, find.text('Choose a photo'));
+      await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
 
       expect(
         tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
         '/photos/mum.jpg',
       );
-      expect(find.text('Change photo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Change photo'), findsOneWidget);
       await nameAndDate(tester, 'Mum');
       await save(tester);
 
@@ -493,7 +518,7 @@ void main() {
       await pumpApp(tester);
       await openNew(tester);
       photos.next = 'mum.jpg';
-      await tapInEditor(tester, find.text('Choose a photo'));
+      await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
 
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -509,7 +534,7 @@ void main() {
 
       await chooseKind(tester, 'Anniversary');
 
-      expect(find.text('Choose a photo'), findsNothing);
+      expect(find.bySemanticsLabel('Choose a photo'), findsNothing);
     });
 
     testWidgets('a new card can join an existing circle', (tester) async {
@@ -601,6 +626,99 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       semantics.dispose();
+    });
+  });
+
+  group('names never break mid-word', () {
+    for (final (size, scale) in [
+      (const Size(390, 844), 1.0),
+      (const Size(320, 568), 1.0),
+      (const Size(320, 568), 2.0),
+    ]) {
+      for (final name in ['Gjgugjgjjghj', 'Bartholomew Featherstonehaugh']) {
+        testWidgets('"$name" at ${size.width.toInt()} wide, ${scale}x', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          library.people['Pat'] = library.people['Pat']!.copyWith(name: name);
+          await pumpApp(tester, size: size, textScale: scale);
+          await editFront(tester, name);
+
+          final lines = linesOf(tester, name);
+          expect(lines, isNotEmpty);
+          expect(lines.first, lessThanOrEqualTo(name.split(' ').length));
+          expect(linesOf(tester, 'Birthday'), everyElement(1));
+          double sizeOf(String text) => tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byType(EditorHeader),
+                  matching: find.text(text),
+                ),
+              )
+              .style!
+              .fontSize!;
+          expect(sizeOf('Birthday'), lessThanOrEqualTo(sizeOf(name)));
+          expect(tester.takeException(), isNull);
+          semantics.dispose();
+        });
+      }
+    }
+  });
+
+  group('D84 top bar', () {
+    testWidgets('Cancel, title and Save share one line when they fit', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: const Size(600, 900));
+      await openNew(tester);
+
+      final title = tester.getCenter(find.text('New card'));
+      expect(tester.getCenter(find.text('Cancel')).dy, closeTo(title.dy, 1));
+      expect(tester.getCenter(find.text('Save')).dy, closeTo(title.dy, 1));
+    });
+
+    testWidgets('the title drops under the buttons when they don\'t', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: const Size(320, 568), textScale: 2);
+      await openNew(tester);
+
+      expect(
+        tester.getTopLeft(find.text('New card')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Cancel')).dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('D84 the card stays the hero', () {
+    testWidgets(
+      'at least three quarters of its width tall, name field on screen',
+      (tester) async {
+        await pumpApp(tester, size: const Size(390, 844));
+        await openNew(tester);
+
+        final card = tester.getSize(find.byType(EditorHeader));
+        expect(card.height, greaterThanOrEqualTo(card.width * 0.75 - 0.5));
+        expect(tester.getBottomLeft(nameField).dy, lessThan(844));
+      },
+    );
+
+    testWidgets('side by side when the window is short', (tester) async {
+      await pumpApp(tester, size: const Size(844, 390));
+      await openNew(tester);
+
+      final header = find.byType(EditorHeader);
+      final sphere = find.descendant(
+        of: header,
+        matching: find.byType(FaceSphere),
+      );
+      final kind = find.descendant(of: header, matching: find.text('Birthday'));
+      expect(
+        tester.getTopRight(sphere).dx,
+        lessThanOrEqualTo(tester.getTopLeft(kind).dx),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 

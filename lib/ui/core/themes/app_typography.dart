@@ -35,5 +35,11 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
   );
 
+  /// A sheet's title between Cancel and Save, as in an iOS navigation bar.
+  static const sheetTitle = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+  );
+
   static const body = TextStyle(fontSize: 17, fontWeight: FontWeight.w400);
 }

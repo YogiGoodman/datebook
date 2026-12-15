@@ -121,6 +121,9 @@ final class CardWords {
   String deleteTitle(CardView card) =>
       _strings.deleteCardTitle(card.kind.name, names(card), card.label ?? '');
 
+  /// The occasion's name; empty for other dates, which show their label.
+  String kindName(OccasionKind kind) => _kindName(kind);
+
   String _kindName(OccasionKind kind) => switch (kind) {
     OccasionKind.birthday => _strings.kindBirthday,
     OccasionKind.anniversary => _strings.kindAnniversary,

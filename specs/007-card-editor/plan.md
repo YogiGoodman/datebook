@@ -4,7 +4,7 @@
 
 ## Approach
 
-The editor is a sheet route at `/card/new` and `/card/:occasionId/edit` (FR-001), pushed over whatever opened it with a `CustomTransitionPage` that rises from the bottom (`AppMotion.enter`, or a 150ms fade with Reduce Motion). Its top is the live card: the same `DateCard` the stack draws, built from the draft, so the sphere, name, date tile, colour and words change as each field changes (journey 4). The card is a preview, scaled down to fit and hidden from screen readers; under it sit the fields: name, occasion, a second person for anniversaries, a label for "other" dates, date, the year switch, colour, circle (new cards only) and the day-before nudge, then a photo button (PR D). Cancel and Save are in the sheet's top bar, with the title under them so all three fit at 200% text. Save stays at 40% opacity and is announced as dimmed until there is a name and a date, and a label for an "other" date (story 1.2).
+The editor is a sheet route at `/card/new` and `/card/:occasionId/edit` (FR-001), pushed over whatever opened it with a `CustomTransitionPage` that rises from the bottom (`AppMotion.enter`, or a 150ms fade with Reduce Motion). Its top is the live card, kept the hero of the screen (D84): in the card's colour, the photo centred above the name and what the date means ("Turns 61", then "Birthday · Tuesday · 15 December"), at least 3:4 of its width tall, changing as each field changes (journey 4). The photo is also the photo button. Under it sit the fields: name, occasion, a second person for anniversaries, a label for "other" dates, date, the year switch, colour, circle (new cards only) and the day-before nudge. Cancel, the title and Save share the top bar, as an iOS sheet's toolbar does; the title drops under the buttons only when the three can't share a line. Save stays at 40% opacity and is announced as dimmed until there is a name and a date, and a label for an "other" date (story 1.2).
 
 The keyboard never resizes the sheet (D31): `resizeToAvoidBottomInset: false`, and the sheet's content moves up by `MediaQuery.viewInsetsOf(context).bottom` only as far as the focused field needs, with `AppMotion.enter`.
 
@@ -32,7 +32,8 @@ flutter pub add image_picker
 | `lib/domain/models/card_color.dart` | domain | `leastUsedColor(taken)`: least used, ties in palette order (FR-003) |
 | `lib/routing/routes.dart`, `router.dart` | routing | `Routes.newCard({circleId})`, `Routes.editCard(id)` and the two sheet routes |
 | `lib/ui/card_editor/view_models/card_editor_view_model.dart` | ui | `CardEditorViewModel`, `CardEditorState` (draft, original, people to choose from, circles) |
-| `lib/ui/card_editor/widgets/card_editor_screen.dart` | ui | The sheet: top bar, live card preview, name, date and year, Delete, keyboard movement, discard confirmation |
+| `lib/ui/card_editor/widgets/card_editor_screen.dart` | ui | The sheet: top bar, header, name, date and year, Delete, keyboard movement, discard confirmation |
+| `lib/ui/card_editor/widgets/editor_header.dart` | ui | `EditorHeader` (D84) and `FittedName`, text that wraps only between words |
 | `lib/ui/card_editor/widgets/date_field.dart` | ui | `pickDate(...)`: the platform picker, the optional year |
 | `lib/ui/card_editor/widgets/editor_fields.dart` | ui | `KindField`, `SecondPersonField` (an `Autocomplete` over people on cards), `ColorSwatches`, `CircleField` |
 | `lib/config/dependencies.dart` | config | `circlesProvider`, which the editor reads once for the circle field |
@@ -124,10 +125,10 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 
 ## Decisions
 
-- **The live card is a preview above the fields.** Tapping parts of the card would need each part to be a target that fits at 200% text; plain fields under a preview are easier to reach, label and read (FR-004), and the card still changes as each field does. The preview is laid out at least 360pt wide and scaled down, without text scaling, because the fields carry the same words at the reader's size.
+- **The card stays the hero, in proportion.** The first build scaled the stack's side-by-side card (made for phones in landscape) into the editor, which left the name about 45pt of width, broke it letter by letter and pushed the first field 370pt down. A flat strip with a small photo beside the name fixed the breaking but made the card look secondary. The header now lays out as the card does in portrait: a 128pt photo centred above the name in the card's 40pt name style, then what the date means, at least 3:4 of its width tall but no more than 45% of the window, so the name field still shows on the first screen and the rest scrolls (HIG Layout: "place the most important items near the top"). Larger text takes room from the photo first, down to 72pt, as on the card. A word wider than its line shrinks rather than breaking, as `adjustsFontSizeToFitWidth` does on iOS, and the lines under the name shrink with it so they never outgrow it. Under 480pt tall the photo sits beside the text, as the card does. D84 records it.
 - **The year is its own switch.** Neither platform picker can leave the year out on its own, so "Include the year" adds it. On Android the yearless picker shows the next leap year so 29 February exists; only the month and day are kept. A year that makes 29 February impossible is refused with a message (spec 002).
 - **Saving brings the card to the front.** Coming up jumps to the saved card, so the person sees it land; the sheet's own close carries the motion.
-- **A photo button under the card.** The card is a preview, so the sphere isn't a target; "Choose a photo" (or "Change photo") sits under it, labelled for screen readers. It applies to the first person and is hidden on an anniversary, whose sphere shows both people's initials.
+- **The photo is the photo button.** Tapping it opens the picker, as in Contacts; a camera badge shows that it can be tapped, and screen readers hear "Choose a photo" or "Change photo". It applies to the first person and isn't a button on an anniversary, whose sphere shows both people's initials.
 - **Editing a person edits them on every card.** Name, colour, photo and the nudge belong to the person (data model), so changing Mum's colour on her birthday changes her name-day card too. The editor says nothing about it; it's what people expect of a contact.
 - **Delete in the editor** reuses spec 006's confirmation and leaves the editor and the detail behind it.
 - **Circles can only be picked, not made,** until spec 010; with no circles the field shows No circle and nothing else. The field is for new cards only: a person can be in several circles, and moving or removing them belongs to Circles (spec 010), so editing a card leaves circles alone.
@@ -148,7 +149,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | Story 4 | `test/domain/use_cases/explain_notifications_test.dart` and the screen test: after a new card only, Turn on asks and rebooks, a decline books nothing, Not now, never again, 200% text |
 | Story 5 | screen test: colour live, the nudge saved, a photo chosen, saved and discarded; view model test: 3x size, replaced and unsaved photos removed; `test/data/repositories/photos/photo_repository_test.dart` with a fake picker; `card_view_test.dart` (PR D) |
 | Edge cases | screen test: 29 February in a non-leap year refused; the keyboard moves the card, not the layout |
-| FR-004 | screen test: labels, tap targets, contrast, 200% text on 320 × 568 |
+| FR-004 | screen test: labels, tap targets, contrast, 200% text on 320 × 568; names never break mid-word at 390 and 320 wide and at 200%; `test/goldens/editor_golden_test.dart` for the header |
 
 ## Risks
 

@@ -41,14 +41,19 @@ abstract final class AppSizes {
   static const double pickerHeight = 300;
   static const double wheelItem = 32;
 
-  /// The live card at the top of the editor.
-  static const double editorPreview = 220;
-
   /// A colour swatch in the editor, inside its tap target.
   static const double swatch = 36;
 
-  /// The narrowest the editor's card is laid out before it scales down.
-  static const double editorPreviewWidth = 360;
+  /// The photo in the editor's header, which is also its button.
+  static const double editorSphere = 128;
+  static const double editorSphereMin = 72;
+
+  /// The editor's card is at least this share of its width tall, and of
+  /// the window's height, whichever is less.
+  static const double editorCardRatio = 0.75;
+  static const double editorCardShare = 0.45;
+  static const double photoBadge = 24;
+  static const double photoBadgeIcon = 14;
 }
 
 /// Window size class breakpoints in logical pixels (D15).
