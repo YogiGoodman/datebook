@@ -8,7 +8,7 @@ The detail is its own route, `/card/:occasionId` (FR-001), pushed over Coming up
 
 Closing has three ways (story 1.2). Close and system back pop the route. Swiping down is a `DetailDismiss` wrapper: a vertical drag moves and shrinks the page with the finger, then either pops (past a quarter of the height, or a downward fling) or springs back with `AppMotion.returnToRest`. The hero flies back from wherever the finger left the card, so it shrinks back into the stack from there.
 
-A `CardDetailViewModel`, a Riverpod family keyed by occasion id, watches the same card, circle and today streams as Coming up. It returns the opened card as a `CardView`, every other date of the card's people (opened first, then in date order, each once; story 1.3) and each person's notes. If the occasion disappears, after a delete or from a stale link, the state is null and the screen leaves. Notes are the detail's only scroll view (FR-003); the header, dates and actions stay put, with the dates list capped so the notes always get room.
+A `CardDetailViewModel`, a Riverpod family keyed by occasion id, watches the same card, circle and today streams as Coming up. It returns the opened card as a `CardView`, every other date of the card's people (opened first, then in date order, each once; story 1.3) and each person's notes. If the occasion disappears, after a delete or from a stale link, the state is null and the screen leaves. The dates and notes share the detail's only scroll view (FR-003); the Close bar, the header (sphere, names, meaning) and the actions stay put.
 
 The hold menu is native on each platform ([v1 plan](../../docs/reference/v1-architecture-plan.md#stacks-navigation-and-hints), D62). On iOS each stack page is wrapped in `CupertinoContextMenu.builder`; the page draws its visible card only while the menu's animation is above zero, so the system preview lifts the real card while the page stays invisible at rest. On Android a long press opens a `MenuAnchor` at the press point. Both list Edit, Add to circle, Share and Delete, Delete last and red. The detail shows the same four in a row under the dates. Edit, Add to circle and Share are disabled until specs 007, 010 and 013 (FR-004). Delete asks first with the platform's alert ("Delete Mum's birthday?", Cancel and a red Delete) and then calls `CardRepository.deleteOccasion`. Reminders follow on their own, because `RebookReminders` watches the cards.
 
@@ -29,7 +29,7 @@ None.
 | `lib/ui/coming_up/widgets/card_stack.dart` | ui | `Hero` on the front card; the hold menu on each page; `onOpen` wired |
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | Opens `Routes.card` and handles Delete from the hold menu |
 | `lib/ui/core/localization/card_words.dart` | ui | `deleteTitle(card)` |
-| `lib/ui/core/themes/app_motion.dart`, `app_spacing.dart` | ui | `expandDuration`, `expandCurve`, `AppSizes.dismissFraction`, `AppSizes.detailDatesMax` |
+| `lib/ui/core/themes/app_motion.dart`, `app_spacing.dart` | ui | `expandDuration`, `expandCurve`, `AppSizes.dismissFraction` |
 | `lib/l10n/app_en.arb` | ui | The messages below |
 
 ## Types and signatures
@@ -125,7 +125,6 @@ class DetailDismiss extends StatefulWidget {
 |---|---|---|
 | `AppMotion.expandDuration`, `expandCurve` | 450ms, `SpringCurve(expand)` | D20 (`spring.expand`) |
 | `AppSizes.dismissFraction` | 0.25 of the height | Derived; tuned on device |
-| `AppSizes.detailDatesMax` | 4 rows before the list scrolls into the notes' space | Derived |
 
 ## Decisions
 
@@ -134,6 +133,7 @@ class DetailDismiss extends StatefulWidget {
 - **Disabled actions, not hidden ones (FR-004).** The menu keeps its final shape and order while its screens are built, the same choice spec 005 made for Settings and Add. A disabled item is dimmed and announced as dimmed.
 - **Delete takes the occasion, not the person.** The person stays if they have other dates (spec 003 story 4). People left with no dates are not shown anywhere; spec 007's editor decides whether deleting a last date offers to delete the person too.
 - **Other dates in the detail are not tappable.** Moving between a person's dates is not in the spec, so the rows only list them (C1).
+- **Dates scroll with the notes.** Journey 3 has notes as the only scroll view, but four dates at 200% text on a small phone leave the notes no room or overflow; one shared scroll view keeps a single scrolling area.
 - **No notes, no notes section.** An empty heading would only add noise; Edit (spec 007) is where notes are added.
 - **Story 3 moved to spec 012** with FR-004's open question, because a phone number needs the contact link that only Import creates (decided in the project thread).
 
@@ -144,7 +144,7 @@ class DetailDismiss extends StatefulWidget {
 | FR-001 | `test/routing/router_test.dart`: `/card/:id` opens the detail; an unknown id lands on Coming up |
 | Story 1.1, 1.2, 1.4 | `test/ui/card_detail/widgets/card_detail_screen_test.dart`: tap opens with a hero; Close, back and swipe down close; a short swipe springs back; Reduce Motion has no hero and a 150ms fade |
 | Story 1.3 | `test/ui/card_detail/view_models/card_detail_view_model_test.dart`: two dates of one person, opened first; a couple's dates each once |
-| FR-003 | `card_detail_screen_test.dart`: one `Scrollable` in the detail, holding the notes |
+| FR-003 | `card_detail_screen_test.dart`: one `Scrollable` in the detail, holding the dates and notes |
 | Story 2.1 | `test/ui/core/ui/card_actions_test.dart`: iOS `CupertinoContextMenu` and Android `MenuAnchor` list the four in order, Delete red and last; Edit, Add to circle and Share disabled |
 | Story 2.2 | `card_detail_screen_test.dart`: the same four in the detail |
 | Story 2.3 | `card_actions_test.dart` and `coming_up_screen_test.dart`: Cancel deletes nothing; Delete deletes the occasion only and the stack follows |

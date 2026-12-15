@@ -27,7 +27,7 @@ Opening a card shows everything about that date and that person: every date they
 
 - **FR-001**: The detail MUST be reachable at `/card/:occasionId` so a payload or deep link can open it.
 - **FR-002**: Share MUST hand a one-card `.datebook` file to the system share sheet; it is wired by spec 013, which builds the writer.
-- **FR-003**: Notes MUST be the only scrolling area, with platform scroll physics.
+- **FR-003**: The dates and notes MUST share the detail's only scrolling area, with platform scroll physics; the header and the actions stay put. (Journey 3 says notes alone scroll; the dates join them so 200% text never overflows.)
 - **FR-004**: Edit, Add to circle and Share MUST show in the hold menu and the detail but stay disabled until specs 007, 010 and 013 build them, so the menu's layout is final now (as spec 005 did for Settings and Add).
 
 ## Out of scope
