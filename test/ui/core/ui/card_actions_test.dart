@@ -181,12 +181,17 @@ void main() {
       expect(await answer, isFalse);
     });
 
-    testWidgets('iOS uses the system alert with a red Delete', (tester) async {
+    testWidgets('D90 iOS confirms with an action sheet, Delete red', (
+      tester,
+    ) async {
       final answer = await ask(tester, mum, platform: TargetPlatform.iOS);
 
-      expect(find.byType(CupertinoAlertDialog), findsOneWidget);
-      final delete = tester.widget<CupertinoDialogAction>(
-        find.widgetWithText(CupertinoDialogAction, 'Delete'),
+      final sheet = tester.widget<CupertinoActionSheet>(
+        find.byType(CupertinoActionSheet),
+      );
+      expect(sheet.cancelButton, isNotNull);
+      final delete = tester.widget<CupertinoActionSheetAction>(
+        find.widgetWithText(CupertinoActionSheetAction, 'Delete'),
       );
       expect(delete.isDestructiveAction, isTrue);
       await tester.tap(find.text('Delete'));

@@ -31,8 +31,8 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 - [x] T011 Update the design system, the setup guide (photo permission strings) and the roadmap; 007 is marked done when T012 passes
 - [x] T013 `card-editor: cap names and let a photo be removed` with story 1.5 and story 5.4 tests (D85, D86)
 - [x] T014 `ui: apply one long-name rule to the card, editor and detail` with spec 005 story 6.5 and 6.6, FR-006 and detail tests (D87)
-- [ ] T015 `card-editor: use the platform's choices and confirmations` with FR-007 and FR-008 tests (D89, D90)
+- [x] T015 `card-editor: use the platform's choices and confirmations` with FR-007 and FR-008 tests (D89, D90)
 - [ ] T016 `ui: even out the dark card tones` with D91 contrast tests and the dark goldens
 - [ ] T017 `ui: use Apple's tracking on iOS` with FR-010 tests (D93)
-- [ ] T018 `card-editor: use the platform's form colours and text levels` with FR-009 tests and goldens (D92)
+- [ ] T018 `card-editor: use the platform's form colours and text levels` with FR-009 tests and goldens, and Android's grouped rows (FR-007, D89, D92)
 - [ ] T012 Run the screen checklist on an iPhone and an Android phone, together with the device checks left from specs 004 to 006

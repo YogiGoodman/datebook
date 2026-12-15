@@ -25,6 +25,7 @@ Rules:
 - The editor uses the platforms' form colours and three text levels ([D92](../reference/ux-decision-log.md#decision-log)): on iOS Apple's elevated grouped backgrounds and `label`, `secondaryLabel` and `placeholderText`, resolved from `CupertinoColors` so they follow light, dark and Increase Contrast; on Android the same structure in Material's nearest neutral tones: sheet `#EEEEEE` and `#1F1F1F`, groups white and `#2A2A2A`, second text level `#474747` and `#C6C6C6`, dividers `#C6C6C6` and `#474747`.
 - No wallpaper-based dynamic colour ([D09](../reference/ux-decision-log.md#decision-log)).
 - The page uses the neutral `#FBFAF7` in light and `#1C1C1E` in dark on Android (`AppColors.pageLight`, `pageDark`), the same neutral as the closing card ([D64](../reference/ux-decision-log.md#decision-log)); text on the page is the opposite neutral (`inkOnPageLight`, `inkOnPageDark`). Derived from D64.
+- On Android a switch's off track uses `fieldLight` `#E2E2E2` and `fieldDark` `#353535`, Material's neutral tone 90 and tone 22 for `surfaceContainerHighest`, so they stand apart from the page ([D89](../reference/ux-decision-log.md#decision-log); [material-color-utilities](https://github.com/material-foundation/material-color-utilities/blob/main/typescript/dynamiccolor/color_spec_2021.ts)).
 - Colour never carries meaning alone: a circle mark is a dot plus the circle's name ([D61](../reference/ux-decision-log.md#decision-log)).
 
 ## Type
@@ -100,6 +101,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `CardActionsMenu` | The hold menu: system context menu on iOS, a Material menu at the finger elsewhere; Delete last and red | D62 | 006 |
 | `CardActionsRow` | The same four actions in the opened card | D62 | 006 |
 | `confirm` | The platform confirmation, red when destructive: an action sheet on iOS, a dialog on Android; used by Delete and Discard | D62, D90 | 007 |
+| `ChoiceField`, `FieldGroup`, `SwitchRow`, `DestructiveRow` | The editor's form rows: on iOS an inset grouped list with pop-up buttons, switch rows and a red Delete row; on Android an exposed dropdown menu, switch tiles and a red text button | D89 | 007 |
 | `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 | 010 |
 
 The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker, the photo's action sheet (D86) and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
