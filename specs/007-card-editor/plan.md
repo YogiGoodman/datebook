@@ -43,7 +43,7 @@ flutter pub add image_picker
 | `lib/data/services/notifications/notification_service.dart` | data | `areAllowed()`, so the explanation never shows once notifications are on |
 | `lib/ui/card_editor/widgets/sheet_transition.dart` | ui | `sheetPage(...)`: rise, or fade with Reduce Motion |
 | `lib/ui/coming_up/...`, `lib/ui/card_detail/...` | ui | Add (+) and Edit enabled; Coming up shows the saved card |
-| `lib/ui/core/ui/form_rows.dart` | ui | `ChoiceField`, `FieldGroup`, `SwitchRow` and `DestructiveRow`: the editor's rows, native on each platform (D89) |
+| `lib/ui/core/ui/form_rows.dart` | ui | `ChoiceField`, `FieldGroup`, `SwitchRow` and `DestructiveRow`: the editor's rows, native on each platform (D89); `FormColors` and `formDecoration` for its surfaces and text levels (D92) |
 | `lib/ui/core/ui/confirm.dart` | ui | `confirm(...)`: the platform confirmation shared by Delete and Discard, an action sheet on iOS (D90) |
 | `lib/ui/core/ui/card_actions.dart` | ui | `CardAction.edit` joins `enabledCardActions` |
 | `lib/data/services/photos/photo_picker.dart` (PR D) | data | `PhotoPicker`: the system picker, resized to 3x the sphere |

@@ -66,9 +66,10 @@ class SecondPersonField extends StatelessWidget {
           TextField(
             controller: controller,
             focusNode: focusNode,
-            decoration: InputDecoration(
-              labelText: strings.secondPerson,
-              hintText: strings.secondPersonHint,
+            decoration: formDecoration(
+              context,
+              label: strings.secondPerson,
+              hint: strings.secondPersonHint,
             ),
             textCapitalization: TextCapitalization.words,
             onChanged: onTyped,
@@ -98,7 +99,7 @@ class ColorSwatches extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(strings.colorField, style: Theme.of(context).textTheme.bodyLarge),
+        Text(strings.colorField, style: formValueStyle(context)),
         const SizedBox(height: AppSpacing.s),
         Wrap(
           spacing: AppSpacing.xs,

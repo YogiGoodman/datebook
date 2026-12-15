@@ -14,6 +14,21 @@ abstract final class AppColors {
   static const fieldLight = Color(0xFFE2E2E2);
   static const fieldDark = Color(0xFF353535);
 
+  /// Android's form, in Material's neutral tones nearest Apple's (D92): the
+  /// sheet at tone 94 and 12, groups at 100 and 17, the second text level at
+  /// 30 and 80, dividers at 80 and 30.
+  static const formSheetLight = Color(0xFFEEEEEE);
+  static const formSheetDark = Color(0xFF1F1F1F);
+  static const formGroupLight = Color(0xFFFFFFFF);
+  static const formGroupDark = Color(0xFF2A2A2A);
+  static const secondaryLight = Color(0xFF474747);
+  static const secondaryDark = Color(0xFFC6C6C6);
+  static const dividerLight = Color(0xFFC6C6C6);
+  static const dividerDark = Color(0xFF474747);
+
+  /// A hint inside a field, lighter than the second text level.
+  static const hintAlpha = 0.6;
+
   /// A control that can't be used yet, such as Save before a name and date.
   static const dimmedAlpha = 0.4;
   static const sphereInitials = Color(0xFFFFFFFF);

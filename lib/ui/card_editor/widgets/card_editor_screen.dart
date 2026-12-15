@@ -215,31 +215,19 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
 
   /// On iOS a field sits in its row's padding, lined up with the rows'
   /// titles, with no line of its own.
-  Widget _row(Widget field) => Theme.of(context).platform == TargetPlatform.iOS
-      ? Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.m + AppSpacing.xs,
-          ),
-          child: SizedBox(width: double.infinity, child: field),
-        )
-      : field;
-
-  InputDecoration _decoration(
-    bool ios, {
-    required String label,
-    String? hint,
-  }) => InputDecoration(
-    labelText: label,
-    hintText: hint,
-    border: ios ? InputBorder.none : null,
-    enabledBorder: ios ? InputBorder.none : null,
-    focusedBorder: ios ? InputBorder.none : null,
+  /// A field inside a group, inset like the rows around it.
+  Widget _row(Widget field) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: Theme.of(context).platform == TargetPlatform.iOS
+          ? AppSpacing.m + AppSpacing.xs
+          : AppSpacing.m,
+    ),
+    child: SizedBox(width: double.infinity, child: field),
   );
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
     final provider = cardEditorViewModelProvider(widget.target);
     ref.listen(provider, (before, next) {
       if (before?.value == null && next.value != null) {
@@ -257,162 +245,176 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (!didPop && await _confirmDiscard() && mounted) _leave();
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _TopBar(
-                title: state.isNew
-                    ? strings.newCardTitle
-                    : strings.editCardTitle,
-                onCancel: () => unawaited(Navigator.of(context).maybePop()),
-                onSave: draft.isComplete ? () => unawaited(_save(draft)) : null,
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.l,
-                    AppSpacing.s,
-                    AppSpacing.l,
-                    AppSpacing.l + MediaQuery.viewInsetsOf(context).bottom,
+      // A sheet in front of the cards, at Apple's elevated level (D92).
+      child: CupertinoUserInterfaceLevel(
+        data: CupertinoUserInterfaceLevelData.elevated,
+        child: Builder(
+          builder: (context) => Scaffold(
+            backgroundColor: FormColors.sheet(context),
+            resizeToAvoidBottomInset: false,
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _TopBar(
+                    title: state.isNew
+                        ? strings.newCardTitle
+                        : strings.editCardTitle,
+                    onCancel: () => unawaited(Navigator.of(context).maybePop()),
+                    onSave: draft.isComplete
+                        ? () => unawaited(_save(draft))
+                        : null,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _header(state),
-                      const SizedBox(height: AppSpacing.m),
-                      FieldGroup(
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.l,
+                        AppSpacing.s,
+                        AppSpacing.l,
+                        AppSpacing.l + MediaQuery.viewInsetsOf(context).bottom,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _row(
-                            TextField(
-                              controller: _name,
-                              decoration: _decoration(
-                                ios,
-                                label: strings.nameField,
-                              ),
-                              textCapitalization: TextCapitalization.words,
-                              textInputAction: TextInputAction.done,
-                              maxLength: Person.maxNameLength,
-                              buildCounter:
-                                  (
-                                    context, {
-                                    required currentLength,
-                                    required isFocused,
-                                    required maxLength,
-                                  }) =>
-                                      maxLength! - currentLength >
-                                          AppSizes.nameCounterWithin
-                                      ? null
-                                      : Text(
-                                          strings.nameCounter(
-                                            currentLength,
-                                            maxLength,
-                                          ),
-                                        ),
-                              onChanged: _viewModel.name,
-                            ),
-                          ),
-                          KindField(
-                            kind: draft.kind,
-                            onChanged: _viewModel.chooseKind,
-                          ),
-                          if (draft.kind == OccasionKind.anniversary)
-                            _row(
-                              SecondPersonField(
-                                name: draft.people[1].name,
-                                suggest: state.partnersFor,
-                                onTyped: _viewModel.nameSecond,
-                                onChosen: _viewModel.chooseSecond,
-                              ),
-                            ),
-                          if (draft.kind == OccasionKind.other)
-                            _row(
-                              TextField(
-                                controller: _label,
-                                decoration: _decoration(
-                                  ios,
-                                  label: strings.labelField,
-                                  hint: strings.labelHint,
-                                ),
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                                onChanged: (label) => _viewModel.edit(
-                                  (draft) => draft.copyWith(label: label),
+                          _header(state),
+                          const SizedBox(height: AppSpacing.m),
+                          FieldGroup(
+                            children: [
+                              _row(
+                                TextField(
+                                  controller: _name,
+                                  decoration: formDecoration(
+                                    context,
+                                    label: strings.nameField,
+                                  ),
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.done,
+                                  maxLength: Person.maxNameLength,
+                                  buildCounter:
+                                      (
+                                        context, {
+                                        required currentLength,
+                                        required isFocused,
+                                        required maxLength,
+                                      }) =>
+                                          maxLength! - currentLength >
+                                              AppSizes.nameCounterWithin
+                                          ? null
+                                          : Text(
+                                              strings.nameCounter(
+                                                currentLength,
+                                                maxLength,
+                                              ),
+                                            ),
+                                  onChanged: _viewModel.name,
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.m),
-                      FieldGroup(
-                        children: [
-                          _DateButton(
-                            draft: draft,
-                            onPressed: () => unawaited(
-                              _pickDate(state, withYear: draft.year != null),
-                            ),
-                          ),
-                          SwitchRow(
-                            title: strings.yearKnown,
-                            value: draft.year != null,
-                            onChanged: draft.month == null
-                                ? null
-                                : (on) => on
-                                      ? unawaited(
-                                          _pickDate(state, withYear: true),
-                                        )
-                                      : _viewModel.edit(
-                                          (draft) => draft.copyWith(year: null),
-                                        ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.m),
-                      FieldGroup(
-                        children: [
-                          _row(
-                            ColorSwatches(
-                              color: draft.color,
-                              onChanged: (color) => _viewModel.edit(
-                                (draft) => draft.copyWith(color: color),
+                              KindField(
+                                kind: draft.kind,
+                                onChanged: _viewModel.chooseKind,
                               ),
-                            ),
+                              if (draft.kind == OccasionKind.anniversary)
+                                _row(
+                                  SecondPersonField(
+                                    name: draft.people[1].name,
+                                    suggest: state.partnersFor,
+                                    onTyped: _viewModel.nameSecond,
+                                    onChosen: _viewModel.chooseSecond,
+                                  ),
+                                ),
+                              if (draft.kind == OccasionKind.other)
+                                _row(
+                                  TextField(
+                                    controller: _label,
+                                    decoration: formDecoration(
+                                      context,
+                                      label: strings.labelField,
+                                      hint: strings.labelHint,
+                                    ),
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
+                                    onChanged: (label) => _viewModel.edit(
+                                      (draft) => draft.copyWith(label: label),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                          if (state.isNew)
-                            CircleField(
-                              circles: state.circles,
-                              circleId: draft.circleId,
-                              onChanged: (id) => _viewModel.edit(
-                                (draft) => draft.copyWith(circleId: id),
+                          const SizedBox(height: AppSpacing.m),
+                          FieldGroup(
+                            children: [
+                              _DateButton(
+                                draft: draft,
+                                onPressed: () => unawaited(
+                                  _pickDate(
+                                    state,
+                                    withYear: draft.year != null,
+                                  ),
+                                ),
                               ),
-                            ),
-                          SwitchRow(
-                            title: strings.dayBeforeField,
-                            value: draft.remindDayBefore,
-                            onChanged: (on) => _viewModel.edit(
-                              (draft) => draft.copyWith(remindDayBefore: on),
-                            ),
+                              SwitchRow(
+                                title: strings.yearKnown,
+                                value: draft.year != null,
+                                onChanged: draft.month == null
+                                    ? null
+                                    : (on) => on
+                                          ? unawaited(
+                                              _pickDate(state, withYear: true),
+                                            )
+                                          : _viewModel.edit(
+                                              (draft) =>
+                                                  draft.copyWith(year: null),
+                                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      if (!state.isNew) ...[
-                        const SizedBox(height: AppSpacing.l),
-                        FieldGroup(
-                          children: [
-                            DestructiveRow(
-                              label: strings.cardActionDelete,
-                              onPressed: () => unawaited(_delete(state)),
+                          const SizedBox(height: AppSpacing.m),
+                          FieldGroup(
+                            children: [
+                              _row(
+                                ColorSwatches(
+                                  color: draft.color,
+                                  onChanged: (color) => _viewModel.edit(
+                                    (draft) => draft.copyWith(color: color),
+                                  ),
+                                ),
+                              ),
+                              if (state.isNew)
+                                CircleField(
+                                  circles: state.circles,
+                                  circleId: draft.circleId,
+                                  onChanged: (id) => _viewModel.edit(
+                                    (draft) => draft.copyWith(circleId: id),
+                                  ),
+                                ),
+                              SwitchRow(
+                                title: strings.dayBeforeField,
+                                value: draft.remindDayBefore,
+                                onChanged: (on) => _viewModel.edit(
+                                  (draft) =>
+                                      draft.copyWith(remindDayBefore: on),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (!state.isNew) ...[
+                            const SizedBox(height: AppSpacing.l),
+                            FieldGroup(
+                              children: [
+                                DestructiveRow(
+                                  label: strings.cardActionDelete,
+                                  onPressed: () => unawaited(_delete(state)),
+                                ),
+                              ],
                             ),
                           ],
-                        ),
-                      ],
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -544,8 +546,16 @@ class _DateButton extends StatelessWidget {
       );
     }
     return Semantics(
-      label: month == null ? null : strings.dateField,
-      child: OutlinedButton(onPressed: onPressed, child: Text(text)),
+      button: true,
+      label: strings.dateField,
+      value: month == null ? null : text,
+      excludeSemantics: month != null,
+      onTap: onPressed,
+      child: ValueRow(
+        title: month == null ? text : strings.dateField,
+        value: month == null ? null : text,
+        onTap: onPressed,
+      ),
     );
   }
 }

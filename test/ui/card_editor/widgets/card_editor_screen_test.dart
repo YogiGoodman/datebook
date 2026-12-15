@@ -14,6 +14,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -46,11 +47,14 @@ Future<ProviderContainer> pumpApp(
   Size size = const Size(390, 844),
   double textScale = 1,
   TargetPlatform platform = TargetPlatform.android,
+  Brightness brightness = Brightness.light,
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..platformBrightnessTestValue = brightness;
   debugDefaultTargetPlatformOverride = platform;
   addTearDown(() {
     tester.view.reset();
@@ -375,6 +379,110 @@ void main() {
     });
   });
 
+  group('FR-009 form colours and text levels (D92)', () {
+    Color labelColour(WidgetTester tester) => tester
+        .widget<TextField>(
+          find.ancestor(
+            of: inEditor(find.text('Name')),
+            matching: find.byType(TextField),
+          ),
+        )
+        .decoration!
+        .labelStyle!
+        .color!;
+
+    Color colourLabel(WidgetTester tester) =>
+        tester.widget<Text>(inEditor(find.text('Colour'))).style!.color!;
+
+    Color sheet(WidgetTester tester) => tester
+        .widget<Scaffold>(
+          find.ancestor(
+            of: find.byType(FieldGroup).first,
+            matching: find.byType(Scaffold),
+          ),
+        )
+        .backgroundColor!;
+
+    testWidgets('iOS dark: an elevated sheet with lighter groups', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        platform: TargetPlatform.iOS,
+        brightness: Brightness.dark,
+      );
+      await openNew(tester);
+
+      expect(sheet(tester), isSameColorAs(const Color(0xFF1C1C1E)));
+      final row = tester.element(inEditor(find.text('Occasion')));
+      expect(
+        CupertinoColors.secondarySystemGroupedBackground.resolveFrom(row),
+        isSameColorAs(const Color(0xFF2C2C2E)),
+      );
+      final secondary = CupertinoColors.secondaryLabel.resolveFrom(row);
+      expect(labelColour(tester), isSameColorAs(secondary));
+      expect(colourLabel(tester), isSameColorAs(secondary));
+    });
+
+    testWidgets('iOS light: grouped background behind white groups', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      expect(sheet(tester), isSameColorAs(const Color(0xFFF2F2F7)));
+      expect(
+        CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+          tester.element(inEditor(find.text('Occasion'))),
+        ),
+        isSameColorAs(const Color(0xFFFFFFFF)),
+      );
+    });
+
+    testWidgets('Android dark: the same structure in neutral tones', (
+      tester,
+    ) async {
+      await pumpApp(tester, brightness: Brightness.dark);
+      await openNew(tester);
+
+      expect(sheet(tester), AppColors.formSheetDark);
+      final group = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(FieldGroup).first,
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(group.color, AppColors.formGroupDark);
+      expect(labelColour(tester), AppColors.secondaryDark);
+      expect(colourLabel(tester), AppColors.secondaryDark);
+    });
+
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      testWidgets('${platform.name}: no field has a full-strength stroke', (
+        tester,
+      ) async {
+        await pumpApp(tester, platform: platform);
+        await openNew(tester);
+
+        expect(inEditor(find.byType(OutlinedButton)), findsNothing);
+        for (final field in tester.widgetList<TextField>(
+          inEditor(find.byType(TextField)),
+        )) {
+          expect(field.decoration!.border, InputBorder.none);
+        }
+        final date = find.ancestor(
+          of: inEditor(find.text('Add the date')),
+          matching: find.byType(
+            platform == TargetPlatform.iOS ? CupertinoListTile : ListTile,
+          ),
+        );
+        expect(date, findsOneWidget);
+      });
+    }
+  });
+
   group('D89 native choices', () {
     testWidgets('FR-007 iOS: the occasion is a pop-up row in a group', (
       tester,
@@ -413,24 +521,40 @@ void main() {
       );
     });
 
-    testWidgets('FR-007 Android: the occasion is a filled dropdown menu', (
+    testWidgets('FR-007 Android: the occasion is a menu row in a group', (
       tester,
     ) async {
       await pumpApp(tester);
       await openNew(tester);
 
-      final menu = tester.widget<DropdownMenu<OccasionKind>>(
-        find.byType(DropdownMenu<OccasionKind>),
+      final row = find.ancestor(
+        of: inEditor(find.text('Occasion')),
+        matching: find.byType(ListTile),
       );
-      expect(menu.inputDecorationTheme?.filled, isTrue);
-      await chooseKind(tester, 'In memory');
+      expect(row, findsOneWidget);
       expect(
-        tester
-            .widget<DropdownMenu<OccasionKind>>(
-              find.byType(DropdownMenu<OccasionKind>),
-            )
-            .initialSelection,
-        OccasionKind.memorial,
+        find.ancestor(of: row, matching: find.byType(FieldGroup)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Birthday')),
+        findsOneWidget,
+      );
+
+      await tapInEditor(tester, row);
+      final items = find.byType(MenuItemButton);
+      expect(items, findsNWidgets(4));
+      final checked = tester
+          .widgetList<MenuItemButton>(items)
+          .where((item) => item.leadingIcon != null)
+          .map((item) => (item.child! as Text).data);
+      expect(checked, ['Birthday']);
+
+      await tester.tap(find.text('In memory').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: row, matching: find.text('In memory')),
+        findsOneWidget,
       );
     });
 

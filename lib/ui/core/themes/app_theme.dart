@@ -11,6 +11,8 @@ abstract final class AppTheme {
     page: AppColors.pageLight,
     ink: AppColors.inkOnPageLight,
     field: AppColors.fieldLight,
+    secondary: AppColors.secondaryLight,
+    divider: AppColors.dividerLight,
   );
 
   static ThemeData dark({required TargetPlatform platform}) => _build(
@@ -21,6 +23,8 @@ abstract final class AppTheme {
         : AppColors.pageDark,
     ink: AppColors.inkOnPageDark,
     field: AppColors.fieldDark,
+    secondary: AppColors.secondaryDark,
+    divider: AppColors.dividerDark,
   );
 
   static ThemeData _build({
@@ -29,6 +33,8 @@ abstract final class AppTheme {
     required Color page,
     required Color ink,
     required Color field,
+    required Color secondary,
+    required Color divider,
   }) {
     final scheme = ColorScheme(
       brightness: brightness,
@@ -45,6 +51,8 @@ abstract final class AppTheme {
       surface: page,
       onSurface: ink,
       surfaceContainerHighest: field,
+      onSurfaceVariant: secondary,
+      outlineVariant: divider,
     );
     final theme = ThemeData(
       platform: platform,
