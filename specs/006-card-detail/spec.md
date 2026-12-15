@@ -27,7 +27,7 @@ Opening a card shows everything about that date and that person: every date they
 
 - **FR-001**: The detail MUST be reachable at `/card/:occasionId` so a payload or deep link can open it.
 - **FR-002**: Share MUST hand a one-card `.datebook` file to the system share sheet; it is wired by spec 013, which builds the writer.
-- **FR-003**: The dates and notes MUST share the detail's only scrolling area, with platform scroll physics; the header and the actions stay put. (Journey 3 says notes alone scroll; the dates join them so 200% text never overflows.)
+- **FR-003**: The header (photo, name and meaning), the dates and the notes MUST share the detail's only scrolling area, with platform scroll physics; the Close bar and the actions stay put. A swipe down with the scroll at its top closes the detail (story 1.2). (Journey 3 says notes alone scroll; the dates join them so 200% text never overflows, and the header joins them so a 100-character name shows in full (FR-005, D87), as a contact's name scrolls with its fields in Contacts. Decided by the owner on 15 December 2026.)
 - **FR-004**: Edit, Add to circle and Share MUST show in the hold menu and the detail but stay disabled until specs 007, 010 and 013 build them, so the menu's layout is final now (as spec 005 did for Settings and Add).
 - **FR-005**: The detail's title MUST show the whole name, with no line limit, wrapping only between words; a word wider than the line shrinks to 75% of its size at most and wraps inside itself only past that (D87).
 
