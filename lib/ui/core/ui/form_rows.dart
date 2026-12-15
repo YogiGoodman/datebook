@@ -1,10 +1,74 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One choice from a short list, with the platform's control (D89): on iOS
-/// a row whose value is a pop-up button, opening the system menu with a
-/// checkmark on the current value; on Android an exposed dropdown menu.
+bool _ios(BuildContext context) =>
+    Theme.of(context).platform == TargetPlatform.iOS;
+
+/// A form's surfaces and text levels (D92): Apple's grouped colours on iOS,
+/// resolved for the context's brightness, contrast and elevation; Material's
+/// nearest neutral tones on Android.
+abstract final class FormColors {
+  static bool _dark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color sheet(BuildContext context) => _ios(context)
+      ? CupertinoColors.systemGroupedBackground.resolveFrom(context)
+      : _dark(context)
+      ? AppColors.formSheetDark
+      : AppColors.formSheetLight;
+
+  static Color group(BuildContext context) => _ios(context)
+      ? CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context)
+      : _dark(context)
+      ? AppColors.formGroupDark
+      : AppColors.formGroupLight;
+
+  /// A label above a value, a row's value, a section header or footer.
+  static Color secondary(BuildContext context) => _ios(context)
+      ? CupertinoColors.secondaryLabel.resolveFrom(context)
+      : Theme.of(context).colorScheme.onSurfaceVariant;
+
+  /// A hint, only inside a field.
+  static Color placeholder(BuildContext context) => _ios(context)
+      ? CupertinoColors.placeholderText.resolveFrom(context)
+      : Theme.of(context).colorScheme.onSurfaceVariant
+            .withValues(alpha: AppColors.hintAlpha);
+
+  static Color divider(BuildContext context) => _ios(context)
+      ? CupertinoColors.separator.resolveFrom(context)
+      : Theme.of(context).colorScheme.outlineVariant;
+}
+
+/// A row's value, trailing its title at the second text level.
+TextStyle formValueStyle(BuildContext context) =>
+    Theme.of(context).textTheme.bodyLarge!
+        .copyWith(color: FormColors.secondary(context));
+
+/// A text field inside a group: no stroke, its label at the second text
+/// level and its hint at the placeholder level (D92).
+InputDecoration formDecoration(
+  BuildContext context, {
+  required String label,
+  String? hint,
+}) {
+  final secondary = TextStyle(color: FormColors.secondary(context));
+  return InputDecoration(
+    labelText: label,
+    hintText: hint,
+    labelStyle: secondary,
+    floatingLabelStyle: secondary,
+    hintStyle: TextStyle(color: FormColors.placeholder(context)),
+    border: InputBorder.none,
+    enabledBorder: InputBorder.none,
+    focusedBorder: InputBorder.none,
+  );
+}
+
+/// One choice from a short list (D89): a row whose value opens the system
+/// menu with a checkmark on the current value; a pop-up button on iOS, a
+/// Material menu on Android.
 class ChoiceField<T> extends StatelessWidget {
   const ChoiceField({
     required this.label,
@@ -26,7 +90,7 @@ class ChoiceField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Theme.of(context).platform == TargetPlatform.iOS) {
+    if (_ios(context)) {
       return CupertinoMenuAnchor(
         menuChildren: [
           for (final (option, text) in options)
@@ -53,25 +117,121 @@ class ChoiceField<T> extends StatelessWidget {
         ),
       );
     }
-    return DropdownMenu<T>(
-      label: Text(label),
-      initialSelection: value,
-      expandedInsets: EdgeInsets.zero,
-      requestFocusOnTap: false,
-      inputDecorationTheme: const InputDecorationTheme(filled: true),
-      dropdownMenuEntries: [
+    return _MaterialChoice(
+      label: label,
+      current: _current,
+      menuChildren: [
         for (final (option, text) in options)
-          DropdownMenuEntry(value: option, label: text),
+          MenuItemButton(
+            leadingIcon: option == value ? const Icon(Icons.check) : null,
+            onPressed: () => onChanged(option),
+            child: Text(text),
+          ),
       ],
-      onSelected: (option) {
-        if (option is T) onChanged(option);
-      },
     );
   }
 }
 
-/// Fields that belong together: an inset grouped list on iOS, so each row
-/// stands apart from the page (D89); spaced fields on Android.
+/// The whole row opens the menu, which hangs from the value as on iOS.
+class _MaterialChoice extends StatefulWidget {
+  const _MaterialChoice({
+    required this.label,
+    required this.current,
+    required this.menuChildren,
+  });
+
+  final String label;
+  final String current;
+  final List<Widget> menuChildren;
+
+  @override
+  State<_MaterialChoice> createState() => _MaterialChoiceState();
+}
+
+class _MaterialChoiceState extends State<_MaterialChoice> {
+  final _menu = MenuController();
+
+  void _toggle() => _menu.isOpen ? _menu.close() : _menu.open();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: widget.label,
+    value: widget.current,
+    excludeSemantics: true,
+    onTap: _menu.open,
+    child: ValueRow(
+      title: widget.label,
+      value: widget.current,
+      icon: Icons.arrow_drop_down,
+      wrapValue: (value) => MenuAnchor(
+        controller: _menu,
+        menuChildren: widget.menuChildren,
+        child: value,
+      ),
+      onTap: _toggle,
+    ),
+  );
+}
+
+/// A Material row with its title and its value side by side; both wrap
+/// rather than overflow at large text sizes.
+class ValueRow extends StatelessWidget {
+  const ValueRow({
+    required this.title,
+    required this.onTap,
+    this.value,
+    this.icon,
+    this.wrapValue,
+    super.key,
+  });
+
+  final String title;
+  final String? value;
+  final IconData? icon;
+
+  /// Wraps the value and its icon, such as in the menu that hangs from it.
+  final Widget Function(Widget value)? wrapValue;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final trailing = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (value != null)
+          Flexible(
+            child: Text(
+              value!,
+              textAlign: TextAlign.end,
+              style: formValueStyle(context),
+            ),
+          ),
+        if (icon != null) Icon(icon),
+      ],
+    );
+    return ListTile(
+      title: Row(
+        spacing: AppSpacing.s,
+        children: [
+          Expanded(child: Text(title)),
+          if (value != null || icon != null)
+            Flexible(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: wrapValue?.call(trailing) ?? trailing,
+              ),
+            ),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// Fields that belong together, so each row stands apart from the page
+/// (D89, D92): an inset grouped list on iOS, the same rows in a rounded
+/// Material container on Android.
 class FieldGroup extends StatelessWidget {
   const FieldGroup({required this.children, super.key});
 
@@ -79,23 +239,39 @@ class FieldGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Theme.of(context).platform == TargetPlatform.iOS) {
+    if (_ios(context)) {
       return CupertinoListSection.insetGrouped(
         margin: EdgeInsets.zero,
         backgroundColor: Colors.transparent,
         children: children,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.m,
-      children: children,
+    return Material(
+      color: FormColors.group(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(AppRadii.tile),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (i > 0)
+              Divider(
+                height: AppSizes.hairline,
+                thickness: AppSizes.hairline,
+                indent: AppSpacing.m,
+                color: FormColors.divider(context),
+              ),
+            child,
+          ],
+        ],
+      ),
     );
   }
 }
 
-/// An on/off row: iOS's switch row inside a group, or Material's adaptive
-/// switch tile.
+/// An on/off row in a group: iOS's switch row, or Material's switch tile.
 class SwitchRow extends StatelessWidget {
   const SwitchRow({
     required this.title,
@@ -110,7 +286,7 @@ class SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Theme.of(context).platform == TargetPlatform.iOS) {
+    if (_ios(context)) {
       return MergeSemantics(
         child: CupertinoListTile(
           title: Text(title),
@@ -118,8 +294,7 @@ class SwitchRow extends StatelessWidget {
         ),
       );
     }
-    return SwitchListTile.adaptive(
-      contentPadding: EdgeInsets.zero,
+    return SwitchListTile(
       title: Text(title),
       value: value,
       onChanged: onChanged,
@@ -127,8 +302,8 @@ class SwitchRow extends StatelessWidget {
   }
 }
 
-/// A destructive action at the end of a form: a red row on iOS, as Contacts'
-/// Delete Contact; a red text button on Android.
+/// A destructive action at the end of a form: a red row in its own group,
+/// as Contacts' Delete Contact.
 class DestructiveRow extends StatelessWidget {
   const DestructiveRow({
     required this.label,
@@ -142,19 +317,12 @@ class DestructiveRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final red = Theme.of(context).colorScheme.error;
-    if (Theme.of(context).platform == TargetPlatform.iOS) {
-      return Semantics(
-        button: true,
-        child: CupertinoListTile(
-          title: Text(label, style: TextStyle(color: red)),
-          onTap: onPressed,
-        ),
-      );
-    }
-    return TextButton(
-      style: TextButton.styleFrom(foregroundColor: red),
-      onPressed: onPressed,
-      child: Text(label),
+    final title = Text(label, style: TextStyle(color: red));
+    return Semantics(
+      button: true,
+      child: _ios(context)
+          ? CupertinoListTile(title: title, onTap: onPressed)
+          : ListTile(title: title, onTap: onPressed),
     );
   }
 }
