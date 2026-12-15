@@ -1,6 +1,6 @@
 # 007. Card editor
 
-**Status:** In progress · **Milestone:** M3 · **Depends on:** 003, 005, 006
+**Status:** In progress (device check left) · **Milestone:** M3 · **Depends on:** 003, 005, 006
 
 Adding and editing a card in four taps or fewer: a name and a date are all it needs ([journey 4](../../docs/reference/ux-decision-log.md#journeys), D30, D31, D50 to D53, D70). This spec also asks for notification permission at the right moment (D32, D35).
 
