@@ -3,6 +3,7 @@ import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
+import 'package:datebook/ui/coming_up/widgets/riffle.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
@@ -380,6 +381,117 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(dotsLabel(tester), 'Card 1 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S3.2 the riffle takes under 0.45s and lands with one haptic', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      for (var i = 0; i < 3; i++) {
+        await swipe(tester, -200);
+      }
+      haptics.clear();
+
+      await tester.tap(find.text('Back to today').last);
+      await tester.pump();
+      expect(find.byType(RiffleOverlay), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 449));
+      await tester.pump(const Duration(milliseconds: 1));
+
+      expect(find.byType(RiffleOverlay), findsNothing);
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      semantics.dispose();
+    });
+
+    testWidgets('S3.2 a long stack riffles at most eight cards', (
+      tester,
+    ) async {
+      library = FakeLibrary();
+      addCards(20);
+      await pumpApp(tester);
+      final controller = tester.widget<PageView>(find.byType(PageView));
+      controller.controller!.jumpToPage(20);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Back to today').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+
+      final overlay = tester.widget<RiffleOverlay>(find.byType(RiffleOverlay));
+      expect(overlay.cards, hasLength(8));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('S3.2 an iOS status-bar tap riffles back', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await swipe(tester, -200);
+      await swipe(tester, -200);
+
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.statusBar.name,
+        SystemChannels.statusBar.codec.encodeMethodCall(
+          const MethodCall('handleScrollToTop'),
+        ),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S3.3 Reduce Motion cross-fades in 150ms instead', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester, reduceMotion: true);
+      for (var i = 0; i < 3; i++) {
+        await swipe(tester, -200);
+      }
+
+      await tester.tap(find.text('Back to today').last);
+      await tester.pump();
+
+      expect(find.byType(RiffleOverlay), findsNothing);
+      expect(find.byType(FadeTransition), findsWidgets);
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      await tester.pump(AppMotion.fade);
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(CardStack),
+          matching: find.byType(FadeTransition),
+        ),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('S3.4 a touch stops the riffle on the first card, silently', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      for (var i = 0; i < 3; i++) {
+        await swipe(tester, -200);
+      }
+      haptics.clear();
+
+      await tester.tap(find.text('Back to today').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final gesture = await tester.startGesture(const Offset(195, 400));
+      await tester.pump();
+
+      expect(find.byType(RiffleOverlay), findsNothing);
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(haptics, isEmpty);
       semantics.dispose();
     });
   });
