@@ -25,11 +25,13 @@ None.
 | `lib/ui/card_detail/widgets/card_detail_screen.dart` | ui | Header card, dates, notes, actions, Close; leaves when the card is gone |
 | `lib/ui/card_detail/widgets/detail_dismiss.dart` | ui | `DetailDismiss`: swipe down to close, or spring back |
 | `lib/ui/card_detail/widgets/detail_transition.dart` | ui | `detailPage(...)`: the spring or the Reduce Motion fade, and `HeroMode` |
+| `lib/ui/core/ui/card_hero.dart` | ui | `CardHero`: the shared tag, a straight `RectTween` and the expand spring |
+| `lib/config/dependencies.dart` | config | `cardsProvider` and `circlesByPersonProvider`, moved from Coming up's view model so both screens share them |
 | `lib/ui/core/ui/card_actions.dart` | ui | `CardAction`, `CardActionsMenu` (Cupertino context menu or `MenuAnchor`), `CardActionsRow`, `confirmDelete` |
 | `lib/ui/coming_up/widgets/card_stack.dart` | ui | `Hero` on the front card; the hold menu on each page; `onOpen` wired |
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | Opens `Routes.card` and handles Delete from the hold menu |
 | `lib/ui/core/localization/card_words.dart` | ui | `deleteTitle(card)` |
-| `lib/ui/core/themes/app_motion.dart`, `app_spacing.dart` | ui | `expandDuration`, `expandCurve`, `AppSizes.dismissFraction` |
+| `lib/ui/core/themes/app_motion.dart`, `app_spacing.dart` | ui | `expandDuration`, `expandCurve`, `dismissShrink`, `AppSizes.dismissFraction` |
 | `lib/l10n/app_en.arb` | ui | The messages below |
 
 ## Types and signatures
@@ -110,7 +112,7 @@ class DetailDismiss extends StatefulWidget {
 | `cardActionAddToCircle` | Add to circle |
 | `cardActionShare` | Share |
 | `cardActionDelete` | Delete |
-| `cardActionOpen` | Open |
+| `cardActionOpen` | Open (the screen-reader hint on a card's tap) |
 | `deleteCardTitle` | Delete {names}'s {what}? |
 | `deleteCardBody` | This can't be undone. |
 | `cancelButton` | Cancel |
@@ -125,6 +127,7 @@ class DetailDismiss extends StatefulWidget {
 |---|---|---|
 | `AppMotion.expandDuration`, `expandCurve` | 450ms, `SpringCurve(expand)` | D20 (`spring.expand`) |
 | `AppSizes.dismissFraction` | 0.25 of the height | Derived; tuned on device |
+| `AppMotion.dismissShrink` | 0.2 at a full-height drag | Derived; tuned on device |
 
 ## Decisions
 
@@ -133,6 +136,8 @@ class DetailDismiss extends StatefulWidget {
 - **Disabled actions, not hidden ones (FR-004).** The menu keeps its final shape and order while its screens are built, the same choice spec 005 made for Settings and Add. A disabled item is dimmed and announced as dimmed.
 - **Delete takes the occasion, not the person.** The person stays if they have other dates (spec 003 story 4). People left with no dates are not shown anywhere; spec 007's editor decides whether deleting a last date offers to delete the person too.
 - **Other dates in the detail are not tappable.** Moving between a person's dates is not in the spec, so the rows only list them (C1).
+- **The stack stays drawn under the detail** (`opaque: false`), so the card grows over it instead of over a blank page. The route's modal barrier already blocks the stack's semantics; a test checks a screen reader can't reach it.
+- **Swipe down works outside the scroll view.** Inside the dates and notes a vertical drag scrolls; the Close bar and header take the swipe. Tuned on device if it feels wrong.
 - **Dates scroll with the notes.** Journey 3 has notes as the only scroll view, but four dates at 200% text on a small phone leave the notes no room or overflow; one shared scroll view keeps a single scrolling area.
 - **No notes, no notes section.** An empty heading would only add noise; Edit (spec 007) is where notes are added.
 - **Story 3 moved to spec 012** with FR-004's open question, because a phone number needs the contact link that only Import creates (decided in the project thread).

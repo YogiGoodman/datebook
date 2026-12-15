@@ -12,6 +12,7 @@ import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Every date in the next twelve months as a stack of cards (spec 005).
@@ -172,6 +173,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                       cards: cards,
                       controller: _controller!,
                       onIndexChanged: (index) => _setIndex(index, state),
+                      onOpen: (card) =>
+                          unawaited(context.push(Routes.card(card.occasionId))),
                     ),
                   },
                 ),

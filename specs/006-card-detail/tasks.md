@@ -6,11 +6,11 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR A: open and close (story 1)
 
-- [ ] T001 `card-detail: add the view model` (`CardDetailState`, other dates, notes) with story 1.3 tests
-- [ ] T002 `routing: add /card/:occasionId` with FR-001 tests
-- [ ] T003 `card-detail: lay out the detail` (Close bar, header, dates and notes in one scroll view) with FR-003 and accessibility tests
-- [ ] T004 `card-detail: grow the card from the stack` (hero, `AppMotion.expand`, Reduce Motion fade, stack's Open action) with story 1.1 and 1.4 tests
-- [ ] T005 `card-detail: swipe down to close` (`DetailDismiss`, back, cold-start Close) with story 1.2 tests
+- [x] T001 `card-detail: add the view model` (`CardDetailState`, other dates, notes) with story 1.3 tests
+- [x] T002 `routing: add /card/:occasionId` with FR-001 tests
+- [x] T003 `card-detail: lay out the detail` (Close bar, header, dates and notes in one scroll view) with FR-003 and accessibility tests
+- [x] T004 `card-detail: grow the card from the stack` (hero, `AppMotion.expand`, Reduce Motion fade, stack's Open action) with story 1.1 and 1.4 tests
+- [x] T005 `card-detail: swipe down to close` (`DetailDismiss`, back, cold-start Close) with story 1.2 tests
 
 ## PR B: options on hold (story 2)
 

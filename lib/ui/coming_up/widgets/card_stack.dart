@@ -7,6 +7,7 @@ import 'package:datebook/ui/coming_up/widgets/stack_layout.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/closing_card.dart';
@@ -315,14 +316,17 @@ class CardStackState extends State<CardStack> with TickerProviderStateMixin {
   ) {
     final Widget card = index == _lastIndex
         ? ClosingCard(count: widget.cards.length)
-        : DateCard(
-            card: widget.cards[index],
-            depthMix: placement.depthMix,
-            pressed: _pressed == index,
-            focused: _focused == index,
-            sideBySide: sideBySide,
-            scrollController: _deckFor(index),
-            physics: const NeverScrollableScrollPhysics(),
+        : _heroIfFront(
+            index,
+            DateCard(
+              card: widget.cards[index],
+              depthMix: placement.depthMix,
+              pressed: _pressed == index,
+              focused: _focused == index,
+              sideBySide: sideBySide,
+              scrollController: _deckFor(index),
+              physics: const NeverScrollableScrollPhysics(),
+            ),
           );
     return Positioned.fromRect(
       key: ValueKey(
@@ -332,6 +336,11 @@ class CardStackState extends State<CardStack> with TickerProviderStateMixin {
       child: card,
     );
   }
+
+  /// Only the front card grows into the detail, so a tag is never shared.
+  Widget _heroIfFront(int index, Widget card) => index == _page.round()
+      ? CardHero(occasionId: widget.cards[index].occasionId, child: card)
+      : card;
 
   /// The invisible page: a laid-out copy of the card for hit testing and
   /// scrolling at large text, and the card's semantics (FR-003).
@@ -358,6 +367,7 @@ class CardStackState extends State<CardStack> with TickerProviderStateMixin {
         container: true,
         label: CardWords.of(context).sentence(card),
         onTap: onOpen == null ? null : () => onOpen(card),
+        onTapHint: onOpen == null ? null : strings.cardActionOpen,
         customSemanticsActions: {
           CustomSemanticsAction(label: strings.cardActionNext): () =>
               _goTo(index + 1),
@@ -367,6 +377,7 @@ class CardStackState extends State<CardStack> with TickerProviderStateMixin {
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
           onTapDown: (_) => setState(() => _pressed = index),
           onTapUp: (_) => setState(() => _pressed = null),
           onTapCancel: () => setState(() => _pressed = null),

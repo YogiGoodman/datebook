@@ -30,6 +30,9 @@ abstract final class AppSizes {
   static const double patternGrid = 12;
   static const int maxDots = 7;
   static const int riffleMaxCards = 8;
+
+  /// How far down, as a share of the height, a swipe closes the detail.
+  static const double dismissFraction = 0.25;
 }
 
 /// Window size class breakpoints in logical pixels (D15).

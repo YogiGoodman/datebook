@@ -26,4 +26,16 @@ void main() {
     expect(ComingUpFocus.parse({'month': 'January'}), isNull);
     expect(ComingUpFocus.parse({'card': ''}), isNull);
   });
+
+  test('FR-001 a card\'s detail path, safe for any id', () {
+    expect(Routes.card('abc'), '/card/abc');
+    expect(Routes.card('a/b c'), '/card/a%2Fb%20c');
+  });
+
+  test('Coming up at a card round-trips through parse', () {
+    final uri = Uri.parse(Routes.comingUpAt('abc'));
+
+    expect(uri.path, Routes.comingUp);
+    expect(ComingUpFocus.parse(uri.queryParameters), const FocusCard('abc'));
+  });
 }
