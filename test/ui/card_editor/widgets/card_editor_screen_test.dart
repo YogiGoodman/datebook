@@ -648,6 +648,16 @@ void main() {
           expect(lines, isNotEmpty);
           expect(lines.first, lessThanOrEqualTo(name.split(' ').length));
           expect(linesOf(tester, 'Birthday'), everyElement(1));
+          double sizeOf(String text) => tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byType(EditorHeader),
+                  matching: find.text(text),
+                ),
+              )
+              .style!
+              .fontSize!;
+          expect(sizeOf('Birthday'), lessThanOrEqualTo(sizeOf(name)));
           expect(tester.takeException(), isNull);
           semantics.dispose();
         });
@@ -676,6 +686,37 @@ void main() {
       expect(
         tester.getTopLeft(find.text('New card')).dy,
         greaterThanOrEqualTo(tester.getBottomLeft(find.text('Cancel')).dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('D84 the card stays the hero', () {
+    testWidgets(
+      'at least three quarters of its width tall, name field on screen',
+      (tester) async {
+        await pumpApp(tester, size: const Size(390, 844));
+        await openNew(tester);
+
+        final card = tester.getSize(find.byType(EditorHeader));
+        expect(card.height, greaterThanOrEqualTo(card.width * 0.75 - 0.5));
+        expect(tester.getBottomLeft(nameField).dy, lessThan(844));
+      },
+    );
+
+    testWidgets('side by side when the window is short', (tester) async {
+      await pumpApp(tester, size: const Size(844, 390));
+      await openNew(tester);
+
+      final header = find.byType(EditorHeader);
+      final sphere = find.descendant(
+        of: header,
+        matching: find.byType(FaceSphere),
+      );
+      final kind = find.descendant(of: header, matching: find.text('Birthday'));
+      expect(
+        tester.getTopRight(sphere).dx,
+        lessThanOrEqualTo(tester.getTopLeft(kind).dx),
       );
       expect(tester.takeException(), isNull);
     });
