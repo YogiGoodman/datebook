@@ -47,14 +47,15 @@ class EmptyCard extends StatelessWidget {
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: AppTypography.screenTitle.copyWith(color: colors.ink),
+                  style: AppText.of(context).screenTitle
+                      .copyWith(color: colors.ink),
                 ),
               ),
               const SizedBox(height: AppSpacing.s),
               Text(
                 line,
                 textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(color: secondaryInk),
+                style: AppText.of(context).body.copyWith(color: secondaryInk),
               ),
               const SizedBox(height: AppSpacing.l),
               FilledButton(

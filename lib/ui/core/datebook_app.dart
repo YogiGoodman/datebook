@@ -24,7 +24,7 @@ class _DatebookAppState extends ConsumerState<DatebookApp> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: AppTheme.light(),
+      theme: AppTheme.light(platform: defaultTargetPlatform),
       darkTheme: AppTheme.dark(platform: defaultTargetPlatform),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

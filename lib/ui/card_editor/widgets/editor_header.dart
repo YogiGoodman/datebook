@@ -57,11 +57,13 @@ class EditorHeader extends StatelessWidget {
     final sideBySide = window.height < AppBreakpoints.compactHeight;
     // Measured as drawn, so merged with the inherited style.
     final base = DefaultTextStyle.of(context).style;
-    final nameStyle = base.merge(AppTypography.cardName).copyWith(color: ink);
+    final nameStyle = base
+        .merge(AppText.of(context).cardName)
+        .copyWith(color: ink);
     final lineStyles = [
-      base.merge(AppTypography.cardMeaning).copyWith(color: ink),
+      base.merge(AppText.of(context).cardMeaning).copyWith(color: ink),
       base
-          .merge(AppTypography.cardDetail)
+          .merge(AppText.of(context).cardDetail)
           .copyWith(
             color: MediaQuery.highContrastOf(context)
                 ? ink
@@ -121,7 +123,7 @@ class EditorHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   countdown,
-                  style: AppTypography.cardDetail.copyWith(color: ink),
+                  style: AppText.of(context).cardDetail.copyWith(color: ink),
                 ),
               ),
               if (circle case final circle?)

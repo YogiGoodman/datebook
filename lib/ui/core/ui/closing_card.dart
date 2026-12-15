@@ -47,14 +47,14 @@ class ClosingCard extends StatelessWidget {
                   Text(
                     strings.closingTitle,
                     textAlign: TextAlign.center,
-                    style: AppTypography.screenTitle.copyWith(
-                      color: colors.ink,
-                    ),
+                    style: AppText.of(context).screenTitle
+                        .copyWith(color: colors.ink),
                   ),
                   const SizedBox(height: AppSpacing.s),
                   Text(
                     strings.closingCount(count),
-                    style: AppTypography.body.copyWith(color: secondaryInk),
+                    style: AppText.of(context).body
+                        .copyWith(color: secondaryInk),
                   ),
                   const SizedBox(height: AppSpacing.l),
                   FilledButton(

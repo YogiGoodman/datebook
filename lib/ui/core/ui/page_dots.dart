@@ -66,7 +66,8 @@ class PageDots extends StatelessWidget {
                   child: counter
                       ? Text(
                           strings.pageCounter(index + 1, count),
-                          style: AppTypography.cardDetail.copyWith(color: ink),
+                          style: AppText.of(context).cardDetail
+                              .copyWith(color: ink),
                         )
                       : Row(
                           mainAxisSize: MainAxisSize.min,

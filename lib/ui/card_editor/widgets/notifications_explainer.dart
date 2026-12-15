@@ -38,7 +38,10 @@ class _Explainer extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(strings.explainTitle, style: AppTypography.cardName),
+            child: Text(
+              strings.explainTitle,
+              style: AppText.of(context).cardName,
+            ),
           ),
           const SizedBox(height: AppSpacing.s),
           Text(strings.explainBody),

@@ -44,7 +44,7 @@ Rules:
 
 "Tight tracking" on `cardName` is −2% of the size (−0.8); the date tile month's +12% is 1.44. Both derived from the log's wording.
 
-On iOS every other style uses Apple's SF Pro tracking for its size, from `AppTypography.appleTracking` (17pt −0.43, 15pt −0.23, 12pt 0), in place of Material's added letter spacing; Android keeps Material's ([D93](../reference/ux-decision-log.md#decision-log)).
+On iOS every other style uses Apple's SF Pro tracking for its size, from `AppTypography.appleTracking` (17pt −0.43, 15pt −0.23, 12pt 0), so widgets read the styles through `AppText.of(context)`, which the theme builds for its platform, in place of Material's added letter spacing; Android keeps Material's ([D93](../reference/ux-decision-log.md#decision-log)).
 
 ## Space, size and shape
 
