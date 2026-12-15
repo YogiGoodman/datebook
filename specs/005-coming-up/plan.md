@@ -31,7 +31,8 @@ flutter pub add cupertino_ui
 | `lib/domain/use_cases/watch_today.dart` | domain | `WatchToday`: a stream of today's `LocalDate` from the clock, a midnight timer and resumes |
 | `lib/config/dependencies.dart` | config | `appResumesProvider` (an `AppLifecycleListener` as a stream), `watchTodayProvider`, `todayProvider` |
 | `lib/routing/routes.dart`, `router.dart` | routing | `ComingUpFocus` parsed from `?month=` or `?card=` and passed to `ComingUpScreen` |
-| `lib/ui/coming_up/view_models/coming_up_view_model.dart` | ui | `ComingUpViewModel` (an `AsyncNotifier`), `ComingUpState`, `CardView`, `CircleMark`; `markHintSeen()` |
+| `lib/ui/coming_up/view_models/coming_up_view_model.dart` | ui | `ComingUpViewModel` (an `AsyncNotifier`), `ComingUpState`; `markHintSeen()` |
+| `lib/ui/core/ui/card_view.dart` | ui | `CardView` and `CircleMark`, shared by every screen that draws a `DateCard` |
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | Segmented control, card area, bottom bar; status-bar tap; first-run nudge |
 | `lib/ui/coming_up/widgets/card_stack.dart` | ui | The `PageView`, the deck, the left-pile tap target, overscroll |
 | `lib/ui/coming_up/widgets/stack_layout.dart` | ui | `StackGeometry`, `CardPlacement`, `placeCard`, `deckShift`, `paintOrder` (pure) |
@@ -46,11 +47,11 @@ flutter pub add cupertino_ui
 | `lib/ui/core/ui/page_dots.dart` | ui | `PageDots`: dots up to seven, "3 of 48" above; tap either side |
 | `lib/ui/core/ui/segmented_switch.dart` | ui | `SegmentedSwitch`: Cupertino on iOS, `SegmentedButton` elsewhere |
 | `lib/ui/core/ui/card_size.dart` | ui | `cardSize(window, padding)` and `WindowClass` from `AppBreakpoints` |
-| `lib/ui/core/localization/card_words.dart` | ui | `CardWords`: countdown, meaning, detail, tile month, initials and the screen-reader sentence |
+| `lib/ui/core/localization/card_words.dart` | ui | `CardWords`: countdown, meaning, detail, tile month and day, circle label, initials and the screen-reader sentence |
+| `lib/ui/core/localization/formatting.dart` | ui | `joinNames` and `dateLocaleFor`, shared with `ReminderCopyL10n` |
 | `lib/ui/core/themes/app_haptics.dart` | ui | `AppHaptics`: `threshold`, `saved`, `selection`, `riffleLanded` |
 | `lib/ui/core/themes/app_spacing.dart`, `app_colors.dart`, `app_motion.dart` | ui | The new tokens below |
 | `lib/l10n/app_en.arb` | ui | The messages below; `comingUpPlaceholder` removed |
-| `testing/fakes/fake_app.dart` | testing | Adds a fixed `todayProvider` and a resume stream |
 | `testing/builders/builders.dart` | testing | `aCard(...)` for an `OccasionCard` with people |
 
 ## Types and signatures
@@ -71,7 +72,7 @@ List<Upcoming> upcoming(List<OccasionCard> cards, LocalDate today);
 
 // lib/domain/use_cases/watch_today.dart
 class WatchToday {
-  WatchToday({required Clock clock});
+  WatchToday({required this._clock}); // called as WatchToday(clock: ...)
   /// Emits today at once, at every local midnight, and after a resume when
   /// the date has changed. Never emits the same date twice in a row.
   Stream<LocalDate> call({required Stream<void> resumes});
@@ -87,7 +88,7 @@ final class FocusCard extends ComingUpFocus { const FocusCard(this.occasionId); 
 // lib/ui/coming_up/view_models/coming_up_view_model.dart
 @freezed
 abstract class CircleMark with _$CircleMark {
-  const factory CircleMark({required String name, required String colorName}) = _CircleMark;
+  const factory CircleMark({required String name, required CardColor color}) = _CircleMark;
 }
 
 @freezed
@@ -96,7 +97,7 @@ abstract class CardView with _$CardView {
     required String occasionId,
     required OccasionKind kind,
     required List<String> names,
-    required String colorName,      // the first person's
+    required CardColor color,       // the first person's
     required LocalDate on,
     required int daysAway,
     int? count,
@@ -159,11 +160,14 @@ final class RiffleTiming {
 
 // lib/ui/core/localization/card_words.dart
 final class CardWords {
-  CardWords(AppLocalizations strings, String locale);
+  CardWords(AppLocalizations strings, String dateLocale);
+  factory CardWords.of(BuildContext context); // device region for dates
   String countdown(int daysAway);
   String meaning(CardView card);
   String detail(CardView card);
   String tileMonth(LocalDate on);       // DateFormat.MMM, upper case
+  String tileDay(LocalDate on);         // DateFormat.d
+  String? circleLabel(CardView card);   // "Family", "Family +1", or null
   String sentence(CardView card);       // FR-003
   static String initials(List<String> names);
 }
@@ -220,7 +224,7 @@ Values marked Derived get a decision log row (D80 to D82) in the same pull reque
 "kindAnniversary": "Anniversary",
 "kindMemorial": "In memory",
 "detailWithKind": "{kind} · {weekday}",
-"circleMore": "+{count}",
+"circleMarkMore": "{name} +{count}",
 "cardSentence": "{names}, {meaning}, {date}, {countdown}",
 "cardSentenceWithCircle": "{names}, {meaning}, {date}, {countdown}, {circle}",
 "cardActionNext": "Next card",
@@ -269,6 +273,8 @@ Values marked Derived get a decision log row (D80 to D82) in the same pull reque
 | Haptics | Screen test reading `SystemChannels.platform` calls |
 | SC-002 | `test/goldens/` for each shared component, light, dark, 200% |
 | SC-003 | Manual: profile build on the GrapheneOS phone, recorded in the pull request |
+
+- **Tests and Riverpod 3 pausing.** A provider nobody listens to is paused, so view model tests `container.listen` before reading `.future`; widget tests that await the cancel of a broadcast subscription hang in `testWidgets`, so they cancel without awaiting.
 
 ## Risks
 

@@ -242,5 +242,115 @@
   "notificationChannelName": "Monthly digest",
   "@notificationChannelName": {
     "description": "Name of the notification channel shown in Android's notification settings."
+  },
+  "countdownToday": "Today",
+  "@countdownToday": {
+    "description": "Top left of a card whose date is today, in place of a countdown."
+  },
+  "countdownTomorrow": "Tomorrow",
+  "@countdownTomorrow": {
+    "description": "Top left of a card whose date is tomorrow."
+  },
+  "countdownDays": "{count, plural, =1{In 1 day} other{In {count} days}}",
+  "@countdownDays": {
+    "description": "Top left of a card: how many days until its date. count is 2 or more in practice.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meaningBirthdayCount": "Turns {count}",
+  "@meaningBirthdayCount": {
+    "description": "The large line on a birthday card with a known year: the age the person turns on this date.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meaningAnniversaryCount": "{count, plural, =1{1 year} other{{count} years}}",
+  "@meaningAnniversaryCount": {
+    "description": "The large line on an anniversary card with a known year: how many years on this date.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kindBirthday": "Birthday",
+  "@kindBirthday": {
+    "description": "The occasion's name on a card, alone or before the weekday."
+  },
+  "kindAnniversary": "Anniversary",
+  "@kindAnniversary": {
+    "description": "The occasion's name on a card, alone or before the weekday."
+  },
+  "kindMemorial": "In memory",
+  "@kindMemorial": {
+    "description": "The occasion's name for a day of remembrance. Never celebratory."
+  },
+  "detailWithKind": "{kind} · {weekday}",
+  "@detailWithKind": {
+    "description": "The small line on a card: the occasion's name, then the full weekday name of the date, such as Birthday · Thursday.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "circleMarkMore": "{name} +{count}",
+  "@circleMarkMore": {
+    "description": "A card's circle label when the person is in more than one circle: the first circle's name and how many more.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSentence": "{names}, {meaning}, {date}, {countdown}",
+  "@cardSentence": {
+    "description": "What a screen reader says for one card, such as Mum Jones, Turns 60, Thursday 10 December, In 3 days.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "meaning": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "cardSentenceWithCircle": "{names}, {meaning}, {date}, {countdown}, {circle}",
+  "@cardSentenceWithCircle": {
+    "description": "What a screen reader says for one card in a circle; circle is the card's circle label, such as Family or Family +1.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "meaning": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "countdown": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -6,11 +6,11 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR A: data for the stack (stories 1 and 5)
 
-- [ ] T001 `dates: order cards by next occurrence` (`upcoming`) with FR-004 and story 1.1, 1.4, 1.5 tests
-- [ ] T002 `domain: watch today across midnight and resumes` (`WatchToday`, `todayProvider`) with story 1.3 tests
-- [ ] T003 `coming-up: add the view model` (`CardView`, circle marks, `pageFor`, hint flag) with FR-006, FR-007 and story 5 tests
-- [ ] T004 `routing: read month and card from the coming-up route` with story 5 tests
-- [ ] T005 `l10n: write the card's words` (`CardWords` and ARB messages) with story 1.2, 1.6 tests
+- [x] T001 `dates: order cards by next occurrence` (`upcoming`) with FR-004 and story 1.1, 1.4, 1.5 tests
+- [x] T002 `domain: watch today across midnight and resumes` (`WatchToday`, `todayProvider`) with story 1.3 tests
+- [x] T003 `coming-up: add the view model` (`CardView`, circle marks, `pageFor`, hint flag) with FR-006, FR-007 and story 5 tests
+- [x] T004 `routing: read month and card from the coming-up route` with story 5 tests
+- [x] T005 `l10n: write the card's words` (`CardWords` and ARB messages) with story 1.2, 1.6 tests
 
 ## PR B: the card and shared components (story 1, 4, 6)
 

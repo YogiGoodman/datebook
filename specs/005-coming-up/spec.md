@@ -1,6 +1,6 @@
 # 005. Coming up
 
-**Status:** Accepted · **Milestone:** M3 · **Depends on:** 001 to 004
+**Status:** In progress · **Milestone:** M3 · **Depends on:** 001 to 004
 
 The home screen: every date in the next twelve months as a stack of cards, soonest first, moved through one card at a time. Its look and motion are fully specified in the UX decision log ([the card](../../docs/reference/ux-decision-log.md#the-card), [journey 2](../../docs/reference/ux-decision-log.md#journeys), D54 to D58, D63 to D66, D72 to D74); this spec turns them into acceptance criteria.
 
@@ -80,7 +80,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 - The countdown reads "Today", "Tomorrow" or "In 3 days" ([countdown](../../docs/guides/date-and-time.md#countdown)).
 - The date tile is the short month in capitals over the day, from the device locale. The weekday is the occurrence's full weekday name.
 - The initials are the first letters of a person's first and last words ("MJ", or "M" for one word). A shared card shows each person's first letter ("SL"). The card takes the first person's colour.
-- The screen reader reads one sentence: "Mum Jones, turns 60, Thursday 10 December, in 3 days, Family".
+- The screen reader reads one sentence: "Mum Jones, Turns 60, Thursday 10 December, In 3 days, Family", with the date in the device's region.
 - The empty card reads "No dates yet", then "Add a birthday, an anniversary or a day to remember.", with Add a card and Import from Contacts.
 - The closing card's count reads "48 dates". On the closing card the last dot stays active and the counter reads "48 of 48".
 
