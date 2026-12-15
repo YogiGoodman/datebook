@@ -1,40 +1,121 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 bool _ios(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.iOS;
 
-/// Close or Cancel as the platform's close symbol (D96). [label] is its
-/// spoken name: a tooltip on Android, as Material's icon buttons have.
+/// A bar button's container: [fill] when given, else the system's
+/// secondary fill on iOS and Material's highest surface container, the
+/// form's field tone, on Android (D97).
+Color _fill(BuildContext context, Color? fill) =>
+    fill ??
+    (_ios(context)
+        ? CupertinoColors.secondarySystemFill.resolveFrom(context)
+        : Theme.of(context).colorScheme.surfaceContainerHighest);
+
+const _size = Size.square(AppSizes.barButton);
+
+Icon _symbol(IconData icon, String? label) => Icon(
+  icon,
+  size: AppSizes.barSymbol,
+  fontWeight: FontWeight.w600,
+  semanticLabel: label,
+);
+
+/// Close or Cancel as the platform's close symbol on a circle (D96, D97).
+/// [label] is its spoken name: a tooltip on Android, as Material's icon
+/// buttons have.
 class BarCloseButton extends StatelessWidget {
   const BarCloseButton({
     required this.label,
     required this.onPressed,
     this.color,
+    this.fill,
     super.key,
   });
 
   final String label;
   final VoidCallback onPressed;
   final Color? color;
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) {
     final ios = _ios(context);
-    return IconButton(
+    return IconButton.filledTonal(
       onPressed: onPressed,
-      color: color,
       tooltip: ios ? null : label,
-      icon: Icon(
+      style: IconButton.styleFrom(
+        fixedSize: _size,
+        minimumSize: _size,
+        padding: EdgeInsets.zero,
+        backgroundColor: _fill(context, fill),
+        foregroundColor:
+            color ??
+            (ios
+                ? CupertinoColors.label.resolveFrom(context)
+                : Theme.of(context).colorScheme.onSurface),
+      ),
+      icon: _symbol(
         ios ? CupertinoIcons.xmark : Icons.close,
-        semanticLabel: ios ? label : null,
+        ios ? label : null,
       ),
     );
   }
 }
 
-/// Save: on iOS the ✓ symbol in the prominent style, on Android the word
-/// (D96). Dimmed, not hidden, while [onPressed] is null.
+/// Edit: the word on a capsule on iOS, a tonal icon button on Android
+/// (D96, D97).
+class BarEditButton extends StatelessWidget {
+  const BarEditButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.color,
+    this.fill,
+    super.key,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final Color? color;
+  final Color? fill;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ios(context)) {
+      return TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          minimumSize: _size,
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+          backgroundColor: _fill(context, fill),
+          foregroundColor: color,
+        ),
+        child: Text(label),
+      );
+    }
+    return IconButton.filledTonal(
+      onPressed: onPressed,
+      tooltip: label,
+      style: IconButton.styleFrom(
+        fixedSize: _size,
+        minimumSize: _size,
+        padding: EdgeInsets.zero,
+        backgroundColor: _fill(context, fill),
+        foregroundColor: color,
+      ),
+      icon: _symbol(icon, null),
+    );
+  }
+}
+
+/// Save: on iOS the ✓ on a circle in the prominent fill, on Android a
+/// filled button with the word (D96, D97). Dimmed, not hidden, while
+/// [onPressed] is null.
 class BarSaveButton extends StatelessWidget {
   const BarSaveButton({
     required this.label,
@@ -56,12 +137,22 @@ class BarSaveButton extends StatelessWidget {
         ? IconButton.filled(
             onPressed: onPressed,
             style: IconButton.styleFrom(
+              fixedSize: _size,
+              minimumSize: _size,
+              padding: EdgeInsets.zero,
               disabledBackgroundColor: scheme.primary,
               disabledForegroundColor: scheme.onPrimary,
             ),
-            icon: Icon(CupertinoIcons.checkmark, semanticLabel: label),
+            icon: _symbol(CupertinoIcons.checkmark, label),
           )
-        : TextButton(onPressed: onPressed, child: Text(label));
+        : FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              disabledBackgroundColor: scheme.primary,
+              disabledForegroundColor: scheme.onPrimary,
+            ),
+            child: Text(label),
+          );
     return Opacity(opacity: onPressed == null ? dimmedAlpha : 1, child: button);
   }
 }

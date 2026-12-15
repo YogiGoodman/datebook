@@ -31,6 +31,10 @@ abstract final class AppColors {
 
   /// A control that can't be used yet, such as Save before a name and date.
   static const dimmedAlpha = 0.4;
+
+  /// A bar button's container on the opened card, as a share of its ink
+  /// (D97).
+  static const barFillAlpha = 0.14;
   static const sphereInitials = Color(0xFFFFFFFF);
 
   /// What fills are mixed towards to darken them.

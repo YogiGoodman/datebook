@@ -13,8 +13,21 @@ Widget? _leading(BuildContext context, RowIcon? icon) => icon == null
     ? null
     : Icon(
         _ios(context) ? icon.ios : icon.android,
+        size: AppSizes.rowIcon,
         color: FormColors.secondary(context),
       );
+
+/// An iOS row's inset: the list row's own sides, with room above and below
+/// for the least height iOS 26's rows have (D97).
+EdgeInsetsGeometry formTilePadding({bool centred = false}) {
+  const vertical = (AppSizes.rowMinHeight - AppSizes.iosRowLeading) / 2;
+  return EdgeInsetsDirectional.fromSTEB(
+    AppSpacing.m + AppSpacing.xs,
+    vertical,
+    centred ? AppSpacing.m + AppSpacing.xs : AppSpacing.m,
+    vertical,
+  );
+}
 
 /// The start and end inset of a row's own content, as the platform's
 /// list rows have.
@@ -70,10 +83,23 @@ InputDecoration formDecoration(
   BuildContext context, {
   required String label,
   String? hint,
+  RowIcon? icon,
 }) {
   final secondary = TextStyle(color: FormColors.secondary(context));
   final ios = _ios(context);
+  final leading = _leading(context, icon);
   return InputDecoration(
+    // As wide as a list row's leading slot, so the field lines up with the
+    // rows around it (D97).
+    icon: leading == null
+        ? null
+        : SizedBox(
+            width: ios ? AppSizes.iosRowLeading : AppSizes.minTarget / 2,
+            child: Center(child: leading),
+          ),
+    contentPadding: ios
+        ? const EdgeInsets.symmetric(vertical: AppSpacing.m)
+        : null,
     labelText: ios ? null : label,
     hintText: ios ? label : hint,
     labelStyle: secondary,
@@ -130,6 +156,7 @@ class ChoiceField<T> extends StatelessWidget {
           excludeSemantics: true,
           onTap: controller.open,
           child: CupertinoListTile(
+            padding: formTilePadding(),
             leading: _leading(context, icon),
             title: Text(label),
             additionalInfo: Text(_current),
@@ -320,6 +347,7 @@ class SwitchRow extends StatelessWidget {
     if (_ios(context)) {
       return MergeSemantics(
         child: CupertinoListTile(
+          padding: formTilePadding(),
           leading: _leading(context, icon),
           title: Text(title),
           trailing: CupertinoSwitch(value: value, onChanged: onChanged),
@@ -357,7 +385,7 @@ class DestructiveRow extends StatelessWidget {
       button: true,
       child: _ios(context)
           ? CupertinoListTile(
-              padding: formRowPadding(context),
+              padding: formTilePadding(centred: true),
               title: title,
               onTap: onPressed,
             )
@@ -380,6 +408,10 @@ class LabelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ios(context)
-      ? CupertinoListTile(leading: _leading(context, icon), title: title)
+      ? CupertinoListTile(
+          padding: formTilePadding(),
+          leading: _leading(context, icon),
+          title: title,
+        )
       : ListTile(leading: _leading(context, icon), title: title);
 }

@@ -12,6 +12,18 @@ import 'package:material_ui/material_ui.dart';
 /// The editor rows' leading icons (D95). Apple's set has no palette, so
 /// Colour has a paintbrush on iOS.
 abstract final class EditorIcons {
+  static const RowIcon name = (
+    ios: CupertinoIcons.person,
+    android: Icons.person_outline,
+  );
+  static const RowIcon secondPerson = (
+    ios: CupertinoIcons.person_2,
+    android: Icons.people_outline,
+  );
+  static const RowIcon label = (
+    ios: CupertinoIcons.tag,
+    android: Icons.label_outline,
+  );
   static const RowIcon occasion = (
     ios: CupertinoIcons.gift,
     android: Icons.card_giftcard_outlined,
@@ -98,6 +110,7 @@ class SecondPersonField extends StatelessWidget {
               context,
               label: strings.secondPerson,
               hint: strings.secondPersonHint,
+              icon: EditorIcons.secondPerson,
             ),
             textCapitalization: TextCapitalization.words,
             onChanged: onTyped,

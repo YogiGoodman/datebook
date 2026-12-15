@@ -41,6 +41,16 @@ abstract final class AppSizes {
   static const double pickerHeight = 300;
   static const double wheelItem = 32;
 
+  /// Bar buttons on their container and the symbol inside, and a form
+  /// row's icon and least height on iOS (D97).
+  static const double barButton = 44;
+  static const double barSymbol = 20;
+  static const double rowIcon = 20;
+  static const double rowMinHeight = 52;
+
+  /// iOS list rows' leading slot, as CupertinoListTile draws it.
+  static const double iosRowLeading = 28;
+
   /// A colour swatch in the editor, inside its tap target.
   static const double swatch = 36;
 
