@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/router.dart';
@@ -165,13 +166,16 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('S1.2 Close is a labelled button on the left on iOS', (
+    testWidgets('S1.2 Close is a labelled ✕ on the left on iOS (D96)', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
       await pumpApp(tester, platform: TargetPlatform.iOS);
       await openFront(tester);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Close'));
+      expect(find.bySemanticsLabel('Close'), findsOneWidget);
+      semantics.dispose();
+      await tester.tap(find.byIcon(CupertinoIcons.xmark));
       await tester.pumpAndSettle();
 
       expect(find.byType(CardDetailScreen), findsNothing);
@@ -438,14 +442,15 @@ void main() {
       }
     });
 
-    testWidgets('FR-006 iOS: Close and Edit are words at the top (D94)', (
+    testWidgets('FR-006 iOS: ✕ Close and the word Edit at the top (D96)', (
       tester,
     ) async {
       await pumpApp(tester, platform: TargetPlatform.iOS);
       await openFront(tester);
 
+      expect(find.widgetWithText(TextButton, 'Close'), findsNothing);
       final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-      final close = tester.getCenter(find.widgetWithText(TextButton, 'Close'));
+      final close = tester.getCenter(find.byIcon(CupertinoIcons.xmark));
       final edit = tester.getCenter(find.widgetWithText(TextButton, 'Edit'));
       expect(close.dx, lessThan(size.width / 2));
       expect(edit.dx, greaterThan(size.width / 2));

@@ -8,6 +8,7 @@ import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
@@ -131,25 +132,31 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    Widget button(String label, IconData icon, VoidCallback onPressed) => ios
-        ? TextButton(
-            onPressed: onPressed,
-            style: TextButton.styleFrom(foregroundColor: ink),
-            child: Text(label),
-          )
-        : IconButton(
-            onPressed: onPressed,
-            color: ink,
-            tooltip: label,
-            icon: Icon(icon),
-          );
+    final edit = strings.cardActionEdit;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          button(strings.closeButton, Icons.close, onClose),
-          button(strings.cardActionEdit, CardAction.edit.icon, onEdit),
+          BarCloseButton(
+            label: strings.closeButton,
+            onPressed: onClose,
+            color: ink,
+          ),
+          // Edit stays a word on iOS: no symbol says it well (D96).
+          if (ios)
+            TextButton(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(foregroundColor: ink),
+              child: Text(edit),
+            )
+          else
+            IconButton(
+              onPressed: onEdit,
+              color: ink,
+              tooltip: edit,
+              icon: Icon(CardAction.edit.icon),
+            ),
         ],
       ),
     );

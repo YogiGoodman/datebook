@@ -2,6 +2,8 @@
 
 The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
 
+**Progress: about 40% of v1** (15 December 2026). Specs 001 to 003 are done; 004 to 007 are built and wait only for the device check.
+
 Specs 001 to 007 are complete with plans and tasks. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
 
 | Milestone | Spec | What you can do when it's done | Status |
