@@ -117,6 +117,9 @@ typedef _Palette = ({Color fill, Color ink, Color secondary});
 
 /// Close at the top left and Edit at the top right, as Calendar's event and
 /// a Material top app bar (D94).
+/// The 48pt tap target around a 44pt bar button.
+const _targetPad = (AppSizes.minTarget - AppSizes.barButton) / 2;
+
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.ink,
@@ -132,8 +135,16 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final fill = ink.withValues(alpha: AppColors.barFillAlpha);
+    // Inset like the system's bars, with room before the header (D97).
+    // iOS's Edit is a word on a capsule, which pads only its height.
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.m - _targetPad,
+        0,
+        ios ? AppSpacing.m : AppSpacing.m - _targetPad,
+        AppSpacing.m,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
