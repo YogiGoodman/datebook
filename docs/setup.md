@@ -41,7 +41,7 @@ flutter test
 TZ=Pacific/Kiritimati flutter test   # CI also runs UTC and America/Los_Angeles
 ```
 
-Tests in `integration_test/` need a device or simulator: `flutter test integration_test -d <device>`.
+Tests in `integration_test/` need a device or simulator: `flutter test integration_test -d <device>`. The reminders test asks for notification permission the first time: tap Allow on the device. If you tapped Don't Allow earlier, turn notifications on for Datebook in Settings, or delete the app and run again.
 
 ## Running on your own devices
 
