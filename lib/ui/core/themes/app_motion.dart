@@ -22,6 +22,9 @@ abstract final class AppMotion {
   static const fade = Durations.short3;
   static const tint = Durations.short4;
   static const pressedScale = 0.98;
+
+  /// How much the detail shrinks when dragged down its full height.
+  static const dismissShrink = 0.2;
   static const riffleCard = Duration(milliseconds: 160);
   static const riffleGap = Duration(milliseconds: 55);
   static const riffleMax = Duration(milliseconds: 450);
@@ -37,6 +40,9 @@ abstract final class AppMotion {
 
   static const returnDuration = Duration(milliseconds: 300);
   static final returnCurve = SpringCurve(returnToRest, returnDuration);
+
+  static const expandDuration = Duration(milliseconds: 450);
+  static final expandCurve = SpringCurve(expand, expandDuration);
 }
 
 /// A spring as a [Curve], so `animateTo` moves match finger-driven ones.

@@ -1,0 +1,269 @@
+import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/routing/routes.dart';
+import 'package:datebook/ui/card_detail/view_models/card_detail_view_model.dart';
+import 'package:datebook/ui/card_detail/widgets/detail_dismiss.dart';
+import 'package:datebook/ui/core/localization/card_words.dart';
+import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_hero.dart';
+import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/date_tile.dart';
+import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A card opened into everything about it (spec 006).
+class CardDetailScreen extends ConsumerWidget {
+  const CardDetailScreen({required this.occasionId, super.key});
+
+  final String occasionId;
+
+  /// Back to the stack; from a cold deep link there is nothing to pop to.
+  void _close(BuildContext context, {bool gone = false}) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(gone ? Routes.comingUp : Routes.comingUpAt(occasionId));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = cardDetailViewModelProvider(occasionId);
+    ref.listen(provider, (_, next) {
+      if (next case AsyncData(value: null)) _close(context, gone: true);
+    });
+    final state = ref.watch(provider).value;
+    if (state == null) return const SizedBox.shrink();
+
+    final brightness = Theme.of(context).brightness;
+    final swatch = CardPalette.of(state.card.color);
+    final fill = swatch.fill(brightness);
+    final ink = swatch.ink(brightness);
+    final secondary = MediaQuery.highContrastOf(context)
+        ? ink
+        : ink.withValues(alpha: AppColors.secondaryInkAlpha);
+    final palette = (fill: fill, ink: ink, secondary: secondary);
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DetailDismiss(
+        onDismiss: () => _close(context),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CardHero(
+              occasionId: occasionId,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: const BorderRadius.all(AppRadii.card),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _CloseBar(ink: ink, onClose: () => _close(context)),
+                  _Header(card: state.card, palette: palette),
+                  Expanded(
+                    child: _Body(state: state, palette: palette),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+typedef _Palette = ({Color fill, Color ink, Color secondary});
+
+class _CloseBar extends StatelessWidget {
+  const _CloseBar({required this.ink, required this.onClose});
+
+  final Color ink;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context).closeButton;
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+      child: Align(
+        alignment: ios ? Alignment.centerRight : Alignment.centerLeft,
+        child: ios
+            ? TextButton(
+                onPressed: onClose,
+                style: TextButton.styleFrom(foregroundColor: ink),
+                child: Text(label),
+              )
+            : IconButton(
+                onPressed: onClose,
+                color: ink,
+                tooltip: label,
+                icon: const Icon(Icons.close),
+              ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.card, required this.palette});
+
+  final CardView card;
+  final _Palette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = CardWords.of(context);
+    final brightness = Theme.of(context).brightness;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: FaceSphere(
+              initials: CardWords.initials(card.names),
+              colors: CardPalette.of(card.color).sphere(brightness),
+              size: AppSizes.sphereMin,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    words.names(card),
+                    style: AppTypography.screenTitle.copyWith(
+                      color: palette.ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  words.meaning(card),
+                  style: AppTypography.cardMeaning.copyWith(color: palette.ink),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The dates and notes: the detail's only scroll view (FR-003).
+class _Body extends StatelessWidget {
+  const _Body({required this.state, required this.palette});
+
+  final CardDetailState state;
+  final _Palette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final several = state.card.names.length > 1;
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      children: [
+        _Heading(strings.detailDates, color: palette.secondary),
+        for (final date in state.dates) _DateRow(card: date, palette: palette),
+        if (state.notes.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.l),
+          _Heading(strings.detailNotes, color: palette.secondary),
+          for (final PersonNotes(:name, :notes) in state.notes) ...[
+            if (several)
+              Text(
+                name,
+                style: AppTypography.cardDetail.copyWith(color: palette.ink),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
+              child: Text(
+                notes,
+                style: AppTypography.body.copyWith(color: palette.ink),
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text, {required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.s),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: AppTypography.cardDetail.copyWith(color: color)),
+    ),
+  );
+}
+
+class _DateRow extends StatelessWidget {
+  const _DateRow({required this.card, required this.palette});
+
+  final CardView card;
+  final _Palette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = CardWords.of(context);
+    final page = Theme.of(context).scaffoldBackgroundColor;
+    return Semantics(
+      label: words.sentence(card),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.m),
+        child: Row(
+          children: [
+            DateTile(
+              month: words.tileMonth(card.on),
+              day: words.tileDay(card.on),
+              fill: Color.lerp(palette.fill, page, AppDepth.tile)!,
+              ink: palette.ink,
+            ),
+            const SizedBox(width: AppSpacing.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    words.meaning(card),
+                    style: AppTypography.cardMeaning.copyWith(
+                      color: palette.ink,
+                    ),
+                  ),
+                  Text(
+                    '${words.countdown(card.daysAway)} · ${words.detail(card)}',
+                    style: AppTypography.cardDetail.copyWith(
+                      color: palette.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -2,8 +2,6 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/dates/upcoming.dart';
-import 'package:datebook/domain/models/circle.dart';
-import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,14 +35,6 @@ abstract class ComingUpState with _$ComingUpState {
   }
 }
 
-final _cardsProvider = StreamProvider<List<OccasionCard>>(
-  (ref) => ref.watch(cardRepositoryProvider).watchCards(),
-);
-
-final _circlesByPersonProvider = StreamProvider<Map<String, List<Circle>>>(
-  (ref) => ref.watch(circleRepositoryProvider).watchCirclesByPerson(),
-);
-
 final comingUpViewModelProvider =
     AsyncNotifierProvider<ComingUpViewModel, ComingUpState>(
       ComingUpViewModel.new,
@@ -54,8 +44,8 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
   @override
   Future<ComingUpState> build() async {
     final today = await ref.watch(todayProvider.future);
-    final cards = await ref.watch(_cardsProvider.future);
-    final circles = await ref.watch(_circlesByPersonProvider.future);
+    final cards = await ref.watch(cardsProvider.future);
+    final circles = await ref.watch(circlesByPersonProvider.future);
     final seen = await ref
         .read(settingsRepositoryProvider)
         .readFlag(SettingsFlag.pagingSeen);

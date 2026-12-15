@@ -248,7 +248,13 @@ void main() {
       final next = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Next card'),
       );
-      expect(node.getSemanticsData().customSemanticsActionIds, [next]);
+      final previous = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Previous card'),
+      );
+      final ids = node.getSemanticsData().customSemanticsActionIds!;
+      expect(ids, contains(next));
+      expect(ids, isNot(contains(previous)));
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
       tester
           .renderObject(find.byType(PageView))
@@ -259,7 +265,10 @@ void main() {
 
       expect(dotsLabel(tester), 'Card 2 of 5');
       final second = tester.getSemantics(cardLabelled('Person B,'));
-      expect(second.getSemanticsData().customSemanticsActionIds, hasLength(2));
+      expect(
+        second.getSemanticsData().customSemanticsActionIds,
+        containsAll([next, previous]),
+      );
       semantics.dispose();
     });
 

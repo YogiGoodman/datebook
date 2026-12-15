@@ -11,6 +11,8 @@ import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
 import 'package:datebook/data/services/time_zone/time_zone_service.dart';
 import 'package:datebook/domain/dates/local_date.dart';
+import 'package:datebook/domain/models/circle.dart';
+import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/reminders/reminder_copy.dart';
 import 'package:datebook/domain/use_cases/rebook_reminders.dart';
 import 'package:datebook/domain/use_cases/watch_today.dart';
@@ -58,6 +60,15 @@ final cardRepositoryProvider = Provider<CardRepository>(
 
 final circleRepositoryProvider = Provider<CircleRepository>(
   (ref) => CircleRepositoryDrift(ref.watch(appDatabaseProvider)),
+);
+
+/// Every card, shared by the screens that show them.
+final cardsProvider = StreamProvider<List<OccasionCard>>(
+  (ref) => ref.watch(cardRepositoryProvider).watchCards(),
+);
+
+final circlesByPersonProvider = StreamProvider<Map<String, List<Circle>>>(
+  (ref) => ref.watch(circleRepositoryProvider).watchCirclesByPerson(),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

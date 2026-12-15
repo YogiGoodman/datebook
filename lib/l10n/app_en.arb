@@ -425,5 +425,21 @@
   "addButton": "Add a card",
   "@addButton": {
     "description": "Label of the + button at the bottom right of the home screen."
+  },
+  "cardActionOpen": "Open",
+  "@cardActionOpen": {
+    "description": "Screen-reader hint for opening a card into its detail."
+  },
+  "closeButton": "Close",
+  "@closeButton": {
+    "description": "Button that closes a card's detail and returns to the stack."
+  },
+  "detailDates": "Dates",
+  "@detailDates": {
+    "description": "Heading of the list of a person's dates in a card's detail."
+  },
+  "detailNotes": "Notes",
+  "@detailNotes": {
+    "description": "Heading of a person's notes in a card's detail."
   }
 }

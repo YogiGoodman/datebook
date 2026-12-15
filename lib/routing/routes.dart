@@ -1,5 +1,14 @@
 abstract final class Routes {
   static const comingUp = '/coming-up';
+  static const cardPattern = '/card/:occasionId';
+
+  /// A card's detail (spec 006 FR-001).
+  static String card(String occasionId) =>
+      '/card/${Uri.encodeComponent(occasionId)}';
+
+  /// Coming up with [occasionId] in front.
+  static String comingUpAt(String occasionId) =>
+      Uri(path: comingUp, queryParameters: {'card': occasionId}).toString();
 }
 
 /// Which card Coming up opens on, from a reminder's route (spec 005 story 5).

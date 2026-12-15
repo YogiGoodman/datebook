@@ -1,0 +1,363 @@
+import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/routing/router.dart';
+import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
+import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
+import 'package:datebook/ui/core/datebook_app.dart';
+import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/ui/card_hero.dart';
+import 'package:datebook/ui/core/ui/page_dots.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../testing/builders/builders.dart';
+import '../../../../testing/fakes/fake_app.dart';
+import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fixed_clock.dart';
+
+late FakeLibrary library;
+
+void addCard(
+  String id,
+  String person, {
+  required int month,
+  required int day,
+  OccasionKind kind = OccasionKind.birthday,
+  String? label,
+  String? notes,
+}) {
+  library.people.putIfAbsent(
+    person,
+    () => aPerson(id: person, name: person).copyWith(notes: notes),
+  );
+  library
+    ..occasions[id] = anOccasion(
+      id: id,
+      kind: kind,
+      month: month,
+      day: day,
+      label: label,
+    )
+    ..occasionPeople[id] = [person];
+}
+
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  bool reduceMotion = false,
+  TargetPlatform platform = TargetPlatform.android,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: reduceMotion,
+    );
+  debugDefaultTargetPlatformOverride = platform;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearAllTestValues();
+    debugDefaultTargetPlatformOverride = null;
+  });
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: fakeAppOverrides(
+        library: library,
+        clock: FixedClock(DateTime(2027, 1, 1, 12)),
+      ),
+      child: const DatebookApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(DatebookApp)));
+}
+
+Future<void> openFront(WidgetTester tester) async {
+  await tester.tap(find.byType(PageView));
+  await tester.pumpAndSettle();
+}
+
+Finder inDetail(Finder finder) =>
+    find.descendant(of: find.byType(CardDetailScreen), matching: finder);
+
+String dotsLabel(WidgetTester tester) =>
+    tester.getSemantics(find.byType(PageDots)).label;
+
+Duration transitionOf(WidgetTester tester) =>
+    ModalRoute.of(tester.element(find.byType(CardDetailScreen)))!
+        .transitionDuration;
+
+void main() {
+  setUp(() {
+    library = FakeLibrary();
+    addCard('mum', 'Mum', month: 1, day: 10, notes: 'Likes tulips');
+    addCard(
+      'mum-name-day',
+      'Mum',
+      month: 3,
+      day: 2,
+      kind: OccasionKind.other,
+      label: 'Name day',
+    );
+    addCard('sam', 'Sam', month: 2, day: 1);
+  });
+
+  group('story 1', () {
+    testWidgets('S1.1 tapping the front card grows it into its detail', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.byType(PageView));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(CardHero), findsNWidgets(2));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+      expect(transitionOf(tester), AppMotion.expandDuration);
+      expect(inDetail(find.text('Mum')), findsOneWidget);
+      expect(find.text('Dates'), findsOneWidget);
+      expect(find.text('Likes tulips'), findsOneWidget);
+    });
+
+    testWidgets('S1.2 Close shrinks it back into the stack', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S1.2 Close is a labelled button on the right on iOS', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openFront(tester);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+    });
+
+    testWidgets('S1.2 system back closes it', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+      expect(find.byType(ComingUpScreen), findsOneWidget);
+    });
+
+    testWidgets('S1.2 swiping down past a quarter closes it', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.timedDrag(
+        inDetail(find.text('Mum')),
+        const Offset(0, 300),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+    });
+
+    testWidgets('S1.2 a short, slow swipe springs back', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+      final rest = tester.getTopLeft(inDetail(find.text('Mum')));
+
+      await tester.timedDrag(
+        inDetail(find.text('Mum')),
+        const Offset(0, 80),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+      expect(tester.getTopLeft(inDetail(find.text('Mum'))), rest);
+    });
+
+    testWidgets('S1.2 a downward fling closes it', (tester) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.fling(inDetail(find.text('Mum')), const Offset(0, 60), 1500);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+    });
+
+    testWidgets('S1.3 both of a person\'s dates, the opened one first', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await openFront(tester);
+
+      final birthday = tester.getTopLeft(
+        inDetail(find.bySemanticsLabel(RegExp(r'^Mum, Turns'))),
+      );
+      final nameDay = tester.getTopLeft(
+        inDetail(find.bySemanticsLabel(RegExp(r'^Mum, Name day'))),
+      );
+      expect(birthday.dy, lessThan(nameDay.dy));
+      expect(inDetail(find.bySemanticsLabel(RegExp(r'^Sam,'))), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('S1.4 Reduce Motion cross-fades in 150ms with no hero', (
+      tester,
+    ) async {
+      await pumpApp(tester, reduceMotion: true);
+
+      await openFront(tester);
+
+      expect(transitionOf(tester), AppMotion.fade);
+      final heroMode = tester.widget<HeroMode>(
+        find
+            .ancestor(
+              of: find.byType(CardDetailScreen),
+              matching: find.byType(HeroMode),
+            )
+            .first,
+      );
+      expect(heroMode.enabled, isFalse);
+    });
+
+    testWidgets('the card\'s Open action opens the detail', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      final node = tester.getSemantics(find.bySemanticsLabel(RegExp(r'^Mum,')));
+
+      tester
+          .renderObject(find.byType(PageView))
+          .owner!
+          .semanticsOwner!
+          .performAction(node.id, SemanticsAction.tap);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('FR-003 the dates and notes are the only scroll view', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openFront(tester);
+
+    final scrollables = find.descendant(
+      of: find.byType(CardDetailScreen),
+      matching: find.byType(Scrollable),
+    );
+    expect(scrollables, findsOneWidget);
+    expect(
+      find.descendant(of: scrollables, matching: find.text('Likes tulips')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: scrollables, matching: find.text('Dates')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no notes, no notes heading', (tester) async {
+    library = FakeLibrary();
+    addCard('sam', 'Sam', month: 2, day: 1);
+    await pumpApp(tester);
+    await openFront(tester);
+
+    expect(find.text('Notes'), findsNothing);
+  });
+
+  group('FR-001', () {
+    testWidgets('a link opens the detail and Close lands on its card', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final container = await pumpApp(tester);
+
+      container.read(routerProvider).go('/card/sam');
+      await tester.pumpAndSettle();
+      expect(find.byType(CardDetailScreen), findsOneWidget);
+      expect(inDetail(find.text('Sam')), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ComingUpScreen), findsOneWidget);
+      expect(dotsLabel(tester), 'Card 2 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('an unknown card lands on Coming up', (tester) async {
+      final container = await pumpApp(tester);
+
+      container.read(routerProvider).go('/card/gone');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CardDetailScreen), findsNothing);
+      expect(find.byType(ComingUpScreen), findsOneWidget);
+    });
+  });
+
+  testWidgets('a deleted card leaves the detail', (tester) async {
+    final container = await pumpApp(tester);
+    await openFront(tester);
+
+    await container.read(cardRepositoryProvider).deleteOccasion('mum');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CardDetailScreen), findsNothing);
+    expect(find.byType(ComingUpScreen), findsOneWidget);
+  });
+
+  testWidgets('a screen reader cannot reach the stack underneath', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester);
+    expect(find.semantics.byLabel('Card 1 of 3'), findsOne);
+
+    await openFront(tester);
+
+    expect(find.semantics.byLabel('Card 1 of 3'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester);
+    await openFront(tester);
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    semantics.dispose();
+  });
+
+  testWidgets('200% text on a small phone does not overflow', (tester) async {
+    await pumpApp(tester, size: const Size(320, 568), textScale: 2);
+    await openFront(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CardDetailScreen), findsOneWidget);
+  });
+}
