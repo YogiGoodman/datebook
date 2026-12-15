@@ -18,6 +18,8 @@ When notifications aren't allowed, the digest group shows "Monthly digest is off
 
 | File | Layer | What it holds |
 |---|---|---|
+| `lib/domain/use_cases/turn_on_notifications.dart` | domain | Ask once, then open the system page; rebook when allowed |
+| `lib/data/repositories/settings/settings_repository.dart` | repositories | `SettingsFlag.notificationsAsked` |
 | `lib/ui/settings/view_models/settings_view_model.dart` | ui | The reminder settings, whether notifications are allowed, the version; toggling, picking a time, turning notifications on |
 | `lib/ui/settings/widgets/settings_screen.dart` | ui | The sheet and its three groups |
 | `lib/ui/settings/widgets/time_field.dart` | ui | The platform time picker |
@@ -35,7 +37,7 @@ When notifications aren't allowed, the digest group shows "Monthly digest is off
 ## Decisions
 
 - **A sheet, not a pushed page.** Coming up has no navigation bar to push from, and Settings is a short, self-contained task that ends where it started, which is what sheets are for (HIG Sheets). It uses the editor's presentation and close button (D96, D97) on both platforms, so Android matches iOS (owner's Android direction). [Raised with the owner in this spec's pull request.]
-- **Turn on notifications asks the system first, then opens its settings.** Story 1.4 says the button opens the system settings page. On iOS the app has no notification page in the Settings app until it has asked once, and on Android 13 and later the system may still be allowed to ask. So the button asks for permission when the system can still show its prompt; if it can't (it answers no straight away), the button opens the app's notification page in the system settings. The person taps once either way. This also covers someone who chose Not now on the editor's explainer (spec 007 story 4). [Raised with the owner in this spec's pull request.]
+- **Turn on notifications asks the system first, then opens its settings.** Story 1.4 says the button opens the system settings page. On iOS the app has no notification page in the Settings app until it has asked once, and someone who chose Not now on the editor's explainer (spec 007 story 4) has never been asked. So if Datebook has never asked, the button shows the system prompt; once it has asked, the button opens the app's notification page in the system settings. A new flag, `notifications.asked`, is written whenever the system prompt is requested, by the explainer too, in `TurnOnNotifications` (`lib/domain/use_cases/`). A flag rather than the system's answer, because iOS's "not decided" and "denied" read the same through `flutter_local_notifications`, and opening Settings straight after someone taps Don't Allow would push them. [Raised with the owner in this spec's pull request.]
 - **The time row shows only while the digest is on.** A switch can reveal or hide the settings that depend on it ([HIG Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)), as the Settings app does. The stored time is kept while the digest is off.
 - **About is a group inside Settings, not a page of its own.** Three short rows don't need another level, and HIG asks to keep in-app settings few and close at hand ([HIG Settings](https://developer.apple.com/design/human-interface-guidelines/settings)). Story 3.1's content is unchanged. [Raised with the owner in this spec's pull request.]
 - **Export is drawn disabled until spec 013**, as Import from Contacts is on the welcome until spec 012, and actions without screens are in spec 006 (FR-004). Spec 013 enables it.
@@ -55,6 +57,7 @@ When notifications aren't allowed, the digest group shows "Monthly digest is off
 | Story 3.1 | same | `'S3.1 the version, the privacy line and the licences'` |
 | FR-001 | same | `'FR-001 one scrolling screen in grouped rows'` (iOS and Android, 200% text) |
 | FR-002 | `test/ui/settings/view_models/settings_view_model_test.dart` | `'FR-002 changes go through SettingsRepository'` |
+| Story 1.4 (ask once) | `test/domain/use_cases/turn_on_notifications_test.dart` | `'asks the first time, then opens the system page'` |
 | FR-003 | settings screen test | `'FR-003 no theme, language, lead days or frequency'` |
 | D47 | Coming up test | `'009 the Settings button opens Settings'` |
 
