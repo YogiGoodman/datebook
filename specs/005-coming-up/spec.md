@@ -1,6 +1,6 @@
 # 005. Coming up
 
-**Status:** In progress (device check left) · **Milestone:** M3 · **Depends on:** 001 to 004
+**Status:** Built (iPhone checked 15 December 2026; Android check left) · **Milestone:** M3 · **Depends on:** 001 to 004
 
 The home screen: every date in the next twelve months as a stack of cards, soonest first, moved through one card at a time. Its look and motion are fully specified in the UX decision log ([the card](../../docs/reference/ux-decision-log.md#the-card), [journey 2](../../docs/reference/ux-decision-log.md#journeys), D54 to D58, D63 to D66, D72 to D74); this spec turns them into acceptance criteria.
 
