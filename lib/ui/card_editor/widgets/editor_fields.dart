@@ -5,6 +5,7 @@ import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Birthday, Anniversary, In memory or Other.
@@ -17,23 +18,22 @@ class KindField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return DropdownButtonFormField<OccasionKind>(
-      initialValue: kind,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: strings.occasionField),
-      items: [
+    return ChoiceField<OccasionKind>(
+      label: strings.occasionField,
+      value: kind,
+      options: [
         for (final kind in OccasionKind.values)
-          DropdownMenuItem(
-            value: kind,
-            child: Text(switch (kind) {
+          (
+            kind,
+            switch (kind) {
               OccasionKind.birthday => strings.kindBirthday,
               OccasionKind.anniversary => strings.kindAnniversary,
               OccasionKind.memorial => strings.kindMemorial,
               OccasionKind.other => strings.kindOther,
-            }),
+            },
           ),
       ],
-      onChanged: (kind) => onChanged(kind!),
+      onChanged: onChanged,
     );
   }
 }
@@ -162,14 +162,12 @@ class CircleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return DropdownButtonFormField<String?>(
-      initialValue: circleId,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: strings.circleField),
-      items: [
-        DropdownMenuItem(child: Text(strings.noCircle)),
-        for (final circle in circles)
-          DropdownMenuItem(value: circle.id, child: Text(circle.name)),
+    return ChoiceField<String?>(
+      label: strings.circleField,
+      value: circleId,
+      options: [
+        (null, strings.noCircle),
+        for (final circle in circles) (circle.id, circle.name),
       ],
       onChanged: onChanged,
     );

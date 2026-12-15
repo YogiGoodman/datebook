@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The platform's alert with a cancel and a confirm button; true only when
-/// confirmed. [destructive] draws the confirm button in red.
+/// The platform's confirmation (D90): an action sheet on iOS, a dialog on
+/// Android; true only when confirmed. [destructive] draws the action in red.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
@@ -13,23 +13,23 @@ Future<bool> confirm(
 }) async {
   final bool? confirmed;
   if (Theme.of(context).platform == TargetPlatform.iOS) {
-    confirmed = await showCupertinoDialog<bool>(
+    confirmed = await showCupertinoModalPopup<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
+      builder: (context) => CupertinoActionSheet(
         title: Text(title),
-        content: body == null ? null : Text(body),
+        message: body == null ? null : Text(body),
         actions: [
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(cancelLabel),
-          ),
-          CupertinoDialogAction(
+          CupertinoActionSheetAction(
             isDestructiveAction: destructive,
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(confirmLabel),
           ),
         ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(cancelLabel),
+        ),
       ),
     );
   } else {

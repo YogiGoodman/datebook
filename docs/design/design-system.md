@@ -97,6 +97,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `CardActionsMenu` | The hold menu: system context menu on iOS, a Material menu at the finger elsewhere; Delete last and red | D62 | 006 |
 | `CardActionsRow` | The same four actions in the opened card | D62 | 006 |
 | `confirm` | The platform confirmation, red when destructive: an action sheet on iOS, a dialog on Android; used by Delete and Discard | D62, D90 | 007 |
+| `ChoiceField`, `FieldGroup`, `SwitchRow`, `DestructiveRow` | The editor's form rows: on iOS an inset grouped list with pop-up buttons, switch rows and a red Delete row; on Android an exposed dropdown menu, switch tiles and a red text button | D89 | 007 |
 | `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 | 010 |
 
 The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker, the photo's action sheet (D86) and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
