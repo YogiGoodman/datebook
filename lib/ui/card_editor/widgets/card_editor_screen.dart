@@ -217,11 +217,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   /// titles, with no line of its own.
   /// A field inside a group, inset like the rows around it.
   Widget _row(Widget field) => Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: Theme.of(context).platform == TargetPlatform.iOS
-          ? AppSpacing.m + AppSpacing.xs
-          : AppSpacing.m,
-    ),
+    padding: formRowPadding(context),
     child: SizedBox(width: double.infinity, child: field),
   );
 
@@ -353,6 +349,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                 ),
                               ),
                               SwitchRow(
+                                icon: EditorIcons.year,
                                 title: strings.yearKnown,
                                 value: draft.year != null,
                                 onChanged: draft.month == null
@@ -366,28 +363,8 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                                   draft.copyWith(year: null),
                                             ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.m),
-                          FieldGroup(
-                            children: [
-                              _row(
-                                ColorSwatches(
-                                  color: draft.color,
-                                  onChanged: (color) => _viewModel.edit(
-                                    (draft) => draft.copyWith(color: color),
-                                  ),
-                                ),
-                              ),
-                              if (state.isNew)
-                                CircleField(
-                                  circles: state.circles,
-                                  circleId: draft.circleId,
-                                  onChanged: (id) => _viewModel.edit(
-                                    (draft) => draft.copyWith(circleId: id),
-                                  ),
-                                ),
                               SwitchRow(
+                                icon: EditorIcons.remind,
                                 title: strings.dayBeforeField,
                                 value: draft.remindDayBefore,
                                 onChanged: (on) => _viewModel.edit(
@@ -395,6 +372,25 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                       draft.copyWith(remindDayBefore: on),
                                 ),
                               ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.m),
+                          FieldGroup(
+                            children: [
+                              ColorSwatches(
+                                color: draft.color,
+                                onChanged: (color) => _viewModel.edit(
+                                  (draft) => draft.copyWith(color: color),
+                                ),
+                              ),
+                              if (state.isNew && state.circles.isNotEmpty)
+                                CircleField(
+                                  circles: state.circles,
+                                  circleId: draft.circleId,
+                                  onChanged: (id) => _viewModel.edit(
+                                    (draft) => draft.copyWith(circleId: id),
+                                  ),
+                                ),
                             ],
                           ),
                           if (!state.isNew) ...[
@@ -538,8 +534,27 @@ class _DateButton extends StatelessWidget {
         excludeSemantics: month != null,
         onTap: onPressed,
         child: CupertinoListTile(
-          title: Text(month == null ? text : strings.dateField),
-          additionalInfo: month == null ? null : Text(text),
+          leading: Icon(
+            EditorIcons.date.ios,
+            color: FormColors.secondary(context),
+          ),
+          // The value shares the title's room so a long date ends in an
+          // ellipsis rather than overflowing.
+          title: month == null
+              ? Text(text)
+              : Row(
+                  spacing: AppSpacing.s,
+                  children: [
+                    Text(strings.dateField),
+                    Expanded(
+                      child: Text(
+                        text,
+                        textAlign: TextAlign.end,
+                        style: formValueStyle(context),
+                      ),
+                    ),
+                  ],
+                ),
           trailing: const CupertinoListTileChevron(),
           onTap: onPressed,
         ),
@@ -552,6 +567,7 @@ class _DateButton extends StatelessWidget {
       excludeSemantics: month != null,
       onTap: onPressed,
       child: ValueRow(
+        leading: EditorIcons.date,
         title: month == null ? text : strings.dateField,
         value: month == null ? null : text,
         onTap: onPressed,
