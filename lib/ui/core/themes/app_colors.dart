@@ -10,6 +10,10 @@ abstract final class AppColors {
   static const inkOnPageDark = Color(0xFFFBFAF7);
   static const secondaryInkAlpha = 0.75;
 
+  /// A filled field's container: Material's neutral tone 90 and tone 22 (D89).
+  static const fieldLight = Color(0xFFE2E2E2);
+  static const fieldDark = Color(0xFF353535);
+
   /// A control that can't be used yet, such as Save before a name and date.
   static const dimmedAlpha = 0.4;
   static const sphereInitials = Color(0xFFFFFFFF);

@@ -24,6 +24,7 @@ Rules:
 - The app follows the system light or dark setting ([D07](../reference/ux-decision-log.md#decision-log)). The iOS dark background is pure black ([D08](../reference/ux-decision-log.md#decision-log)); Android uses Material's dark surface.
 - No wallpaper-based dynamic colour ([D09](../reference/ux-decision-log.md#decision-log)).
 - The page uses the neutral `#FBFAF7` in light and `#1C1C1E` in dark on Android (`AppColors.pageLight`, `pageDark`), the same neutral as the closing card ([D64](../reference/ux-decision-log.md#decision-log)); text on the page is the opposite neutral (`inkOnPageLight`, `inkOnPageDark`). Derived from D64.
+- On Android a filled field (the editor's dropdowns) and a switch's track use `fieldLight` `#E2E2E2` and `fieldDark` `#353535`, Material's neutral tone 90 and tone 22 for `surfaceContainerHighest`, so they stand apart from the page ([D89](../reference/ux-decision-log.md#decision-log); [material-color-utilities](https://github.com/material-foundation/material-color-utilities/blob/main/typescript/dynamiccolor/color_spec_2021.ts)).
 - Colour never carries meaning alone: a circle mark is a dot plus the circle's name ([D61](../reference/ux-decision-log.md#decision-log)).
 
 ## Type
