@@ -1,6 +1,6 @@
 # 009. Settings
 
-**Status:** Draft · **Milestone:** M3 · **Depends on:** 004, 007
+**Status:** Planned · **Milestone:** M3 · **Depends on:** 004, 007
 
 The few things a person can change, and nothing more (C1): the monthly digest, its time, notification permission state, export and backup, and about. Reached from the leading button in the bottom bar (D47).
 

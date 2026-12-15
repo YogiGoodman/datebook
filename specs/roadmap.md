@@ -16,7 +16,7 @@ Specs 001 to 007 are complete with plans and tasks. Later specs have their stori
 | | [006 Card detail](006-card-detail/spec.md) | Open a card: every date, notes, and its actions | Built; iPhone checked, Android check left |
 | | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Built; iPhone checked, Android check left |
 | | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Built; device check left |
-| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Draft |
+| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Planned |
 | **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Draft |
 | | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Draft |
 | **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Draft |
