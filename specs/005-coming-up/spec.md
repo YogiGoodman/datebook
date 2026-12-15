@@ -62,8 +62,10 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 
 1. **Given** a compact window, **when** Coming up shows, **then** the card is the window width minus 28pt margins and fills the height between the segmented control and the bottom bar (D73).
 2. **Given** a medium or expanded window, **when** Coming up shows, **then** the card is centred at most 430pt wide (D74).
-3. **Given** 200% text, **when** a card shows, **then** the name wraps, the sphere shrinks and the card content scrolls; nothing is clipped.
+3. **Given** 200% text, **when** a card shows, **then** the name wraps, the sphere shrinks and the card content scrolls; nothing is clipped but a name past two lines (D87).
 4. **Given** a window under 480pt tall (an Android phone in landscape), **when** a card shows, **then** the sphere and name sit on the left, the date on the right, and one card shows behind ([layout](../../docs/reference/ux-decision-log.md#layout)).
+5. **Given** a 100-character name on a 320pt-wide window, **when** its card shows, **then** the name takes at most two lines, breaking only between words, the sphere shrinks to make room, the second line ends in an ellipsis only if it still doesn't fit, the date row stays on the card, and a screen reader reads the full name (D87).
+6. **Given** a single word wider than the card, **when** its card shows, **then** it shrinks, to 75% of its size at most, and wraps inside itself only if it is still too wide (D87).
 
 ## Card words
 

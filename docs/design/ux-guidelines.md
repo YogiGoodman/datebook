@@ -25,7 +25,7 @@ From the [decision log's principles](../reference/ux-decision-log.md#principles)
 Target: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA, plus Apple's and Android's own accessibility guidance.
 
 - **Contrast.** Text 4.5:1, large text and meaningful graphics 3:1, in light and dark ([D04](../reference/ux-decision-log.md#decision-log), [D05](../reference/ux-decision-log.md#decision-log), [D75](../reference/ux-decision-log.md#decision-log)).
-- **Text size.** Everything scales to 200%, including Android 14's nonlinear scaling. Names wrap; the sphere shrinks; nothing is clipped or truncated mid-word. Card content scrolls at accessibility sizes ([D03](../reference/ux-decision-log.md#decision-log), [D73](../reference/ux-decision-log.md#decision-log)).
+- **Text size.** Everything scales to 200%, including Android 14's nonlinear scaling. Names wrap between words and long words shrink; the sphere shrinks; past two lines a card's name ends in an ellipsis, and nothing else is clipped ([D87](../reference/ux-decision-log.md#decision-log)). Card content scrolls at accessibility sizes ([D03](../reference/ux-decision-log.md#decision-log), [D73](../reference/ux-decision-log.md#decision-log)).
 - **Targets.** 48 × 48 with 8 between ([D17](../reference/ux-decision-log.md#decision-log)).
 - **Screen readers.** One element per card, read as a sentence ("Mum, turns 60, Thursday 10 December, in 3 days, Family"), with custom actions Next card, Previous card and Open. Every icon button has a label. Disabled buttons are announced as dimmed.
 - **No gesture-only features.** Page dots and screen reader actions do everything a swipe does ([D28](../reference/ux-decision-log.md#decision-log)).
