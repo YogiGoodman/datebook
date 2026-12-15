@@ -106,6 +106,7 @@ class SecondPersonField extends StatelessWidget {
           TextField(
             controller: controller,
             focusNode: focusNode,
+            onTapOutside: dismissKeyboard,
             decoration: formDecoration(
               context,
               label: strings.secondPerson,

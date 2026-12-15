@@ -465,6 +465,34 @@ void main() {
       );
     });
 
+    testWidgets('D99 the content slides under the bar, as Wallet', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 47);
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openFront(tester);
+
+      final list = inDetail(find.byType(ListView));
+      final close = find.ancestor(
+        of: find.byIcon(CupertinoIcons.xmark),
+        matching: find.byType(IconButton),
+      );
+      // The list runs to the top of the card, under Close and Edit.
+      expect(tester.getTopLeft(list).dy, lessThan(tester.getTopLeft(close).dy));
+      // Close stays on top and tappable.
+      expect(
+        tester
+            .hitTestOnBinding(tester.getCenter(close))
+            .path
+            .any(
+              (entry) =>
+                  entry.target is RenderObject &&
+                  tester.renderObject(close) == entry.target,
+            ),
+        isTrue,
+      );
+    });
+
     testWidgets('FR-006 iOS: Close and Edit sit on containers (D97)', (
       tester,
     ) async {

@@ -264,6 +264,8 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                   ),
                   Expanded(
                     child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: EdgeInsets.fromLTRB(
                         AppSpacing.l,
                         AppSpacing.s,
@@ -280,6 +282,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                               _row(
                                 TextField(
                                   controller: _name,
+                                  onTapOutside: dismissKeyboard,
                                   decoration: formDecoration(
                                     context,
                                     label: strings.nameField,
@@ -324,6 +327,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                 _row(
                                   TextField(
                                     controller: _label,
+                                    onTapOutside: dismissKeyboard,
                                     decoration: formDecoration(
                                       context,
                                       label: strings.labelField,

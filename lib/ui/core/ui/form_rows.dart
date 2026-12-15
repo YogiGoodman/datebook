@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -395,12 +398,19 @@ class SwitchRow extends StatelessWidget {
         ),
       );
     }
+    // iOS's switch clicks by itself; Material's doesn't (D29, D99).
+    final changed = onChanged;
     return SwitchListTile(
       secondary: _leading(context, icon),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
       value: value,
-      onChanged: onChanged,
+      onChanged: changed == null
+          ? null
+          : (on) {
+              unawaited(AppHaptics.selection());
+              changed(on);
+            },
     );
   }
 }
@@ -637,3 +647,8 @@ class _Wrapping extends StatelessWidget {
   Widget build(BuildContext context) =>
       DefaultTextStyle(style: DefaultTextStyle.of(context).style, child: child);
 }
+
+/// A field's `onTapOutside`: a tap anywhere else closes the keyboard, as
+/// forms do on both platforms (D99).
+void dismissKeyboard(PointerDownEvent event) =>
+    FocusManager.instance.primaryFocus?.unfocus();

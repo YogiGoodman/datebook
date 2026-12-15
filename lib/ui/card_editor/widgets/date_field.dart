@@ -10,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 typedef PickedDate = ({int month, int day, int? year});
 
 /// The platform's own date picker (D30). Without [withYear] only the month
-/// and day are kept; Android then shows a leap year so 29 February exists.
+/// and day are kept, in a leap year so 29 February exists: iOS's two wheels,
+/// or on Android a Month and a Day menu, as Material's calendar can't hide
+/// its year (D99).
 Future<PickedDate?> pickDate(
   BuildContext context, {
   required LocalDate today,
@@ -35,6 +37,11 @@ Future<PickedDate?> pickDate(
   final DateTime? picked;
   if (Theme.of(context).platform == TargetPlatform.iOS) {
     picked = await _cupertino(context, start, first, last, withYear: withYear);
+  } else if (!withYear) {
+    picked = await showDialog<DateTime>(
+      context: context,
+      builder: (context) => _MonthDayDialog(initial: start),
+    );
   } else {
     picked = await showDatePicker(
       context: context,
@@ -148,6 +155,93 @@ class _MonthDayWheelsState extends State<_MonthDayWheels> {
                 Center(child: Text(days.format(DateTime(year, _month, day)))),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Android's month and day without a year: two Material menus in a dialog.
+class _MonthDayDialog extends StatefulWidget {
+  const _MonthDayDialog({required this.initial});
+
+  /// In a leap year.
+  final DateTime initial;
+
+  @override
+  State<_MonthDayDialog> createState() => _MonthDayDialogState();
+}
+
+class _MonthDayDialogState extends State<_MonthDayDialog> {
+  late var _month = widget.initial.month;
+  late var _day = widget.initial.day;
+
+  int get _year => widget.initial.year;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final material = MaterialLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final names = DateFormat.MMMM(locale);
+    final days = DateFormat.d(locale);
+    final last = daysInMonth(_year, _month);
+    return AlertDialog(
+      title: Text(strings.dateField),
+      content: Row(
+        spacing: AppSpacing.s,
+        children: [
+          Expanded(
+            flex: 3,
+            child: DropdownMenu<int>(
+              label: Text(strings.monthField),
+              initialSelection: _month,
+              expandedInsets: EdgeInsets.zero,
+              requestFocusOnTap: false,
+              onSelected: (month) => setState(() {
+                _month = month ?? _month;
+                _day = _day.clamp(1, daysInMonth(_year, _month));
+              }),
+              dropdownMenuEntries: [
+                for (var month = 1; month <= 12; month++)
+                  DropdownMenuEntry(
+                    value: month,
+                    label: names.format(DateTime(_year, month)),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: DropdownMenu<int>(
+              // A new list when the month changes its length.
+              key: ValueKey(last),
+              label: Text(strings.dayField),
+              initialSelection: _day,
+              expandedInsets: EdgeInsets.zero,
+              requestFocusOnTap: false,
+              menuHeight: AppSizes.pickerHeight,
+              onSelected: (day) => setState(() => _day = day ?? _day),
+              dropdownMenuEntries: [
+                for (var day = 1; day <= last; day++)
+                  DropdownMenuEntry(
+                    value: day,
+                    label: days.format(DateTime(_year, _month, day)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(material.cancelButtonLabel),
+        ),
+        TextButton(
+          onPressed: () =>
+              Navigator.of(context).pop(DateTime(_year, _month, _day)),
+          child: Text(material.okButtonLabel),
         ),
       ],
     );

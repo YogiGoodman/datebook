@@ -698,5 +698,13 @@
   "licencesRow": "Open-source licences",
   "@licencesRow": {
     "description": "Row in Settings that opens the licences of the open-source software Datebook uses."
+  },
+  "monthField": "Month",
+  "@monthField": {
+    "description": "Menu of months when picking a date without a year on Android."
+  },
+  "dayField": "Day",
+  "@dayField": {
+    "description": "Menu of days when picking a date without a year on Android."
   }
 }

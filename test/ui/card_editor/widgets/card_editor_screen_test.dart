@@ -108,12 +108,24 @@ Future<void> editFront(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
 }
 
-/// Picks [day] in Material's picker, [monthsOn] months after the one shown.
+/// Picks [day], [monthsOn] months after the one shown: in Material's
+/// calendar for a date with a year, or in the Month and Day menus without
+/// one (D99).
 Future<void> pickMaterial(
   WidgetTester tester, {
   required int monthsOn,
   required int day,
 }) async {
+  if (find.byType(DatePickerDialog).evaluate().isEmpty) {
+    final menus = find.byType(DropdownMenu<int>);
+    final shown = tester.widget<DropdownMenu<int>>(menus.first);
+    final month = (shown.initialSelection! - 1 + monthsOn) % 12 + 1;
+    await pickMenu(tester, menus.first, monthNames[month - 1]);
+    await pickMenu(tester, find.byType(DropdownMenu<int>).last, '$day');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    return;
+  }
   for (var i = 0; i < monthsOn; i++) {
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
@@ -122,6 +134,21 @@ Future<void> pickMaterial(
     find.descendant(of: find.byType(Dialog), matching: find.text('$day')),
   );
   await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+const monthNames = [
+  'January', 'February', 'March', 'April', 'May', 'June', 'July', //
+  'August', 'September', 'October', 'November', 'December',
+];
+
+Future<void> pickMenu(WidgetTester tester, Finder menu, String entry) async {
+  await tester.tap(menu);
+  await tester.pumpAndSettle();
+  final item = find.widgetWithText(MenuItemButton, entry).last;
+  await tester.ensureVisible(item);
+  await tester.pumpAndSettle();
+  await tester.tap(item);
   await tester.pumpAndSettle();
 }
 
@@ -278,7 +305,7 @@ void main() {
       expect(find.text('Delete'), findsNothing);
     });
 
-    testWidgets('S1.4 Android uses Material\'s picker on a leap year', (
+    testWidgets('S1.4 Android: a Month and a Day menu, no year (D99)', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -287,10 +314,43 @@ void main() {
       await tester.tap(find.text('Add the date'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(DatePickerDialog), findsOneWidget);
-      // February 2028 has a 29th, so it can be picked without a year.
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(find.byType(DropdownMenu<int>), findsNWidgets(2));
+      expect(find.textContaining('202'), findsNothing);
+      // February has a 29th, so it can be picked without a year.
       await pickMaterial(tester, monthsOn: 1, day: 29);
       expect(find.text('February 29'), findsOneWidget);
+    });
+
+    testWidgets('S1.4 Android: with the year, Material\'s calendar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      await pickMaterial(tester, monthsOn: 0, day: 3);
+
+      await tester.tap(find.text('Include the year'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('S1.4 Android: a shorter month keeps the day in it', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+
+      await pickMenu(tester, find.byType(DropdownMenu<int>).last, '31');
+      await pickMenu(tester, find.byType(DropdownMenu<int>).first, 'April');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('April 30'), findsOneWidget);
     });
 
     testWidgets('S1.4 iOS uses wheels: month and day, or a date with a year', (
@@ -1571,5 +1631,46 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Edit card'), findsOneWidget);
+  });
+
+  group('D99 device check', () {
+    testWidgets('Android: a switch gives the selection click', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      haptics.clear();
+
+      await tester.tap(find.text('Remind me the day before'));
+      await tester.pumpAndSettle();
+
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
+    });
+
+    testWidgets('a tap outside the field closes the keyboard', (tester) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+      await tester.showKeyboard(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.tapAt(tester.getCenter(find.text('New card')));
+      await tester.pumpAndSettle();
+
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('scrolling the form closes the keyboard', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.showKeyboard(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+
+      await tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
   });
 }

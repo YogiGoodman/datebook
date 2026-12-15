@@ -38,4 +38,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 - [x] T019 `card-editor: rows like Reminders` with FR-011 tests (D95)
 - [x] T020 Built with spec 006's T012 `ui: use the platform's close and save symbols` (FR-012, D96)
 - [x] T021 Built with spec 006's T013 `ui: bar buttons on containers and roomier rows` (FR-013, D97)
+- [x] T022 `ui: fixes from the Android check` (FR-014, D99), with spec 006's T014
 - [ ] T012 Run the screen checklist on an iPhone and an Android phone, together with the device checks left from specs 004 to 006

@@ -24,4 +24,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 - [x] T011 `card-detail: move Edit to the top right` with FR-006 tests (D94)
 - [x] T012 `ui: use the platform's close and save symbols` with FR-006 tests here and spec 007 FR-012 tests (D96)
 - [x] T013 `ui: bar buttons on containers and roomier rows` with FR-006 tests here and spec 007 FR-013 tests (D97)
+- [x] T014 Built with spec 007's T022 `ui: fixes from the Android check` (FR-007, D99)
 - [ ] T010 Run the screen checklist on an iPhone and an Android phone, including the iOS hold-menu preview and the swipe-down feel

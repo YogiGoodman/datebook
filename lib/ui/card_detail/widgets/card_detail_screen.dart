@@ -15,6 +15,8 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,16 +85,21 @@ class CardDetailScreen extends ConsumerWidget {
               ),
             ),
             SafeArea(
+              top: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _TopBar(
-                    ink: ink,
-                    onClose: () => _close(context),
-                    onEdit: () => _onAction(context, ref, CardAction.edit),
-                  ),
                   Expanded(
-                    child: _Body(state: state, palette: palette),
+                    child: _UnderBar(
+                      fill: fill,
+                      bar: _TopBar(
+                        ink: ink,
+                        onClose: () => _close(context),
+                        onEdit: () => _onAction(context, ref, CardAction.edit),
+                      ),
+                      body: (top) =>
+                          _Body(state: state, palette: palette, top: top),
+                    ),
                   ),
                   CardActionsRow(
                     ink: ink,
@@ -114,6 +121,101 @@ class CardDetailScreen extends ConsumerWidget {
 }
 
 typedef _Palette = ({Color fill, Color ink, Color secondary});
+
+/// The content scrolls under the status bar and Close and Edit, as Wallet's
+/// passes, fading out at the top edge rather than being cut (D99).
+class _UnderBar extends StatefulWidget {
+  const _UnderBar({required this.fill, required this.bar, required this.body});
+
+  final Color fill;
+  final Widget bar;
+  final Widget Function(double top) body;
+
+  @override
+  State<_UnderBar> createState() => _UnderBarState();
+}
+
+class _UnderBarState extends State<_UnderBar> {
+  // The bar's usual height, until it has been measured.
+  double _barHeight = AppSizes.minTarget + AppSpacing.m;
+
+  @override
+  Widget build(BuildContext context) {
+    final safeTop = MediaQuery.paddingOf(context).top;
+    final fadeEnd = safeTop + AppSpacing.l;
+    return Stack(
+      children: [
+        Positioned.fill(child: widget.body(safeTop + _barHeight)),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: fadeEnd,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.vertical(top: AppRadii.card),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [widget.fill, widget.fill, widget.fill.withAlpha(0)],
+                  stops: [0, safeTop / fadeEnd, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: safeTop,
+          left: 0,
+          right: 0,
+          child: _HeightReporter(
+            onHeight: (height) {
+              if (mounted && height != _barHeight) {
+                setState(() => _barHeight = height);
+              }
+            },
+            child: widget.bar,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tells [onHeight] its child's height after layout, such as a bar that
+/// grows with the text size.
+class _HeightReporter extends SingleChildRenderObjectWidget {
+  const _HeightReporter({required this.onHeight, super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHeightReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHeightReporter renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderHeightReporter extends RenderProxyBox {
+  _RenderHeightReporter(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _reported;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _reported) return;
+    _reported = height;
+    SchedulerBinding.instance.addPostFrameCallback((_) => onHeight(height));
+  }
+}
 
 /// Close at the top left and Edit at the top right, as Calendar's event and
 /// a Material top app bar (D94).
@@ -220,10 +322,13 @@ class _Header extends StatelessWidget {
 
 /// The header, dates and notes: the detail's only scroll view (FR-003).
 class _Body extends StatelessWidget {
-  const _Body({required this.state, required this.palette});
+  const _Body({required this.state, required this.palette, required this.top});
 
   final CardDetailState state;
   final _Palette palette;
+
+  /// Room above the content for the status bar and the bar.
+  final double top;
 
   @override
   Widget build(BuildContext context) {
@@ -232,9 +337,9 @@ class _Body extends StatelessWidget {
     return ListView(
       // A pull down at the top closes the detail instead (story 1.2).
       physics: const DetailScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.l,
-        0,
+        top,
         AppSpacing.l,
         AppSpacing.l,
       ),
