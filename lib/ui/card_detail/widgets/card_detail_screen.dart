@@ -131,8 +131,7 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final edit = strings.cardActionEdit;
+    final fill = ink.withValues(alpha: AppColors.barFillAlpha);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
       child: Row(
@@ -142,21 +141,15 @@ class _TopBar extends StatelessWidget {
             label: strings.closeButton,
             onPressed: onClose,
             color: ink,
+            fill: fill,
           ),
-          // Edit stays a word on iOS: no symbol says it well (D96).
-          if (ios)
-            TextButton(
-              onPressed: onEdit,
-              style: TextButton.styleFrom(foregroundColor: ink),
-              child: Text(edit),
-            )
-          else
-            IconButton(
-              onPressed: onEdit,
-              color: ink,
-              tooltip: edit,
-              icon: Icon(CardAction.edit.icon),
-            ),
+          BarEditButton(
+            label: strings.cardActionEdit,
+            icon: CardAction.edit.icon,
+            onPressed: onEdit,
+            color: ink,
+            fill: fill,
+          ),
         ],
       ),
     );

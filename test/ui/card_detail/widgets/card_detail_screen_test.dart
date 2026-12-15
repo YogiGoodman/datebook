@@ -442,6 +442,32 @@ void main() {
       }
     });
 
+    testWidgets('FR-006 iOS: Close and Edit sit on containers (D97)', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openFront(tester);
+
+      final close = find.ancestor(
+        of: find.byIcon(CupertinoIcons.xmark),
+        matching: find.byType(IconButton),
+      );
+      final edit = find.widgetWithText(TextButton, 'Edit');
+      // The drawn shapes; their tap targets pad them out to 48.
+      expect(
+        tester.widget<IconButton>(close).style!.fixedSize!.resolve({}),
+        const Size(44, 44),
+      );
+      expect(
+        tester.widget<TextButton>(edit).style!.minimumSize!.resolve({}),
+        const Size(44, 44),
+      );
+      expect(
+        tester.widget<TextButton>(edit).style!.backgroundColor!.resolve({}),
+        isNotNull,
+      );
+    });
+
     testWidgets('FR-006 iOS: ✕ Close and the word Edit at the top (D96)', (
       tester,
     ) async {

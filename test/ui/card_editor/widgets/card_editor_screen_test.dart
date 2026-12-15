@@ -383,6 +383,104 @@ void main() {
     });
   });
 
+  group('FR-013 roomier rows and bar containers (D97)', () {
+    /// The drawn circle; its tap target pads it out to 48.
+    Size? buttonOf(WidgetTester tester, IconData icon) => tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: inEditor(find.byIcon(icon)),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .style!
+        .fixedSize!
+        .resolve({});
+
+    testWidgets('iOS: ✕ and ✓ are 44pt circles with 20pt symbols', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      expect(buttonOf(tester, CupertinoIcons.xmark), const Size(44, 44));
+      expect(buttonOf(tester, CupertinoIcons.checkmark), const Size(44, 44));
+      final close = tester.widget<IconButton>(
+        find.ancestor(
+          of: inEditor(find.byIcon(CupertinoIcons.xmark)),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(close.style!.backgroundColor!.resolve({}), isNotNull);
+      expect(
+        tester.widget<Icon>(inEditor(find.byIcon(CupertinoIcons.xmark))).size,
+        20,
+      );
+    });
+
+    testWidgets('Android: a tonal close button and a filled Save', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(buttonOf(tester, Icons.close), const Size(44, 44));
+      expect(inEditor(find.byType(FilledButton)), findsOneWidget);
+    });
+
+    for (final (platform, name, label, gift) in [
+      (
+        TargetPlatform.iOS,
+        CupertinoIcons.person,
+        CupertinoIcons.tag,
+        CupertinoIcons.gift,
+      ),
+      (
+        TargetPlatform.android,
+        Icons.person_outline,
+        Icons.label_outline,
+        Icons.card_giftcard_outlined,
+      ),
+    ]) {
+      testWidgets('${platform.name}: text fields carry icons and line up', (
+        tester,
+      ) async {
+        await pumpApp(tester, platform: platform);
+        await openNew(tester);
+        await chooseKind(tester, 'Other');
+
+        expect(inEditor(find.byIcon(name)), findsOneWidget);
+        expect(inEditor(find.byIcon(label)), findsOneWidget);
+        expect(tester.widget<Icon>(inEditor(find.byIcon(gift))).size, 20);
+        expect(
+          tester.getTopLeft(inEditor(find.byType(EditableText).first)).dx,
+          moreOrLessEquals(
+            tester.getTopLeft(inEditor(find.text('Occasion'))).dx,
+            epsilon: 1,
+          ),
+        );
+      });
+    }
+
+    testWidgets('iOS: rows are at least 52pt and groups 24pt apart', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      final occasion = find.ancestor(
+        of: inEditor(find.text('Occasion')),
+        matching: find.byType(CupertinoListTile),
+      );
+      expect(tester.getSize(occasion).height, greaterThanOrEqualTo(52));
+      final groups = inEditor(find.byType(FieldGroup));
+      expect(
+        tester.getTopLeft(groups.at(1)).dy -
+            tester.getBottomLeft(groups.at(0)).dy,
+        moreOrLessEquals(24, epsilon: 0.5),
+      );
+    });
+  });
+
   group('FR-012 bar buttons (D96)', () {
     testWidgets('iOS: ✕ Cancel and a prominent ✓ Save, dimmed until ready', (
       tester,
@@ -421,7 +519,10 @@ void main() {
 
       expect(inEditor(find.byTooltip('Cancel')), findsOneWidget);
       expect(inEditor(find.byIcon(Icons.close)), findsOneWidget);
-      expect(inEditor(find.widgetWithText(TextButton, 'Save')), findsOneWidget);
+      expect(
+        inEditor(find.widgetWithText(FilledButton, 'Save')),
+        findsOneWidget,
+      );
     });
   });
 
@@ -817,7 +918,7 @@ void main() {
       await chooseKind(tester, 'Other');
       expect(
         tester
-            .widget<TextButton>(find.widgetWithText(TextButton, 'Save'))
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
             .onPressed,
         isNull,
       );

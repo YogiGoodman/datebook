@@ -274,7 +274,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _header(state),
-                          const SizedBox(height: AppSpacing.m),
+                          const SizedBox(height: AppSpacing.l),
                           FieldGroup(
                             children: [
                               _row(
@@ -283,6 +283,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                   decoration: formDecoration(
                                     context,
                                     label: strings.nameField,
+                                    icon: EditorIcons.name,
                                   ),
                                   textCapitalization: TextCapitalization.words,
                                   textInputAction: TextInputAction.done,
@@ -327,6 +328,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                       context,
                                       label: strings.labelField,
                                       hint: strings.labelHint,
+                                      icon: EditorIcons.label,
                                     ),
                                     textCapitalization:
                                         TextCapitalization.sentences,
@@ -337,7 +339,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: AppSpacing.m),
+                          const SizedBox(height: AppSpacing.l),
                           FieldGroup(
                             children: [
                               _DateButton(
@@ -375,7 +377,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSpacing.m),
+                          const SizedBox(height: AppSpacing.l),
                           FieldGroup(
                             children: [
                               ColorSwatches(
@@ -461,13 +463,13 @@ class _TopBar extends StatelessWidget {
           final direction = Directionality.of(context);
           final base = DefaultTextStyle.of(context).style;
           final button = base.merge(Theme.of(context).textTheme.labelLarge);
-          // A word button is its label plus its padding on both sides.
+          // A filled word button is its label plus its padding on both sides.
           final side = ios
               ? AppSizes.minTarget
               : max(
                   AppSizes.minTarget,
                   lineWidth(strings.saveButton, button, scaler, direction) +
-                      AppSpacing.l,
+                      2 * AppSpacing.l,
                 );
           final titleWidth = lineWidth(
             title,
@@ -538,8 +540,10 @@ class _DateButton extends StatelessWidget {
         excludeSemantics: month != null,
         onTap: onPressed,
         child: CupertinoListTile(
+          padding: formTilePadding(),
           leading: Icon(
             EditorIcons.date.ios,
+            size: AppSizes.rowIcon,
             color: FormColors.secondary(context),
           ),
           // The value shares the title's room so a long date ends in an
