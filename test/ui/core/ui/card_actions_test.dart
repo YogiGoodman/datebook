@@ -83,6 +83,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(liftedValues, contains(true));
+      // The lifted card draws in the menu's overlay; without a Material
+      // there, Flutter marks its text with yellow underlines.
+      for (final text in tester.elementList(find.text('Card'))) {
+        expect(
+          DefaultTextStyle.of(text).style.decoration,
+          isNot(TextDecoration.underline),
+        );
+      }
       final actions = tester
           .widgetList<CupertinoContextMenuAction>(
             find.byType(CupertinoContextMenuAction),
