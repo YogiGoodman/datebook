@@ -80,15 +80,19 @@ Springs are built with `SpringDescription.withDurationAndBounce`, so the numbers
 
 ## Components
 
-Shared components live in `lib/ui/core/ui/`. Each has a golden test in light, dark and at 200% text.
+Shared components live in `lib/ui/core/ui/`. Each card and control has a golden test in light, dark and at 200% text; the parts inside them are covered by those goldens.
 
-| Component | What it is | Decisions |
-|---|---|---|
-| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70 |
-| `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue | D05 |
-| `DateTile` | Month over day | D02 |
-| `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 |
-| `ClosingCard` | "That's everyone for the next 12 months" and Back to today | D63, D64 |
-| `EmptyCard` | One label, one line, one primary and at most one secondary action | D48 |
-| `PageDots` | Dots, or "3 of 48" past seven cards; tapping either side moves | D28, D57, D72 |
-| `SegmentedSwitch` | Coming up \| Circles; Cupertino on iOS, Material on Android | D59 |
+| Component | What it is | Decisions | Since |
+|---|---|---|---|
+| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70 | 005 |
+| `CardSurface` | The shape every card shares: fill, radius, one shadow, pressed and focused states | D24 | 005 |
+| `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue | D05, D82 | 005 |
+| `DateTile` | Month over day | D02 | 005 |
+| `CircleMarkLabel` | The circle's dot and name, so colour is never the only cue | D61 | 005 |
+| `ClosingCard` | "That's everyone for the next 12 months" and Back to today | D63, D64 | 005 |
+| `EmptyCard` | One label, one line, one primary and at most one secondary action | D48 | 005 |
+| `PageDots` | Dots, or "3 of 48" past seven cards; tapping either side moves | D28, D57, D72 | 005 |
+| `SegmentedSwitch` | Coming up \| Circles; Cupertino on iOS, Material on Android | D59 | 005 |
+| `CircleCard` | A folder of up to four faces, "Circle · N people" | D60 | 010 |
+
+`cardRect`, `behindCountFor` and `windowClassOf` in `card_size.dart` place the front card for every window size (D15, D73, D74).

@@ -36,5 +36,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Polish
 
-- [ ] T019 Update the design system's component table and the roadmap; mark 005 done
+- [x] T019 Update the design system's component table and the roadmap; 005 is marked done when T020 passes
 - [ ] T020 Run the screen checklist and the 60fps profile check (SC-003) on an iPhone and an Android phone
