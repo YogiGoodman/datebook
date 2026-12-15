@@ -79,55 +79,55 @@ final class CardSwatch {
         ];
 }
 
-/// Every pair passes WCAG AA in both themes (D04, D05).
+/// Every pair passes WCAG AA in both themes (D04, D05); dark fills at tone 30 (D91).
 abstract final class CardPalette {
   static const peach = CardSwatch(
     name: 'peach',
     light: Color(0xFFF7D0AE),
     inkLight: Color(0xFF4A2310),
-    dark: Color(0xFF723310),
+    dark: Color(0xFF743411),
     inkDark: Color(0xFFFBE3D2),
   );
   static const butter = CardSwatch(
     name: 'butter',
     light: Color(0xFFF3E1B3),
     inkLight: Color(0xFF3E2C06),
-    dark: Color(0xFF5F4600),
+    dark: Color(0xFF5B4300),
     inkDark: Color(0xFFF8EDCB),
   );
   static const sage = CardSwatch(
     name: 'sage',
     light: Color(0xFFCFE5CC),
     inkLight: Color(0xFF1C3A1A),
-    dark: Color(0xFF214D2A),
+    dark: Color(0xFF24502C),
     inkDark: Color(0xFFDDEFD9),
   );
   static const mint = CardSwatch(
     name: 'mint',
     light: Color(0xFFCBE6E3),
     inkLight: Color(0xFF0F3532),
-    dark: Color(0xFF01514D),
+    dark: Color(0xFF00504C),
     inkDark: Color(0xFFD6F0EC),
   );
   static const sky = CardSwatch(
     name: 'sky',
     light: Color(0xFFC9DBF2),
     inkLight: Color(0xFF16304F),
-    dark: Color(0xFF1C4279),
+    dark: Color(0xFF21467D),
     inkDark: Color(0xFFDCE8F8),
   );
   static const lilac = CardSwatch(
     name: 'lilac',
     light: Color(0xFFE1D3F1),
     inkLight: Color(0xFF30184F),
-    dark: Color(0xFF482974),
+    dark: Color(0xFF553782),
     inkDark: Color(0xFFEAE0F7),
   );
   static const rose = CardSwatch(
     name: 'rose',
     light: Color(0xFFF4D3DE),
     inkLight: Color(0xFF4A1528),
-    dark: Color(0xFF731D40),
+    dark: Color(0xFF7E2648),
     inkDark: Color(0xFFF9E0E8),
   );
 

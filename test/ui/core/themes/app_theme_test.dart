@@ -59,7 +59,7 @@ void main() {
     expect(peach.ink(Brightness.dark), const Color(0xFFFBE3D2));
   });
 
-  test('D88 the dark card colours are the brighter set and pass AA', () {
+  test('D91 the dark card colours sit at one tone and pass AA', () {
     double contrast(Color a, Color b) {
       final la = a.computeLuminance();
       final lb = b.computeLuminance();
@@ -69,13 +69,13 @@ void main() {
     expect(
       [for (final swatch in CardPalette.values) swatch.fill(Brightness.dark)],
       const [
-        Color(0xFF723310),
-        Color(0xFF5F4600),
-        Color(0xFF214D2A),
-        Color(0xFF01514D),
-        Color(0xFF1C4279),
-        Color(0xFF482974),
-        Color(0xFF731D40),
+        Color(0xFF743411),
+        Color(0xFF5B4300),
+        Color(0xFF24502C),
+        Color(0xFF00504C),
+        Color(0xFF21467D),
+        Color(0xFF553782),
+        Color(0xFF7E2648),
       ],
     );
     for (final swatch in CardPalette.values) {
@@ -87,9 +87,12 @@ void main() {
       );
       expect(
         contrast(ink, fill),
-        greaterThanOrEqualTo(7.5),
+        greaterThanOrEqualTo(7.3),
         reason: swatch.name,
       );
+      final y = fill.computeLuminance();
+      final tone = y > 216 / 24389 ? 116 * pow(y, 1 / 3) - 16 : y * 24389 / 27;
+      expect(tone, closeTo(30, 0.5), reason: swatch.name);
       expect(
         contrast(secondary, fill),
         greaterThanOrEqualTo(4.5),
