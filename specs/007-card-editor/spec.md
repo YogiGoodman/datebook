@@ -14,6 +14,7 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 2. **Given** the editor with no name or no date, **when** shown, **then** Save is dimmed at 40% and announced as dimmed.
 3. **Given** a new card, **when** the editor opens, **then** the kind is Birthday, the colour is picked for the person, the circle is No circle and the year is empty (D52).
 4. **Given** the date picker, **when** shown, **then** it is the platform's own (iOS wheel, Material picker) and the year is optional (D30).
+5. **Given** the name field, **when** the person types, **then** it takes up to 100 characters as people read them (so a name in any script counts fairly), and a counter shows only within the last 10 (D85).
 
 ### Story 2: Anniversaries for two, and "In memory" (P1)
 
@@ -45,6 +46,7 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 1. **Given** the photo in the editor's header, **when** tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x and saved in the app's photos folder.
 2. **Given** the day-before toggle, **when** turned on, **then** the person's `remindDayBefore` is saved and a nudge is booked.
 3. **Given** the colour swatches, **when** one is tapped, **then** the card preview changes colour live.
+4. **Given** a card for one person that has a photo, **when** the photo is tapped, **then** an action sheet offers Choose another photo, Remove photo (destructive) and Cancel; Remove photo shows the initials again, and the photo file is deleted only when the card is saved (D86). Without a photo, a tap opens the picker directly.
 
 ## Edge cases
 
@@ -58,3 +60,10 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 - **FR-002**: Save MUST call `CardRepository.saveCard` once, so person, date and membership are one transaction.
 - **FR-003**: A new card's colour MUST be the palette colour least used so far, ties broken in palette order.
 - **FR-004**: Every field MUST have a screen reader label and the sheet MUST pass the screen checklist.
+- **FR-005**: A person's name MUST be at most 100 characters, counted as grapheme clusters (D85).
+
+## Decided at the device check (15 December 2026)
+
+- Names are capped at 100 characters (D85), and a photo can be removed (D86).
+- **Anniversary photo: parked.** Photos belong to a person, and an anniversary is two people. A shared photo needs a photo on the occasion, which is a schema migration and a `.datebook` format change (C3), so it is left for a later spec rather than added at the end of this one. Future acceptance: *Given an anniversary, when its sphere is tapped, then a photo for the couple can be chosen.*
+- **Occasion emphasis: kept.** The bold line is the card's meaning, the most important fact: "Turns 61" or "8 years" when the year is known, the occasion's name only when it isn't; the occasion is always on the detail line below ([the card](../../docs/reference/ux-decision-log.md#the-card)). No icons: the words already say it, and an icon per occasion adds decoration the card's restraint avoids.
