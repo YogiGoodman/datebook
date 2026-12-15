@@ -177,4 +177,72 @@ void main() {
 
     expect(stateOf(newCard).draft.month, 5);
   });
+
+  group('occasion and people', () {
+    setUp(() {
+      library
+        ..people['leah'] = aPerson(id: 'leah', name: 'Leah')
+        ..occasions['leah-birthday'] = anOccasion(id: 'leah-birthday')
+        ..occasionPeople['leah-birthday'] = ['leah'];
+    });
+
+    test('Anniversary adds a second person; Birthday drops them', () async {
+      final viewModel = await open(newCard);
+
+      viewModel.chooseKind(OccasionKind.anniversary);
+      expect(stateOf(newCard).draft.people, hasLength(2));
+
+      viewModel.chooseKind(OccasionKind.birthday);
+      expect(stateOf(newCard).draft.people, hasLength(1));
+    });
+
+    test('S2.3 In memory turns the nudge off', () async {
+      final viewModel = await open(newCard);
+      viewModel
+        ..edit((draft) => draft.copyWith(remindDayBefore: true))
+        ..chooseKind(OccasionKind.memorial);
+
+      expect(stateOf(newCard).draft.remindDayBefore, isFalse);
+    });
+
+    test('partners are found by name, never the first person', () async {
+      const target = (occasionId: 'mum-birthday', circleId: null);
+      await open(target);
+
+      expect(stateOf(target).partnersFor('l').map((p) => p.id), ['leah']);
+      expect(stateOf(target).partnersFor('mum'), isEmpty);
+      expect(stateOf(target).partnersFor(' '), isEmpty);
+    });
+
+    test('typing over a chosen person starts a new one', () async {
+      final viewModel = await open(newCard);
+      viewModel
+        ..chooseKind(OccasionKind.anniversary)
+        ..chooseSecond(library.people['leah']!);
+      expect(stateOf(newCard).draft.people[1].id, 'leah');
+
+      viewModel.nameSecond('Leah B');
+      final second = stateOf(newCard).draft.people[1];
+      expect(second.id, isNot('leah'));
+      expect(second.name, 'Leah B');
+
+      viewModel.nameSecond('Leah Brown');
+      expect(stateOf(newCard).draft.people[1].id, second.id);
+    });
+
+    test('typing renames a second person already on the card', () async {
+      library.occasionPeople['mum-birthday'] = ['mum', 'leah'];
+      library.occasions['mum-birthday'] = anOccasion(
+        id: 'mum-birthday',
+        kind: OccasionKind.anniversary,
+      );
+      const target = (occasionId: 'mum-birthday', circleId: null);
+      final viewModel = await open(target);
+
+      viewModel.nameSecond('Leah Brown');
+
+      expect(stateOf(target).draft.people[1].id, 'leah');
+      expect(stateOf(target).draft.people[1].name, 'Leah Brown');
+    });
+  });
 }

@@ -73,6 +73,13 @@ void main() {
         isFalse,
       );
     });
+
+    test('an other date needs a label', () {
+      final other = draft.copyWith(kind: OccasionKind.other);
+      expect(other.isComplete, isFalse);
+      expect(other.copyWith(label: ' ').isComplete, isFalse);
+      expect(other.copyWith(label: 'Name day').isComplete, isTrue);
+    });
   });
 
   test('toOccasion keeps a label only for other dates', () {
