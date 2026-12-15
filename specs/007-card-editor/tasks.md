@@ -35,4 +35,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 - [x] T016 `ui: even out the dark card tones` with D91 contrast tests and the dark goldens
 - [x] T017 `ui: use Apple's tracking on iOS` with FR-010 tests (D93)
 - [x] T018 `card-editor: use the platform's form colours and text levels` with FR-009 tests and goldens, and Android's grouped rows (FR-007, D89, D92)
+- [ ] T019 `card-editor: rows like Reminders` with FR-011 tests (D95)
 - [ ] T012 Run the screen checklist on an iPhone and an Android phone, together with the device checks left from specs 004 to 006
