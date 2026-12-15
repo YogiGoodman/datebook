@@ -20,6 +20,7 @@ class DateCard extends StatelessWidget {
     this.focused = false,
     this.sideBySide = false,
     this.scrollController,
+    this.physics,
     super.key,
   });
 
@@ -33,6 +34,7 @@ class DateCard extends StatelessWidget {
   /// Under 480pt tall: sphere and name left, date right.
   final bool sideBySide;
   final ScrollController? scrollController;
+  final ScrollPhysics? physics;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +159,7 @@ class DateCard extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) => SingleChildScrollView(
             controller: scrollController,
+            physics: physics,
             padding: const EdgeInsets.all(AppSpacing.l),
             child: ConstrainedBox(
               constraints: BoxConstraints(

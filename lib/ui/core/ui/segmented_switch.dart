@@ -31,6 +31,10 @@ class SegmentedSwitch extends StatelessWidget {
       HomeSegment.comingUp: strings.comingUpTab,
       HomeSegment.circles: strings.circlesTab,
     };
+    final page = theme.scaffoldBackgroundColor;
+    final ink = theme.colorScheme.onSurface;
+    final track = Color.lerp(page, ink, AppColors.segmentTrackAlpha)!;
+    final disabledInk = ink.withValues(alpha: AppColors.secondaryInkAlpha);
     final apple = switch (theme.platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
@@ -39,12 +43,8 @@ class SegmentedSwitch extends StatelessWidget {
     final control = apple
         ? CupertinoSlidingSegmentedControl<HomeSegment>(
             groupValue: selected,
-            backgroundColor: Color.lerp(
-              theme.scaffoldBackgroundColor,
-              theme.colorScheme.onSurface,
-              AppColors.segmentTrackAlpha,
-            )!,
-            thumbColor: theme.scaffoldBackgroundColor,
+            backgroundColor: track,
+            thumbColor: page,
             disabledChildren: {if (!circlesEnabled) HomeSegment.circles},
             onValueChanged: (value) {
               if (value != null && value != selected) onSelected?.call(value);
@@ -56,6 +56,18 @@ class SegmentedSwitch extends StatelessWidget {
           )
         : SegmentedButton<HomeSegment>(
             showSelectedIcon: false,
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected) ? ink : track,
+              ),
+              foregroundColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? page
+                    : states.contains(WidgetState.disabled)
+                    ? disabledInk
+                    : ink,
+              ),
+            ),
             selected: {selected},
             onSelectionChanged: (values) => onSelected?.call(values.single),
             segments: [

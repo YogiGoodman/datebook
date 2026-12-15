@@ -1,79 +1,615 @@
+import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/data/repositories/settings/settings_repository.dart';
+import 'package:datebook/domain/models/card_color.dart';
+import 'package:datebook/routing/router.dart';
+import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/ui/date_card.dart';
+import 'package:datebook/ui/core/ui/page_dots.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../testing/builders/builders.dart';
 import '../../../../testing/fakes/fake_app.dart';
+import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fixed_clock.dart';
 
-Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(
-    ProviderScope(overrides: fakeAppOverrides(), child: const DatebookApp()),
+late FakeLibrary library;
+late FixedClock clock;
+late List<String> haptics;
+
+void addCard(
+  String name, {
+  required int month,
+  required int day,
+  CardColor color = CardColor.peach,
+}) {
+  final id = name.toLowerCase();
+  library
+    ..people[id] = aPerson(id: id, name: name, color: color)
+    ..occasions[id] = anOccasion(id: id, month: month, day: day, year: null)
+    ..occasionPeople[id] = [id];
+}
+
+void addCards(int count) {
+  for (var i = 0; i < count; i++) {
+    addCard(
+      'Person ${String.fromCharCode(65 + i)}',
+      month: 1,
+      day: i + 2,
+      color: CardColor.values[i % CardColor.values.length],
+    );
+  }
+}
+
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  bool reduceMotion = false,
+  TargetPlatform platform = TargetPlatform.android,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: reduceMotion,
+    );
+  debugDefaultTargetPlatformOverride = platform;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearAllTestValues();
+    debugDefaultTargetPlatformOverride = null;
+  });
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        haptics.add(call.arguments as String);
+      }
+      return null;
+    },
   );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: fakeAppOverrides(library: library, clock: clock),
+      child: const DatebookApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(DatebookApp)));
+}
+
+String dotsLabel(WidgetTester tester) =>
+    tester.getSemantics(find.byType(PageDots)).label;
+
+Future<void> swipe(WidgetTester tester, double dx) async {
+  await tester.drag(find.byType(PageView), Offset(dx, 0));
   await tester.pumpAndSettle();
 }
 
-Color pageColor(WidgetTester tester) =>
-    tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor ??
-    Theme.of(tester.element(find.byType(Scaffold))).scaffoldBackgroundColor;
+Finder cardLabelled(String start) =>
+    find.bySemanticsLabel(RegExp('^${RegExp.escape(start)}'));
+
+Color tint(WidgetTester tester) =>
+    (tester
+                .widget<AnimatedContainer>(
+                  find
+                      .descendant(
+                        of: find.byType(Scaffold),
+                        matching: find.byType(AnimatedContainer),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration)
+        .color!;
 
 void main() {
-  testWidgets('shows the localised title and placeholder', (tester) async {
+  setUp(() {
+    library = FakeLibrary();
+    clock = FixedClock(DateTime(2027, 1, 1, 12));
+    haptics = [];
+  });
+
+  group('story 1', () {
+    testWidgets('S1.1 the soonest date is in front', (tester) async {
+      final semantics = tester.ensureSemantics();
+      addCard('Mum', month: 1, day: 10);
+      addCard('Sam', month: 1, day: 3);
+
+      await pumpApp(tester);
+
+      expect(dotsLabel(tester), 'Card 1 of 2');
+      expect(cardLabelled('Sam,'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('S1.2 a date today is in front and reads "Today"', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      addCard('Sam', month: 1, day: 3);
+      addCard('Mum', month: 1, day: 1);
+
+      await pumpApp(tester);
+
+      expect(find.bySemanticsLabel(RegExp(r'^Mum,.*, Today$')), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('S1.3 midnight updates the countdown and the front card', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      clock.time = DateTime(2027, 1, 2, 23);
+      addCard('Mum', month: 1, day: 3);
+      addCard('Sam', month: 1, day: 10);
+      await pumpApp(tester);
+      expect(find.bySemanticsLabel(RegExp(r'^Mum,.*Tomorrow$')), findsOne);
+
+      clock.time = DateTime(2027, 1, 3);
+      await tester.pump(const Duration(hours: 1));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp(r'^Mum,.*Today$')), findsOne);
+
+      clock.time = DateTime(2027, 1, 4);
+      await tester.pump(const Duration(days: 1));
+      await tester.pumpAndSettle();
+      expect(cardLabelled('Sam,'), findsOneWidget);
+      expect(dotsLabel(tester), 'Card 1 of 2');
+      semantics.dispose();
+    });
+  });
+
+  group('story 2', () {
+    setUp(() => addCards(5));
+
+    testWidgets('S2.1 a swipe past half a page brings the next card', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await swipe(tester, -200);
+
+      expect(dotsLabel(tester), 'Card 2 of 5');
+      semantics.dispose();
+    });
+
+    testWidgets('S2.1 a fling commits a short swipe', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await tester.fling(find.byType(PageView), const Offset(-60, 0), 1500);
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 2 of 5');
+      semantics.dispose();
+    });
+
+    testWidgets('S2.2 a short drag returns the card', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await tester.timedDrag(
+        find.byType(PageView),
+        const Offset(-80, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 1 of 5');
+      semantics.dispose();
+    });
+
+    testWidgets('S2.3 the first card never wraps', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      await swipe(tester, 300);
+
+      expect(dotsLabel(tester), 'Card 1 of 5');
+      semantics.dispose();
+    });
+
+    testWidgets('S2.4 the dots move one card each way', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      final dots = tester.getCenter(find.byType(PageDots));
+
+      await tester.tapAt(dots + const Offset(40, 0));
+      await tester.pumpAndSettle();
+      expect(dotsLabel(tester), 'Card 2 of 5');
+
+      await tester.tapAt(dots - const Offset(40, 0));
+      await tester.pumpAndSettle();
+      expect(dotsLabel(tester), 'Card 1 of 5');
+      semantics.dispose();
+    });
+
+    testWidgets('FR-003 each card is one sentence with Next and Previous', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      final node = tester.getSemantics(cardLabelled('Person A,'));
+      expect(node.label, 'Person A, Birthday, Saturday, January 2, Tomorrow');
+      final next = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Next card'),
+      );
+      expect(node.getSemanticsData().customSemanticsActionIds, [next]);
+
+      tester
+          .renderObject(find.byType(PageView))
+          .owner!
+          .semanticsOwner!
+          .performAction(node.id, SemanticsAction.customAction, next);
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 2 of 5');
+      final second = tester.getSemantics(cardLabelled('Person B,'));
+      expect(second.getSemanticsData().customSemanticsActionIds, hasLength(2));
+      semantics.dispose();
+    });
+
+    testWidgets('S2.6 passing half a page plays one light haptic and tints', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final before = tint(tester);
+
+      await swipe(tester, -200);
+
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      expect(tint(tester), isNot(before));
+    });
+
+    testWidgets('dots move without a haptic', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tapAt(
+        tester.getCenter(find.byType(PageDots)) + const Offset(40, 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(haptics, isEmpty);
+    });
+
+    testWidgets('S2.7 tapping the left pile brings the card back', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await swipe(tester, -200);
+
+      await tester.tapAt(
+        Offset(10, tester.getCenter(find.byType(PageView)).dy),
+      );
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 1 of 5');
+      semantics.dispose();
+    });
+
+    testWidgets('S2.8 a held card shows the pressed state', (tester) async {
+      await pumpApp(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(PageView)),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(
+        tester
+            .widgetList<DateCard>(find.byType(DateCard))
+            .where((c) => c.pressed),
+        isNotEmpty,
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('FR-002 four cards are drawn at rest', (tester) async {
+      await pumpApp(tester);
+      await swipe(tester, -200);
+
+      final deck = tester
+          .widgetList<DateCard>(find.byType(DateCard))
+          .where((card) => card.physics is NeverScrollableScrollPhysics);
+      expect(deck, hasLength(4));
+    });
+  });
+
+  testWidgets('S2.5 more than seven cards show a counter', (tester) async {
+    addCards(8);
+
     await pumpApp(tester);
 
-    expect(find.text('Coming up'), findsOneWidget);
-    expect(find.text('Your dates will appear here.'), findsOneWidget);
+    expect(find.text('1 of 8'), findsOneWidget);
+  });
+
+  group('story 3', () {
+    setUp(() => addCards(3));
+
+    testWidgets('S3.1 the closing card follows the last date', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+
+      for (var i = 0; i < 3; i++) {
+        await swipe(tester, -200);
+      }
+
+      expect(find.text("That's everyone for the next 12 months"), findsWidgets);
+      expect(find.text('3 dates'), findsWidgets);
+      expect(dotsLabel(tester), 'Card 3 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S3.2 Back to today returns to the first card', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      for (var i = 0; i < 3; i++) {
+        await swipe(tester, -200);
+      }
+
+      await tester.tap(find.text('Back to today').last);
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S3.2 tapping Coming up while selected returns to the first', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await swipe(tester, -200);
+
+      await tester.tap(find.text('Coming up'));
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 1 of 3');
+      semantics.dispose();
+    });
+  });
+
+  group('story 4', () {
+    testWidgets('S4.1 no cards shows the empty card and no dots', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(find.text('No dates yet'), findsOneWidget);
+      expect(find.text('Add a card'), findsOneWidget);
+      expect(find.text('Import from Contacts'), findsOneWidget);
+      expect(find.byType(PageDots), findsNothing);
+    });
+
+    testWidgets('S4.2 the first time, the stack nudges once', (tester) async {
+      addCards(2);
+      final container = await pumpApp(tester);
+      final controller = tester
+          .widget<CardStack>(find.byType(CardStack))
+          .controller;
+
+      expect(controller.page, 0);
+      expect(
+        await container
+            .read(settingsRepositoryProvider)
+            .readFlag(SettingsFlag.pagingSeen),
+        isTrue,
+      );
+    });
+
+    testWidgets('S4.2 the nudge moves the front card left', (tester) async {
+      addCards(2);
+      await tester.runAsync(() async {});
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fakeAppOverrides(library: library, clock: clock),
+          child: const DatebookApp(),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+      await tester.pump(AppMotion.returnDuration ~/ 2);
+      final controller = tester
+          .widget<CardStack>(find.byType(CardStack))
+          .controller;
+
+      expect(controller.offset, greaterThan(0));
+      await tester.pumpAndSettle();
+      expect(controller.offset, 0);
+    });
+
+    testWidgets('S4.2 a seen hint never nudges again', (tester) async {
+      addCards(2);
+      library.settings[SettingsFlag.pagingSeen.key] = 'true';
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fakeAppOverrides(library: library, clock: clock),
+          child: const DatebookApp(),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+      await tester.pump(AppMotion.returnDuration ~/ 2);
+
+      expect(
+        tester.widget<CardStack>(find.byType(CardStack)).controller.offset,
+        0,
+      );
+    });
+
+    testWidgets('S4.2 Reduce Motion skips the nudge but remembers it', (
+      tester,
+    ) async {
+      addCards(2);
+      final container = await pumpApp(tester, reduceMotion: true);
+
+      expect(
+        await container
+            .read(settingsRepositoryProvider)
+            .readFlag(SettingsFlag.pagingSeen),
+        isTrue,
+      );
+    });
+
+    testWidgets('one card never nudges', (tester) async {
+      addCards(1);
+      final container = await pumpApp(tester);
+
+      expect(
+        await container
+            .read(settingsRepositoryProvider)
+            .readFlag(SettingsFlag.pagingSeen),
+        isFalse,
+      );
+    });
+  });
+
+  group('story 5', () {
+    setUp(() {
+      addCard('Ana', month: 1, day: 10);
+      addCard('Ben', month: 3, day: 5);
+      addCard('Cat', month: 3, day: 20);
+      library.settings[SettingsFlag.pagingSeen.key] = 'true';
+    });
+
+    testWidgets('S5.1 a month route opens on its first card', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final container = await pumpApp(tester);
+
+      container.read(routerProvider).go('/coming-up?month=2027-03');
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 2 of 3');
+      semantics.dispose();
+    });
+
+    testWidgets('S5.2 a card route opens on that card', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final container = await pumpApp(tester);
+
+      container.read(routerProvider).go('/coming-up?card=cat');
+      await tester.pumpAndSettle();
+
+      expect(dotsLabel(tester), 'Card 3 of 3');
+      semantics.dispose();
+    });
+  });
+
+  group('story 6', () {
+    setUp(() => addCards(3));
+
+    testWidgets('S6.1 a phone card is the width minus 28pt margins', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(tester.getSize(find.byType(PageView)).width, 334);
+    });
+
+    testWidgets('S6.2 a tablet card is centred at 430pt', (tester) async {
+      await pumpApp(tester, size: const Size(1024, 1366));
+
+      expect(tester.getSize(find.byType(PageView)).width, 430);
+      expect(tester.getCenter(find.byType(PageView)).dx, 512);
+    });
+
+    testWidgets('S6.3 200% text on the smallest phone clips nothing', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: const Size(320, 568), textScale: 2);
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('S6.4 under 480pt tall the card lies side by side', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: const Size(844, 390));
+
+      expect(
+        tester.widgetList<DateCard>(find.byType(DateCard)).first.sideBySide,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('FR-005 the bars', () {
+    testWidgets('Settings and Add sit in the bottom bar, disabled for now', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      for (final label in ['Settings', 'Add a card']) {
+        final button = find.ancestor(
+          of: find.byTooltip(label),
+          matching: find.byType(IconButton),
+        );
+        expect(tester.widget<IconButton>(button).onPressed, isNull);
+      }
+      expect(
+        tester.getCenter(find.byTooltip('Settings')).dx,
+        lessThan(tester.getCenter(find.byTooltip('Add a card')).dx),
+      );
+    });
+
+    testWidgets('the top holds only Coming up | Circles', (tester) async {
+      await pumpApp(tester);
+
+      expect(find.text('Coming up'), findsOneWidget);
+      expect(find.text('Circles'), findsOneWidget);
+    });
   });
 
   testWidgets('uses the light page by default', (tester) async {
     await pumpApp(tester);
 
-    expect(pageColor(tester), AppColors.pageLight);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      AppColors.pageLight,
+    );
   });
 
-  testWidgets('uses the dark theme when the platform is dark', (tester) async {
+  testWidgets('uses the dark page when the platform is dark', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-
     await pumpApp(tester);
 
-    expect(pageColor(tester), AppColors.pageDark);
-  });
-
-  testWidgets('has no overflow at 200% text on a 320 × 568 window', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(640, 1136);
-    tester.view.devicePixelRatio = 2;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-    await pumpApp(tester);
-
-    expect(tester.takeException(), isNull);
-    expect(find.text('Coming up'), findsOneWidget);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      AppColors.pageDark,
+    );
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {
     final semantics = tester.ensureSemantics();
+    addCards(3);
     await pumpApp(tester);
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
-    semantics.dispose();
-  });
-
-  testWidgets('marks the title as a heading', (tester) async {
-    final semantics = tester.ensureSemantics();
-    await pumpApp(tester);
-
-    expect(
-      tester.getSemantics(find.text('Coming up')),
-      matchesSemantics(label: 'Coming up', isHeader: true),
-    );
     semantics.dispose();
   });
 }

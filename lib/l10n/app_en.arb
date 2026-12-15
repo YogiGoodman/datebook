@@ -4,14 +4,6 @@
   "@appTitle": {
     "description": "The app's name, shown in the app switcher and on screens that name the app."
   },
-  "comingUpTitle": "Coming up",
-  "@comingUpTitle": {
-    "description": "Title of the home screen, which shows the next dates in order."
-  },
-  "comingUpPlaceholder": "Your dates will appear here.",
-  "@comingUpPlaceholder": {
-    "description": "Placeholder text on the home screen until the card stack is built."
-  },
   "digestLineBirthdayCount": "{names} turns {count} on {date}",
   "@digestLineBirthdayCount": {
     "description": "One line of a monthly digest: a birthday with a known age. names is one or more names, date a day and month such as 10 January.",
@@ -417,5 +409,21 @@
   "importFromContacts": "Import from Contacts",
   "@importFromContacts": {
     "description": "Second button on the empty card, which reads dates from the phone's Contacts."
+  },
+  "cardActionNext": "Next card",
+  "@cardActionNext": {
+    "description": "Screen-reader action on a card that moves to the next card."
+  },
+  "cardActionPrevious": "Previous card",
+  "@cardActionPrevious": {
+    "description": "Screen-reader action on a card that moves back to the previous card."
+  },
+  "settingsButton": "Settings",
+  "@settingsButton": {
+    "description": "Label of the settings button at the bottom left of the home screen."
+  },
+  "addButton": "Add a card",
+  "@addButton": {
+    "description": "Label of the + button at the bottom right of the home screen."
   }
 }
