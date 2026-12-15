@@ -31,6 +31,7 @@ Each of these was considered and left out of v1 (C1). Adding one needs a new spe
 - Accounts, sync or any server. Backup is the operating system's plus manual export ([D69](../docs/reference/ux-decision-log.md#decision-log)).
 - Lunar and Hindu calendar dates ([date and time guide](../docs/guides/date-and-time.md#calendars)).
 - Gift lists, budgets, sending messages or cards from the app.
+- One-off or future-dated days (such as a due date). Every day repeats each year, and a year, when known, is in the past (owner's choice, 15 December 2026).
 - More than one notification a month by default, badges or streaks (C11).
 - Purchases. When added later: one non-consumable unlock with Restore ([v1 plan](../docs/reference/v1-architecture-plan.md#decisions-from-the-pre-build-review)).
 - Languages other than English, though everything is ready for them (C9).
