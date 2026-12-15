@@ -84,6 +84,7 @@ It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVI
 | Symptom | Fix |
 |---|---|
 | `Target of URI hasn't been generated` or missing `*.g.dart` | Run the `build_runner` command above |
+| `The getter '...' isn't defined for the type 'AppLocalizations'` after pulling or switching branches | The ARB file gained keys but `lib/l10n/generated/` is stale. Run `flutter pub get` (or `flutter gen-l10n`); `tool/check.sh` does this for you. In VS Code, run **Flutter: Get Packages** if the errors stay |
 | `Removed option: --delete-conflicting-outputs` | Drop the flag; current build_runner removed it |
 | `The current Flutter SDK version is ... but ... is required` | Switch to the version pinned in `pubspec.yaml` |
 | iOS build fails after changing plugins | `cd ios && pod install --repo-update`, then rebuild |
