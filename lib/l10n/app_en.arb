@@ -501,6 +501,22 @@
   "@nameField": {
     "description": "Label of the name field in the editor."
   },
+  "nameCounter": "{count}/{max}",
+  "@nameCounter": {
+    "description": "Characters typed out of the most a name can have; shown only near the limit.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "choosePhotoAgain": "Choose another photo",
+  "@choosePhotoAgain": {
+    "description": "In the photo's action sheet: opens the system photo picker to replace the photo."
+  },
+  "removePhoto": "Remove photo",
+  "@removePhoto": {
+    "description": "In the photo's action sheet: takes the photo off the card, showing the initials again."
+  },
   "addDate": "Add the date",
   "@addDate": {
     "description": "Button in the editor that opens the date picker when no date is set yet."

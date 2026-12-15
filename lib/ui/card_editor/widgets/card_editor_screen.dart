@@ -7,11 +7,13 @@ import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/domain/models/card_draft.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
+import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/card_editor/view_models/card_editor_view_model.dart';
 import 'package:datebook/ui/card_editor/widgets/date_field.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_header.dart';
+import 'package:datebook/ui/card_editor/widgets/photo_actions.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -110,6 +112,21 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     if (!await _viewModel.choosePhoto() && mounted) _say(strings.photoFailed);
   }
 
+  /// With a photo, the choices go in the platform's action sheet (D86).
+  Future<void> _photoTapped({required bool hasPhoto}) async {
+    if (!hasPhoto) return _choosePhoto();
+    final action = await choosePhotoAction(context);
+    if (!mounted) return;
+    switch (action) {
+      case PhotoAction.replace:
+        await _choosePhoto();
+      case PhotoAction.remove:
+        _viewModel.removePhoto();
+      case null:
+        break;
+    }
+  }
+
   Future<void> _delete(CardEditorState state) async {
     final card = _preview(state);
     if (card == null) return;
@@ -187,7 +204,9 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       ]),
       circleColor: state.cardCircles.firstOrNull?.color,
       photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
-      onPhoto: single ? () => unawaited(_choosePhoto()) : null,
+      onPhoto: single
+          ? () => unawaited(_photoTapped(hasPhoto: photoPath != null))
+          : null,
       photoLabel: photoPath == null ? strings.choosePhoto : strings.changePhoto,
     );
   }
@@ -245,6 +264,23 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                         ),
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.done,
+                        maxLength: Person.maxNameLength,
+                        buildCounter:
+                            (
+                              context, {
+                              required currentLength,
+                              required isFocused,
+                              required maxLength,
+                            }) =>
+                                maxLength! - currentLength >
+                                    AppSizes.nameCounterWithin
+                                ? null
+                                : Text(
+                                    strings.nameCounter(
+                                      currentLength,
+                                      maxLength,
+                                    ),
+                                  ),
                         onChanged: _viewModel.name,
                       ),
                       const SizedBox(height: AppSpacing.m),

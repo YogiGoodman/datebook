@@ -232,6 +232,17 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     return result is Ok;
   }
 
+  /// Takes the photo off the card; its file goes when the card is saved
+  /// (story 5.4).
+  void removePhoto() => edit(
+    (draft) => draft.copyWith(
+      people: [
+        draft.people.first.copyWith(photoPath: null),
+        ...draft.people.skip(1),
+      ],
+    ),
+  );
+
   /// The sphere's largest size, at 3x.
   static const photoMaxSize = AppSizes.sphere * 3;
 

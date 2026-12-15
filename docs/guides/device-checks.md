@@ -36,7 +36,7 @@ In the terminal, `r` reloads after a code change and `q` quits.
 
 1. The empty stack shows "No dates yet" with Add a card. Tap **Add a card**.
 2. The editor rises from the bottom: Cancel on the left, "New card" in the middle, Save on the right and dimmed.
-3. Type a name. The card at the top, in its own colour, shows it under a large photo circle, as on the card itself. The card takes about a third of the screen and the **Name** field is still visible below it; the rest of the fields scroll. Save is still dimmed.
+3. Type a name. The field stops at 100 characters and shows a counter such as "90/100" only in the last 10 (D85). The card at the top, in its own colour, shows it under a large photo circle, as on the card itself. The card takes about a third of the screen and the **Name** field is still visible below it; the rest of the fields scroll. Save is still dimmed.
 4. Tap **Add the date**. iOS shows two wheels (month and day) with Done; Android shows the Material calendar. Pick a date and confirm. The card now reads "Birthday" and "Weekday · date", and the countdown ("In N days", "Today" or "Tomorrow") appears in its top left corner, as on Coming up. Add a card from inside a circle and the circle's name shows in the top right corner. Save is no longer dimmed.
 5. Tap **Save**. You feel the success haptic (phone only), the editor closes and the new card is in front.
 6. The sheet "Get one quiet note a week before each month starts" appears. Tap **Turn on**, then **Allow** in the system prompt.
@@ -72,7 +72,8 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 2. Pick a photo. It shows in the circle at once. Tap **Save**.
 3. The photo shows on the card in Coming up, and in the detail when you tap the card.
 4. Edit again, pick a different photo, then **Cancel** and **Discard**. The card still shows the first photo.
-5. On an anniversary, the circle shows both initials and isn't a button.
+5. Edit again and tap the photo. iOS shows an action sheet with **Remove photo** (red, at the top), **Choose another photo** and **Cancel**; Android shows the same choices in a sheet from the bottom. Tap **Remove photo**: the initials come back. Tap **Save**: the card shows the initials everywhere (D86).
+6. On an anniversary, the circle shows both initials and isn't a button.
 
 ## 4. Edit, move and delete (specs 006 and 007)
 

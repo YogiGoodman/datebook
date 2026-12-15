@@ -13,4 +13,7 @@ abstract class Person with _$Person {
     String? notes,
     @Default(false) bool remindDayBefore,
   }) = _Person;
+
+  /// The longest name, in characters as people read them (FR-005, D85).
+  static const maxNameLength = 100;
 }
