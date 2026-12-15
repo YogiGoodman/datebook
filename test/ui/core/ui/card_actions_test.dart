@@ -54,7 +54,7 @@ void main() {
       expect([for (final item in items) (item.child! as Text).data], labels);
       expect(
         [for (final item in items) item.onPressed != null],
-        [false, false, false, true],
+        [true, false, false, true],
       );
       final error = Theme.of(tester.element(find.text('Card')))
           .colorScheme
@@ -91,7 +91,7 @@ void main() {
       expect(actions, hasLength(4));
       expect(
         [for (final a in actions) a.onPressed != null],
-        [false, false, false, true],
+        [true, false, false, true],
       );
       expect(actions.last.isDestructiveAction, isTrue);
       for (final label in labels) {
@@ -105,26 +105,27 @@ void main() {
     });
   });
 
-  testWidgets('S2.2 the opened card has the same four, only Delete enabled', (
-    tester,
-  ) async {
-    await pumpComponent(
-      tester,
-      CardActionsRow(onSelected: chosen.add, ink: Colors.black),
-    );
+  testWidgets(
+    'S2.2 the opened card has the same four, Edit and Delete enabled',
+    (tester) async {
+      await pumpComponent(
+        tester,
+        CardActionsRow(onSelected: chosen.add, ink: Colors.black),
+      );
 
-    final buttons = tester
-        .widgetList<IconButton>(find.byType(IconButton))
-        .toList();
-    expect([for (final b in buttons) b.tooltip], labels);
-    expect(
-      [for (final b in buttons) b.onPressed != null],
-      [false, false, false, true],
-    );
+      final buttons = tester
+          .widgetList<IconButton>(find.byType(IconButton))
+          .toList();
+      expect([for (final b in buttons) b.tooltip], labels);
+      expect(
+        [for (final b in buttons) b.onPressed != null],
+        [true, false, false, true],
+      );
 
-    await tester.tap(find.byTooltip('Delete'));
-    expect(chosen, [CardAction.delete]);
-  });
+      await tester.tap(find.byTooltip('Delete'));
+      expect(chosen, [CardAction.delete]);
+    },
+  );
 
   group('S2.3 the confirmation', () {
     Future<Future<bool>> ask(

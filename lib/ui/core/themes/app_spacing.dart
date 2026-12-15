@@ -36,6 +36,16 @@ abstract final class AppSizes {
 
   /// The most of the screen's height the iOS hold menu's card preview takes.
   static const double menuPreviewFraction = 0.5;
+
+  /// The iOS date picker sheet, wheel and Done bar.
+  static const double pickerHeight = 300;
+  static const double wheelItem = 32;
+
+  /// The live card at the top of the editor.
+  static const double editorPreview = 220;
+
+  /// The narrowest the editor's card is laid out before it scales down.
+  static const double editorPreviewWidth = 360;
 }
 
 /// Window size class breakpoints in logical pixels (D15).

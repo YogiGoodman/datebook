@@ -34,7 +34,12 @@ class CardDetailScreen extends ConsumerWidget {
 
   void _onAction(BuildContext context, WidgetRef ref, CardAction action) {
     final state = ref.read(cardDetailViewModelProvider(occasionId)).value;
-    if (action != CardAction.delete || state == null) return;
+    if (state == null) return;
+    if (action == CardAction.edit) {
+      unawaited(context.push(Routes.editCard(occasionId)));
+      return;
+    }
+    if (action != CardAction.delete) return;
     final viewModel = ref.read(
       cardDetailViewModelProvider(occasionId).notifier,
     );

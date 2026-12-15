@@ -1,6 +1,17 @@
 abstract final class Routes {
   static const comingUp = '/coming-up';
   static const cardPattern = '/card/:occasionId';
+  static const newCardPath = '/card/new';
+  static const editCardPattern = '/card/:occasionId/edit';
+
+  /// The editor for a new card, optionally in a circle (spec 007 FR-001).
+  static String newCard({String? circleId}) => Uri(
+    path: newCardPath,
+    queryParameters: circleId == null ? null : {'circleId': circleId},
+  ).toString();
+
+  static String editCard(String occasionId) =>
+      '/card/${Uri.encodeComponent(occasionId)}/edit';
 
   /// A card's detail (spec 006 FR-001).
   static String card(String occasionId) =>

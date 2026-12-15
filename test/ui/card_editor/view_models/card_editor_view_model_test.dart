@@ -1,0 +1,180 @@
+import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/data/repositories/card/card_repository.dart';
+import 'package:datebook/domain/dates/date_validation.dart';
+import 'package:datebook/domain/dates/local_date.dart';
+import 'package:datebook/domain/models/card_color.dart';
+import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/ui/card_editor/view_models/card_editor_view_model.dart';
+import 'package:datebook/utils/result.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../testing/builders/builders.dart';
+import '../../../../testing/fakes/fake_app.dart';
+import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fixed_clock.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeLibrary library;
+  late ProviderContainer container;
+
+  const newCard = (occasionId: null, circleId: null);
+
+  ProviderContainer makeContainer() => ProviderContainer(
+    overrides: [
+      ...fakeAppOverrides(
+        library: library,
+        clock: FixedClock(DateTime(2027, 1, 1, 12)),
+      ),
+      todayProvider.overrideWith(
+        (ref) => Stream.value(const LocalDate(2027, 1, 1)),
+      ),
+    ],
+  );
+
+  Future<CardEditorViewModel> open(EditorTarget target) async {
+    container = makeContainer();
+    addTearDown(container.dispose);
+    final provider = cardEditorViewModelProvider(target);
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    return container.read(provider.notifier);
+  }
+
+  CardEditorState stateOf(EditorTarget target) =>
+      container.read(cardEditorViewModelProvider(target)).requireValue;
+
+  setUp(() {
+    library = FakeLibrary()
+      ..people['mum'] = aPerson(
+        id: 'mum',
+        name: 'Mum',
+      ).copyWith(notes: 'Likes tulips')
+      ..occasions['mum-birthday'] = anOccasion(id: 'mum-birthday')
+      ..occasionPeople['mum-birthday'] = ['mum'];
+  });
+
+  test('S1.3 a new card is a birthday, no year, no circle, least used '
+      'colour', () async {
+    await open(newCard);
+    final state = stateOf(newCard);
+
+    expect(state.isNew, isTrue);
+    expect(state.draft.kind, OccasionKind.birthday);
+    expect(state.draft.year, isNull);
+    expect(state.draft.circleId, isNull);
+    expect(state.draft.remindDayBefore, isFalse);
+    // Mum is peach, so the next free colour is butter (FR-003).
+    expect(state.draft.color, CardColor.butter);
+    expect(state.hasChanges, isFalse);
+  });
+
+  test('FR-001 a circle id pre-fills the circle', () async {
+    const target = (occasionId: null, circleId: 'family');
+    await open(target);
+
+    expect(stateOf(target).draft.circleId, 'family');
+  });
+
+  test('editing starts from the saved card', () async {
+    const target = (occasionId: 'mum-birthday', circleId: null);
+    await open(target);
+    final draft = stateOf(target).draft;
+
+    expect(stateOf(target).isNew, isFalse);
+    expect(draft.people.single.name, 'Mum');
+    expect((draft.month, draft.day, draft.year), (12, 10, 1966));
+    expect(draft.color, CardColor.peach);
+  });
+
+  test('a missing card is an error', () async {
+    const target = (occasionId: 'gone', circleId: null);
+    container = makeContainer();
+    addTearDown(container.dispose);
+    final provider = cardEditorViewModelProvider(target);
+    container.listen(provider, (_, _) {});
+
+    await expectLater(container.read(provider.future), throwsStateError);
+  });
+
+  test('FR-002 Save writes person, date and circle in one saveCard', () async {
+    library.circles['family'] = aCircle(id: 'family');
+    const target = (occasionId: null, circleId: 'family');
+    final viewModel = await open(target);
+    viewModel.edit(
+      (draft) => draft.copyWith(
+        people: [draft.people.single.copyWith(name: ' Sam ')],
+        month: 2,
+        day: 1,
+      ),
+    );
+    expect(stateOf(target).hasChanges, isTrue);
+
+    expect(await viewModel.save(), isA<Ok<void>>());
+
+    final occasionId = stateOf(target).draft.occasionId;
+    final personId = library.occasionPeople[occasionId]!.single;
+    expect(library.people[personId]!.name, 'Sam');
+    expect(library.occasions[occasionId]!.month, 2);
+    expect(library.circleMembers['family'], [personId]);
+  });
+
+  test('S3.1 an edit keeps the person\'s notes', () async {
+    const target = (occasionId: 'mum-birthday', circleId: null);
+    final viewModel = await open(target);
+    viewModel.edit((draft) => draft.copyWith(month: 3, day: 4));
+
+    await viewModel.save();
+
+    expect(library.occasions['mum-birthday']!.month, 3);
+    expect(library.people['mum']!.notes, 'Likes tulips');
+  });
+
+  test('29 February in a non-leap year is refused', () async {
+    final viewModel = await open(newCard);
+    viewModel.edit(
+      (draft) => draft.copyWith(
+        people: [draft.people.single.copyWith(name: 'Leap')],
+        month: 2,
+        day: 29,
+        year: 2001,
+      ),
+    );
+
+    final result = await viewModel.save();
+
+    expect(
+      result,
+      isA<Err<void>>().having(
+        (err) => err.error,
+        'error',
+        isA<InvalidOccasion>().having(
+          (error) => error.reason,
+          'reason',
+          InvalidDateReason.notALeapYear,
+        ),
+      ),
+    );
+    expect(library.occasions, hasLength(1));
+  });
+
+  test('S3.2 delete removes the date and keeps nobody else\'s', () async {
+    const target = (occasionId: 'mum-birthday', circleId: null);
+    final viewModel = await open(target);
+
+    expect(await viewModel.delete(), isTrue);
+    expect(library.occasions, isEmpty);
+  });
+
+  test('the draft does not reset when the cards change', () async {
+    final viewModel = await open(newCard);
+    viewModel.edit((draft) => draft.copyWith(month: 5, day: 6));
+    container.invalidate(cardsProvider);
+    library.changed();
+    await pumpEventQueue();
+
+    expect(stateOf(newCard).draft.month, 5);
+  });
+}

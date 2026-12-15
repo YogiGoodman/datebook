@@ -6,11 +6,11 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR A: add and edit a birthday (stories 1 and 3)
 
-- [ ] T001 `domain: add CardDraft and pickColor` with FR-003 and draft tests
-- [ ] T002 `card-editor: add the view model` (new and edit drafts, save, delete, changes)
-- [ ] T003 `routing: add the editor sheet routes` with FR-001 tests
-- [ ] T004 `card-editor: lay out the sheet` (live card, name, date and year, Save dimmed, keyboard) with story 1 tests
-- [ ] T005 `card-editor: open it from Add and Edit` (+ in Coming up, Edit in the menu and detail, saved card to the front, save haptic, discard, Delete) with story 1.1 and story 3 tests
+- [x] T001 `domain: add CardDraft and leastUsedColor` with FR-003 and draft tests
+- [x] T002 `card-editor: add the view model` (new and edit drafts, save, delete, changes)
+- [x] T003 `routing: add the editor sheet routes` with FR-001 tests
+- [x] T004 `card-editor: lay out the sheet` (live card, name, date and year, Save dimmed, keyboard) with story 1 tests
+- [x] T005 `card-editor: open it from Add and Edit` (+ in Coming up, Edit in the menu and detail, saved card to the front, save haptic, discard, Delete) with story 1.1 and story 3 tests
 
 ## PR B: kinds, people, colour and the nudge (stories 2, 5.2, 5.3)
 

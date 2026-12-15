@@ -12,7 +12,9 @@ final class CardWords {
     : _weekday = DateFormat.EEEE(dateLocale),
       _tileMonth = DateFormat.MMM(dateLocale),
       _tileDay = DateFormat.d(dateLocale),
-      _fullDate = DateFormat.MMMMEEEEd(dateLocale);
+      _fullDate = DateFormat.MMMMEEEEd(dateLocale),
+      _monthDay = DateFormat.MMMMd(dateLocale),
+      _yearMonthDay = DateFormat.yMMMMd(dateLocale);
 
   /// Messages in the app's language, dates in the device's region.
   factory CardWords.of(BuildContext context) {
@@ -26,6 +28,8 @@ final class CardWords {
   final DateFormat _tileMonth;
   final DateFormat _tileDay;
   final DateFormat _fullDate;
+  final DateFormat _monthDay;
+  final DateFormat _yearMonthDay;
 
   String countdown(int daysAway) => switch (daysAway) {
     0 => _strings.countdownToday,
@@ -104,6 +108,14 @@ final class CardWords {
       card.count != null &&
       (card.kind == OccasionKind.birthday ||
           card.kind == OccasionKind.anniversary);
+
+  /// A date as the editor shows it: "10 December", or with its year.
+  String editorDate(int month, int day, int? year) => year == null
+      ? _monthDay.format(DateTime.utc(_leapYear, month, day))
+      : _yearMonthDay.format(DateTime.utc(year, month, day));
+
+  /// Any leap year, so 29 February formats without a year.
+  static const _leapYear = 2000;
 
   /// The confirmation before deleting [card] (story 2.3).
   String deleteTitle(CardView card) =>

@@ -5,14 +5,15 @@ import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The hold menu's actions, in menu order; Delete is last (D62).
 enum CardAction { edit, addToCircle, share, delete }
 
 /// Actions whose screens exist; the rest are drawn disabled until specs
-/// 007, 010 and 013 (spec 006 FR-004).
-const enabledCardActions = {CardAction.delete};
+/// 010 and 013 (spec 006 FR-004).
+const enabledCardActions = {CardAction.edit, CardAction.delete};
 
 extension CardActionWords on CardAction {
   String label(AppLocalizations strings) => switch (this) {
@@ -184,54 +185,16 @@ class CardActionsRow extends StatelessWidget {
 }
 
 /// True when the person confirmed; nothing is deleted otherwise (C3).
-Future<bool> confirmDelete(BuildContext context, CardView card) async {
+Future<bool> confirmDelete(BuildContext context, CardView card) {
   final strings = AppLocalizations.of(context);
-  final title = Text(CardWords.of(context).deleteTitle(card));
-  final body = Text(strings.deleteCardBody);
-  final bool? confirmed;
-  if (Theme.of(context).platform == TargetPlatform.iOS) {
-    confirmed = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: title,
-        content: body,
-        actions: [
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.cancelButton),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(strings.cardActionDelete),
-          ),
-        ],
-      ),
-    );
-  } else {
-    confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: title,
-        content: body,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.cancelButton),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(strings.cardActionDelete),
-          ),
-        ],
-      ),
-    );
-  }
-  return confirmed ?? false;
+  return confirm(
+    context,
+    title: CardWords.of(context).deleteTitle(card),
+    body: strings.deleteCardBody,
+    cancelLabel: strings.cancelButton,
+    confirmLabel: strings.cardActionDelete,
+    destructive: true,
+  );
 }
 
 /// Confirms, then runs [delete]; says so briefly if it failed.

@@ -679,18 +679,19 @@ void main() {
   });
 
   group('FR-005 the bars', () {
-    testWidgets('Settings and Add sit in the bottom bar, disabled for now', (
+    testWidgets('Settings and Add sit in the bottom bar, Add enabled', (
       tester,
     ) async {
       await pumpApp(tester);
 
-      for (final label in ['Settings', 'Add a card']) {
-        final button = find.ancestor(
+      IconButton button(String label) => tester.widget<IconButton>(
+        find.ancestor(
           of: find.byTooltip(label),
           matching: find.byType(IconButton),
-        );
-        expect(tester.widget<IconButton>(button).onPressed, isNull);
-      }
+        ),
+      );
+      expect(button('Settings').onPressed, isNull);
+      expect(button('Add a card').onPressed, isNotNull);
       expect(
         tester.getCenter(find.byTooltip('Settings')).dx,
         lessThan(tester.getCenter(find.byTooltip('Add a card')).dx),
@@ -789,7 +790,9 @@ void main() {
       expect(library.occasions, hasLength(2));
     });
 
-    testWidgets('a screen reader has Delete as a card action', (tester) async {
+    testWidgets('a screen reader has Edit and Delete as card actions', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await pumpApp(tester);
       final node = tester.getSemantics(cardLabelled('Person A,'));
@@ -800,8 +803,7 @@ void main() {
         const CustomSemanticsAction(label: 'Edit'),
       );
       final ids = node.getSemanticsData().customSemanticsActionIds!;
-      expect(ids, contains(delete));
-      expect(ids, isNot(contains(edit)));
+      expect(ids, containsAll([edit, delete]));
 
       tester
           .renderObject(find.byType(PageView))
