@@ -28,6 +28,7 @@ flutter test test/domain/dates/date_rules_test.dart        # one file
 ## Rules
 
 - Work only on what a spec or task asks for (C1, C6). If a spec is unclear, stop and ask; don't guess. Mark open points `[NEEDS CLARIFICATION: ...]` in the spec.
+- Never deviate from a spec silently (C6). Before building anything that differs from the spec, its plan or a decision it cites (such as leaving out part of the card's anatomy), raise it with the owner, wait for an answer, and record the outcome in the spec or the decision log in the same change. Before opening a pull request, check the result against every part the spec names.
 - Keep layers pointing one way: `ui` → `domain` and repositories → services. `lib/domain/` core is pure Dart (C5). `test/architecture_test.dart` enforces this.
 - Never call `DateTime.now()` outside `lib/utils/clock.dart`; never add a `Duration` of days to a date (C4).
 - No hard-coded colours, sizes, durations or user-facing strings in widgets (C7, C9). Use tokens in `lib/ui/core/themes/` and `lib/l10n/app_en.arb`.
