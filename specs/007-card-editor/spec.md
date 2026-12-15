@@ -35,7 +35,8 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 **Acceptance scenarios**
 
 1. **Given** the first card ever is saved, **when** the editor closes, **then** one card explains "Get one quiet note a week before each month starts" with Turn on and Not now; Turn on shows the system prompt (D32, D35).
-2. **Given** the person chose Not now or declined, **when** later cards are saved, **then** the explanation never shows again (`notifications.explained`).
+2. **Given** the system prompt, **when** the person allows notifications, **then** reminders are rebooked at once, because iOS keeps no booking made before permission ([platform limits](../../docs/guides/date-and-time.md#platform-limits-that-shape-the-design)).
+3. **Given** the person chose Not now or declined, **when** later cards are saved, **then** the explanation never shows again (`notifications.explained`).
 
 ### Story 5: Photo, notes, nudge and colour (P2)
 

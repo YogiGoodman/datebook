@@ -27,6 +27,11 @@ void main() {
       const SystemClock(),
     );
     await service.initialize(onTap: (_) {});
+    expect(
+      await service.requestPermission(),
+      isTrue,
+      reason: 'iOS drops every booking until notifications are allowed',
+    );
     final plan = [reminder(209901, 2099), reminder(210001, 2100)];
 
     expect(

@@ -118,6 +118,7 @@ The reminder planner works in local wall-clock time only: a digest for January f
 | At most 64 pending local notifications | iOS | Never books more than 64: up to 12 digests first, then nudges, earliest first | [Apple developer forums](https://developer.apple.com/forums/thread/811171) |
 | Exact alarms denied by default | Android 14+ | Inexact `inexactAllowWhileIdle` alarms; no exact-alarm permission | [Android 14 behaviour change](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) |
 | Scheduled alarms cleared on reboot | Android | The plugin's boot receiver restores them | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) |
+| Bookings dropped without permission | iOS | Booking never asks; the plugin reports success but iOS keeps nothing until notifications are allowed, so granting permission rebooks at once (spec 007) | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) |
 | Notification text fixed at booking | iOS and Android | Text is written in full at booking and rebooked after every change | [Pre-build review](../reference/pre-build-review.md) |
 
 ## Locale and formatting
