@@ -33,6 +33,9 @@ abstract final class AppSizes {
 
   /// How far down, as a share of the height, a swipe closes the detail.
   static const double dismissFraction = 0.25;
+
+  /// The most of the screen's height the iOS hold menu's card preview takes.
+  static const double menuPreviewFraction = 0.5;
 }
 
 /// Window size class breakpoints in logical pixels (D15).

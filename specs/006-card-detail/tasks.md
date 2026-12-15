@@ -14,11 +14,11 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## PR B: options on hold (story 2)
 
-- [ ] T006 `ui: add the card actions` (`CardActionsMenu`, `CardActionsRow`, disabled actions) with story 2.1 tests and goldens
-- [ ] T007 `coming-up: hold a card for its options` with story 2.1 screen tests
-- [ ] T008 `card-detail: delete a date` (confirmation, delete, leave the detail, stack follows) with story 2.2 and 2.3 tests
+- [x] T006 `ui: add the card actions` (`CardActionsMenu`, `CardActionsRow`, disabled actions) with story 2.1 tests and goldens
+- [x] T007 `coming-up: hold a card for its options` with story 2.1 screen tests
+- [x] T008 `card-detail: delete a date` (confirmation, delete, leave the detail, stack follows) with story 2.2 and 2.3 tests
 
 ## Polish
 
-- [ ] T009 Update the design system's component table and the roadmap; 006 is marked done when T010 passes
+- [x] T009 Update the design system's component table and the roadmap; 006 is marked done when T010 passes
 - [ ] T010 Run the screen checklist on an iPhone and an Android phone, including the iOS hold-menu preview and the swipe-down feel

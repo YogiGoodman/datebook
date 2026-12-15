@@ -441,5 +441,48 @@
   "detailNotes": "Notes",
   "@detailNotes": {
     "description": "Heading of a person's notes in a card's detail."
+  },
+  "cardActionEdit": "Edit",
+  "@cardActionEdit": {
+    "description": "Card action that opens the editor. In the hold menu and the opened card."
+  },
+  "cardActionAddToCircle": "Add to circle",
+  "@cardActionAddToCircle": {
+    "description": "Card action that adds the card's people to a circle."
+  },
+  "cardActionShare": "Share",
+  "@cardActionShare": {
+    "description": "Card action that shares the card as a Datebook file."
+  },
+  "cardActionDelete": "Delete",
+  "@cardActionDelete": {
+    "description": "Card action that deletes this date after a confirmation. Shown last and in red."
+  },
+  "deleteCardTitle": "{kind, select, birthday{Delete {names}'s birthday?} anniversary{Delete {names}'s anniversary?} memorial{Delete the day in memory of {names}?} other{Delete {names}'s {label}?}}",
+  "@deleteCardTitle": {
+    "description": "Title of the confirmation before a date is deleted. names is the card's people, such as Mum or Sam & Leah; label is an other date's own name, such as Name day.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCardBody": "This can't be undone.",
+  "@deleteCardBody": {
+    "description": "Body of the confirmation before a date is deleted."
+  },
+  "cancelButton": "Cancel",
+  "@cancelButton": {
+    "description": "Button that dismisses a confirmation and changes nothing."
+  },
+  "deleteFailed": "Couldn't delete. Try again.",
+  "@deleteFailed": {
+    "description": "Shown briefly when deleting a date failed."
   }
 }
