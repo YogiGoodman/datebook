@@ -21,6 +21,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/confirm.dart';
@@ -418,7 +419,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   }
 }
 
-/// Cancel, the title and Save in one bar (HIG Sheets); the title drops
+/// Cancel, the title and Save in one bar (HIG Sheets, D96); the title drops
 /// under the buttons only when the three can't share a line.
 class _TopBar extends StatelessWidget {
   const _TopBar({
@@ -434,13 +435,15 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final cancel = TextButton(
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final cancel = BarCloseButton(
+      label: strings.cancelButton,
       onPressed: onCancel,
-      child: Text(strings.cancelButton),
     );
-    final save = Opacity(
-      opacity: onSave == null ? AppColors.dimmedAlpha : 1,
-      child: TextButton(onPressed: onSave, child: Text(strings.saveButton)),
+    final save = BarSaveButton(
+      label: strings.saveButton,
+      onPressed: onSave,
+      dimmedAlpha: AppColors.dimmedAlpha,
     );
     final heading = Semantics(
       header: true,
@@ -458,13 +461,14 @@ class _TopBar extends StatelessWidget {
           final direction = Directionality.of(context);
           final base = DefaultTextStyle.of(context).style;
           final button = base.merge(Theme.of(context).textTheme.labelLarge);
-          // Each button is its label plus its padding on both sides.
-          double buttonWidth(String label) =>
-              lineWidth(label, button, scaler, direction) + AppSpacing.l;
-          final side = max(
-            buttonWidth(strings.cancelButton),
-            buttonWidth(strings.saveButton),
-          );
+          // A word button is its label plus its padding on both sides.
+          final side = ios
+              ? AppSizes.minTarget
+              : max(
+                  AppSizes.minTarget,
+                  lineWidth(strings.saveButton, button, scaler, direction) +
+                      AppSpacing.l,
+                );
           final titleWidth = lineWidth(
             title,
             base.merge(AppText.of(context).sheetTitle),

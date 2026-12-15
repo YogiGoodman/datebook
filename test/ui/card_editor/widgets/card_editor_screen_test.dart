@@ -12,6 +12,7 @@ import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
@@ -168,9 +169,12 @@ Future<void> nameAndDate(WidgetTester tester, String name) async {
 }
 
 Future<void> save(WidgetTester tester) async {
-  await tester.tap(find.text('Save'));
+  await tester.tap(find.byType(BarSaveButton));
   await tester.pumpAndSettle();
 }
+
+/// The editor's Cancel, the ✕ on either platform (D96).
+Finder get cancelButton => find.byType(BarCloseButton);
 
 Finder get nameField => find.widgetWithText(TextField, 'Name');
 
@@ -376,6 +380,48 @@ void main() {
       expect(find.byType(CardEditorScreen), findsNothing);
       expect(dotsLabel(tester), 'Card 1 of 1');
       semantics.dispose();
+    });
+  });
+
+  group('FR-012 bar buttons (D96)', () {
+    testWidgets('iOS: ✕ Cancel and a prominent ✓ Save, dimmed until ready', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      expect(inEditor(find.text('Cancel')), findsNothing);
+      expect(inEditor(find.text('Save')), findsNothing);
+      expect(inEditor(find.byIcon(CupertinoIcons.xmark)), findsOneWidget);
+      final check = inEditor(find.byIcon(CupertinoIcons.checkmark));
+      expect(
+        find.ancestor(of: check, matching: find.byType(IconButton)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Opacity>(
+              find.ancestor(of: check, matching: find.byType(Opacity)).first,
+            )
+            .opacity,
+        AppColors.dimmedAlpha,
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Save')),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+      expect(find.bySemanticsLabel('Cancel'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Android: a close icon and the word Save', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(inEditor(find.byTooltip('Cancel')), findsOneWidget);
+      expect(inEditor(find.byIcon(Icons.close)), findsOneWidget);
+      expect(inEditor(find.widgetWithText(TextButton, 'Save')), findsOneWidget);
     });
   });
 
@@ -685,7 +731,7 @@ void main() {
       await tester.enterText(nameField, 'Sam');
       await tester.pump();
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(cancelButton);
       await tester.pumpAndSettle();
 
       expect(find.byType(CupertinoActionSheet), findsOneWidget);
@@ -849,7 +895,7 @@ void main() {
       photos.next = 'mum.jpg';
       await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(cancelButton);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
@@ -1121,7 +1167,7 @@ void main() {
       await openNew(tester);
 
       final title = tester.getCenter(find.text('New card'));
-      expect(tester.getCenter(find.text('Cancel')).dy, closeTo(title.dy, 1));
+      expect(tester.getCenter(cancelButton).dy, closeTo(title.dy, 1));
       expect(tester.getCenter(find.text('Save')).dy, closeTo(title.dy, 1));
     });
 
@@ -1133,7 +1179,7 @@ void main() {
 
       expect(
         tester.getTopLeft(find.text('New card')).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Cancel')).dy),
+        greaterThanOrEqualTo(tester.getBottomLeft(cancelButton).dy),
       );
       expect(tester.takeException(), isNull);
     });
@@ -1315,7 +1361,7 @@ void main() {
       await pumpApp(tester);
       await openNew(tester);
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(cancelButton);
       await tester.pumpAndSettle();
 
       expect(find.byType(CardEditorScreen), findsNothing);
@@ -1327,14 +1373,14 @@ void main() {
       await tester.enterText(nameField, 'Mum');
       await tester.pump();
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(cancelButton);
       await tester.pumpAndSettle();
       expect(find.text('Discard your changes?'), findsOneWidget);
       await tester.tap(find.text('Keep editing'));
       await tester.pumpAndSettle();
       expect(find.byType(CardEditorScreen), findsOneWidget);
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(cancelButton);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
