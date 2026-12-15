@@ -34,9 +34,12 @@ class DateTile extends StatelessWidget {
           children: [
             Text(
               month,
-              style: AppTypography.dateTileMonth.copyWith(color: ink),
+              style: AppText.of(context).dateTileMonth.copyWith(color: ink),
             ),
-            Text(day, style: AppTypography.dateTileDay.copyWith(color: ink)),
+            Text(
+              day,
+              style: AppText.of(context).dateTileDay.copyWith(color: ink),
+            ),
           ],
         ),
       ),

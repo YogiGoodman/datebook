@@ -31,7 +31,7 @@ class CircleMarkLabel extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: AppTypography.cardDetail.copyWith(color: ink),
+            style: AppText.of(context).cardDetail.copyWith(color: ink),
           ),
         ),
       ],

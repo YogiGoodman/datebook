@@ -449,7 +449,7 @@ class _TopBar extends StatelessWidget {
       child: Text(
         title,
         textAlign: TextAlign.center,
-        style: AppTypography.sheetTitle,
+        style: AppText.of(context).sheetTitle,
       ),
     );
     return Padding(
@@ -469,7 +469,7 @@ class _TopBar extends StatelessWidget {
           );
           final titleWidth = lineWidth(
             title,
-            base.merge(AppTypography.sheetTitle),
+            base.merge(AppText.of(context).sheetTitle),
             scaler,
             direction,
           );

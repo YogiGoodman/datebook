@@ -29,7 +29,7 @@ Future<void> pumpComponent(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   final theme = brightness == Brightness.dark
       ? AppTheme.dark(platform: platform)
-      : AppTheme.light();
+      : AppTheme.light(platform: platform);
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,

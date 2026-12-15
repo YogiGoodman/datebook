@@ -62,7 +62,7 @@ class DateCard extends StatelessWidget {
         Expanded(
           child: Text(
             words.countdown(card.daysAway),
-            style: AppTypography.cardDetail.copyWith(color: ink),
+            style: AppText.of(context).cardDetail.copyWith(color: ink),
           ),
         ),
         if (circleLabel != null)
@@ -86,7 +86,7 @@ class DateCard extends StatelessWidget {
     final names = words.names(card);
     // Measured as drawn, so merged with the inherited style.
     final nameStyle = DefaultTextStyle.of(context).style
-        .merge(AppTypography.cardName)
+        .merge(AppText.of(context).cardName)
         .copyWith(color: ink);
     final footer = Row(
       children: [
@@ -103,11 +103,12 @@ class DateCard extends StatelessWidget {
             children: [
               Text(
                 words.meaning(card),
-                style: AppTypography.cardMeaning.copyWith(color: ink),
+                style: AppText.of(context).cardMeaning.copyWith(color: ink),
               ),
               Text(
                 words.detail(card),
-                style: AppTypography.cardDetail.copyWith(color: secondary),
+                style: AppText.of(context).cardDetail
+                    .copyWith(color: secondary),
               ),
             ],
           ),

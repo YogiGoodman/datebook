@@ -169,13 +169,14 @@ class _Header extends StatelessWidget {
                   child: FittedName(
                     words.names(card),
                     style: DefaultTextStyle.of(context).style
-                        .merge(AppTypography.screenTitle)
+                        .merge(AppText.of(context).screenTitle)
                         .copyWith(color: palette.ink),
                   ),
                 ),
                 Text(
                   words.meaning(card),
-                  style: AppTypography.cardMeaning.copyWith(color: palette.ink),
+                  style: AppText.of(context).cardMeaning
+                      .copyWith(color: palette.ink),
                 ),
               ],
             ),
@@ -217,13 +218,14 @@ class _Body extends StatelessWidget {
             if (several)
               Text(
                 name,
-                style: AppTypography.cardDetail.copyWith(color: palette.ink),
+                style: AppText.of(context).cardDetail
+                    .copyWith(color: palette.ink),
               ),
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.m),
               child: Text(
                 notes,
-                style: AppTypography.body.copyWith(color: palette.ink),
+                style: AppText.of(context).body.copyWith(color: palette.ink),
               ),
             ),
           ],
@@ -244,7 +246,10 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: AppSpacing.s),
     child: Semantics(
       header: true,
-      child: Text(text, style: AppTypography.cardDetail.copyWith(color: color)),
+      child: Text(
+        text,
+        style: AppText.of(context).cardDetail.copyWith(color: color),
+      ),
     ),
   );
 }
@@ -279,15 +284,13 @@ class _DateRow extends StatelessWidget {
                 children: [
                   Text(
                     words.meaning(card),
-                    style: AppTypography.cardMeaning.copyWith(
-                      color: palette.ink,
-                    ),
+                    style: AppText.of(context).cardMeaning
+                        .copyWith(color: palette.ink),
                   ),
                   Text(
                     '${words.countdown(card.daysAway)} · ${words.detail(card)}',
-                    style: AppTypography.cardDetail.copyWith(
-                      color: palette.secondary,
-                    ),
+                    style: AppText.of(context).cardDetail
+                        .copyWith(color: palette.secondary),
                   ),
                 ],
               ),
