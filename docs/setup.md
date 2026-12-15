@@ -61,7 +61,13 @@ It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVI
 
 ## Running on your own devices
 
-- **iPhone or iPad.** Run `flutter build ios --config-only` once, then open `ios/Runner.xcworkspace` in Xcode (the workspace, not `Runner.xcodeproj`, which leaves out the plugins), pick your team under Signing & Capabilities, then `flutter run -d <device>`.
+- **iPhone or iPad.** The first time:
+  1. Connect it by cable, unlock it and tap **Trust** on the prompt.
+  2. Run `flutter build ios --config-only`, then open `ios/Runner.xcworkspace` in Xcode (the workspace, not `Runner.xcodeproj`, which leaves out the plugins) and pick your team under Signing & Capabilities. A free personal team works for your own phone.
+  3. On the phone, turn on **Settings › Privacy & Security › Developer Mode** (it shows once Xcode has seen the phone) and restart when asked.
+  4. Run `flutter run -d <device>`. With a free team, the first launch is refused until you trust yourself in **Settings › General › VPN & Device Management**.
+
+  For device checks, use `flutter run --release -d <device>`: a debug build only starts while attached to `flutter run`, and its animations aren't representative.
 - **Android phone.** Turn on developer options and USB debugging, then `flutter run -d <device>`. GrapheneOS works like any Android phone.
 - **Mac.** Runs the iPad app ("Designed for iPad") from Xcode's run destination list. There is no separate macOS target.
 
@@ -97,4 +103,7 @@ Before a spec is marked done, run the [device checks](guides/device-checks.md) o
 | `No supported devices found with name or id matching ...` | Use a name or id from `flutter devices`, not from `flutter emulators` |
 | The reminders integration test finds nothing pending on iOS | Notifications were never allowed: tap Allow on the prompt, or delete Datebook from the simulator if Don't Allow was tapped, then run again |
 | Xcode can't find plugin modules | You opened `Runner.xcodeproj`; open `ios/Runner.xcworkspace` instead |
+| "Developer Mode disabled" or the phone isn't listed in `flutter devices` | Turn on Developer Mode in Settings › Privacy & Security on the phone, restart it, unlock it and trust the Mac |
+| "Untrusted Developer" or the app won't open the first time | Trust your team in Settings › General › VPN & Device Management on the phone |
+| The app on the iPhone closes or won't start once the cable is out | It's a debug build; run `flutter run --release -d <device>` |
 | Notifications never appear on Android | Notifications are off until the app asks after your first card; check the app's notification settings |

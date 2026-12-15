@@ -142,6 +142,27 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('S1.2 the card shrinking back keeps its text styles', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Mid-flight the card draws in the overlay; without a Material there,
+      // Flutter marks its text with yellow underlines.
+      for (final text in tester.elementList(find.text('Mum'))) {
+        expect(
+          DefaultTextStyle.of(text).style.decoration,
+          isNot(TextDecoration.underline),
+        );
+      }
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('S1.2 Close is a labelled button on the right on iOS', (
       tester,
     ) async {

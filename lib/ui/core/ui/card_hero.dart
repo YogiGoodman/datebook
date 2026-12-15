@@ -14,6 +14,8 @@ class CardHero extends StatelessWidget {
     tag: ('card', occasionId),
     curve: AppMotion.expandCurve,
     createRectTween: (begin, end) => RectTween(begin: begin, end: end),
-    child: child,
+    // In flight the card draws in the overlay, outside any Material, so it
+    // brings one for its text styles.
+    child: Material(type: MaterialType.transparency, child: child),
   );
 }

@@ -98,7 +98,12 @@ class _CardActionsMenuState extends State<CardActionsMenu> {
         builder: (context, animation) => AnimatedBuilder(
           animation: animation,
           builder: (context, _) {
-            final child = widget.builder(context, lifted: animation.value > 0);
+            // The lifted card draws in the menu's overlay, outside any
+            // Material, so it needs one for its text styles.
+            final child = Material(
+              type: MaterialType.transparency,
+              child: widget.builder(context, lifted: animation.value > 0),
+            );
             final rest = _restSize;
             if (animation.value < CupertinoContextMenu.animationOpensAt ||
                 rest == null) {

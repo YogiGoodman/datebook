@@ -21,7 +21,7 @@ xcrun simctl uninstall booted com.yogigoodman.datebook    # iOS simulator
 adb -s <android> uninstall com.yogigoodman.datebook       # Android
 ```
 
-On a physical iPhone, delete the app from the Home Screen instead.
+On a physical iPhone, delete the app from the Home Screen instead. A phone used for the first time needs the steps in [running on your own devices](../setup.md#running-on-your-own-devices).
 
 Run the app, one platform at a time:
 
@@ -30,7 +30,7 @@ flutter run -d <ios>
 flutter run -d <android>
 ```
 
-In the terminal, `r` reloads after a code change and `q` quits.
+In the terminal, `r` reloads after a code change and `q` quits. On a physical phone, add `--release` (`flutter run --release -d <ios>`): the app then keeps working with the cable out, and motion looks as it will for people.
 
 ## 1. First card and the notifications sheet (specs 007 and 004)
 
