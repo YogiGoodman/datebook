@@ -6,17 +6,17 @@ The card looks the same on every platform. Everything the operating system owns 
 
 ## Colour
 
-`AppColors` holds the page and ink colours. `CardPalette` holds the seven card colour pairs; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log)).
+`AppColors` holds the page and ink colours. `CardPalette` holds the seven card colour pairs; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88).
 
 | Name | Light card | Light ink | Dark card | Dark ink |
 |---|---|---|---|---|
-| `peach` | `#F7D0AE` | `#4A2310` | `#5A3320` | `#FBE3D2` |
-| `butter` | `#F3E1B3` | `#3E2C06` | `#4E3F17` | `#F8EDCB` |
-| `sage` | `#CFE5CC` | `#1C3A1A` | `#26402A` | `#DDEFD9` |
-| `mint` | `#CBE6E3` | `#0F3532` | `#1E4441` | `#D6F0EC` |
-| `sky` | `#C9DBF2` | `#16304F` | `#233A5C` | `#DCE8F8` |
-| `lilac` | `#E1D3F1` | `#30184F` | `#3B2A57` | `#EAE0F7` |
-| `rose` | `#F4D3DE` | `#4A1528` | `#5A2638` | `#F9E0E8` |
+| `peach` | `#F7D0AE` | `#4A2310` | `#723310` | `#FBE3D2` |
+| `butter` | `#F3E1B3` | `#3E2C06` | `#5F4600` | `#F8EDCB` |
+| `sage` | `#CFE5CC` | `#1C3A1A` | `#214D2A` | `#DDEFD9` |
+| `mint` | `#CBE6E3` | `#0F3532` | `#01514D` | `#D6F0EC` |
+| `sky` | `#C9DBF2` | `#16304F` | `#1C4279` | `#DCE8F8` |
+| `lilac` | `#E1D3F1` | `#30184F` | `#482974` | `#EAE0F7` |
+| `rose` | `#F4D3DE` | `#4A1528` | `#731D40` | `#F9E0E8` |
 
 Rules:
 
