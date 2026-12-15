@@ -47,13 +47,14 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
     final today = await ref.watch(todayProvider.future);
     final cards = await ref.watch(cardsProvider.future);
     final circles = await ref.watch(circlesByPersonProvider.future);
+    final photos = await ref.watch(photosDirectoryProvider.future);
     final seen = await ref
         .read(settingsRepositoryProvider)
         .readFlag(SettingsFlag.pagingSeen);
     return ComingUpState(
       cards: [
         for (final entry in upcoming(cards, today))
-          CardView.from(entry, circles),
+          CardView.from(entry, circles, photosDirectory: photos),
       ],
       today: today,
       hintPending: !seen,

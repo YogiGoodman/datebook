@@ -42,6 +42,7 @@ class CardDetailViewModel extends AsyncNotifier<CardDetailState?> {
     final today = await ref.watch(todayProvider.future);
     final cards = await ref.watch(cardsProvider.future);
     final circles = await ref.watch(circlesByPersonProvider.future);
+    final photos = await ref.watch(photosDirectoryProvider.future);
     final entries = upcoming(cards, today);
     final opened = entries
         .where((entry) => entry.card.occasion.id == occasionId)
@@ -55,9 +56,10 @@ class CardDetailViewModel extends AsyncNotifier<CardDetailState?> {
           entry.card.people.any((person) => ids.contains(person.id)),
     );
     return CardDetailState(
-      card: CardView.from(opened, circles),
+      card: CardView.from(opened, circles, photosDirectory: photos),
       dates: [
-        for (final entry in [opened, ...others]) CardView.from(entry, circles),
+        for (final entry in [opened, ...others])
+          CardView.from(entry, circles, photosDirectory: photos),
       ],
       notes: [
         for (final person in people)

@@ -42,7 +42,7 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 
 **Acceptance scenarios**
 
-1. **Given** the sphere, **when** tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x and saved in the app's photos folder.
+1. **Given** Choose a photo under the card, **when** tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x and saved in the app's photos folder.
 2. **Given** the day-before toggle, **when** turned on, **then** the person's `remindDayBefore` is saved and a nudge is booked.
 3. **Given** the colour swatches, **when** one is tapped, **then** the card preview changes colour live.
 

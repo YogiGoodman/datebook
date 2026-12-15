@@ -65,6 +65,8 @@ It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVI
 - **Android phone.** Turn on developer options and USB debugging, then `flutter run -d <device>`. GrapheneOS works like any Android phone.
 - **Mac.** Runs the iPad app ("Designed for iPad") from Xcode's run destination list. There is no separate macOS target.
 
+Permission strings shown by the system live in `ios/Runner/Info.plist`. Today there is one, `NSPhotoLibraryUsageDescription`, which App Store review requires for the photo picker even though Datebook never asks for library access ([A21](architecture/decisions.md#a21-image_picker-for-peoples-photos)). Android's photo picker needs no permission.
+
 `flutter devices` lists what's connected.
 
 ## Changing the database

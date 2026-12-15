@@ -3,6 +3,7 @@ import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/domain/models/person.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'card_view.freezed.dart';
@@ -26,13 +27,17 @@ abstract class CardView with _$CardView {
     required List<CircleMark> circles,
     int? count,
     String? label,
+
+    /// The photo's absolute path; only a card for one person has one.
+    String? photo,
   }) = _CardView;
 
   /// The circles of all the card's people, each once, in circle order.
   factory CardView.from(
     Upcoming entry,
-    Map<String, List<Circle>> circlesByPerson,
-  ) {
+    Map<String, List<Circle>> circlesByPerson, {
+    String? photosDirectory,
+  }) {
     final Upcoming(:card, :on, :daysAway, :count) = entry;
     final circles = <String, Circle>{
       for (final person in card.people)
@@ -52,6 +57,10 @@ abstract class CardView with _$CardView {
       ],
       count: count,
       label: card.occasion.label,
+      photo: switch ((card.people, photosDirectory)) {
+        ([Person(:final photoPath?)], final folder?) => '$folder/$photoPath',
+        _ => null,
+      },
     );
   }
 }
