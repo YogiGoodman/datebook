@@ -68,6 +68,7 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 - **FR-010**: On iOS, text MUST use Apple's tracking for its size, except a style that sets its own (D93).
 - **FR-011**: The editor's rows MUST follow D95: placeholders inside text fields on iOS, a leading icon on each non-text row, Remind me the day before in the date group, a centred red Delete with no icon, and a Circle row only once a circle exists.
 - **FR-012**: The editor's bar MUST follow D96: on iOS Cancel is the ✕ symbol and Save the ✓ symbol in the prominent style, dimmed until the card can be saved; on Android a close icon and the word Save. Each keeps its spoken name.
+- **FR-013**: The editor MUST follow D97: ✕ and ✓ on 44pt containers with 20pt semibold symbols on iOS, tonal and filled buttons on Android; an icon on every row of the first group, including text fields; 20pt row icons; rows at least 52pt tall on iOS; groups 24pt apart.
 
 ## Decided at the device check (15 December 2026)
 
