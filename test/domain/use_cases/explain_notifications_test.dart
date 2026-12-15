@@ -39,6 +39,13 @@ void main() {
     expect(notifications.permissionRequests, 1);
     expect(rebooks, 1);
     expect(library.settings[SettingsFlag.notificationsExplained.key], 'true');
+    expect(library.settings[SettingsFlag.notificationsAsked.key], 'true');
+  });
+
+  test('spec 009: Not now leaves the system prompt unasked', () async {
+    await explain.answer(turnOn: false);
+
+    expect(library.settings[SettingsFlag.notificationsAsked.key], isNull);
   });
 
   test('S4.3 declining in the system prompt books nothing', () async {

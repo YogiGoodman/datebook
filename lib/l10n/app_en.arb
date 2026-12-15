@@ -548,7 +548,7 @@
   },
   "saveFailed": "Couldn't save. Try again.",
   "@saveFailed": {
-    "description": "Shown briefly when saving a card failed."
+    "description": "Shown briefly when saving a card or a setting failed."
   },
   "discardTitle": "Discard your changes?",
   "@discardTitle": {
@@ -650,5 +650,53 @@
         "type": "String"
       }
     }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings sheet."
+  },
+  "digestSwitch": "Monthly digest",
+  "@digestSwitch": {
+    "description": "Switch in Settings that turns the monthly digest notification on or off."
+  },
+  "digestLine": "A week before each month with dates",
+  "@digestLine": {
+    "description": "Line under the Monthly digest switch: when the digest arrives."
+  },
+  "digestTime": "Time",
+  "@digestTime": {
+    "description": "Row in Settings with the time the digest arrives."
+  },
+  "digestOffTitle": "Monthly digest is off",
+  "@digestOffTitle": {
+    "description": "Settings, when notifications are turned off for Datebook in the system."
+  },
+  "digestOffLine": "Notifications are off for Datebook.",
+  "@digestOffLine": {
+    "description": "Line under Monthly digest is off."
+  },
+  "turnOnNotifications": "Turn on notifications",
+  "@turnOnNotifications": {
+    "description": "Button in Settings that asks for notifications, or opens the system's notification settings for Datebook."
+  },
+  "exportRow": "Export",
+  "@exportRow": {
+    "description": "Row in Settings that opens export."
+  },
+  "backupLine": "Your phone's own backup already includes Datebook. Export makes a copy you can keep anywhere.",
+  "@backupLine": {
+    "description": "Line under the Export row."
+  },
+  "versionRow": "Version",
+  "@versionRow": {
+    "description": "Row in Settings with the app's version number."
+  },
+  "privacyLine": "Nothing leaves your phone.",
+  "@privacyLine": {
+    "description": "Line under the About group in Settings."
+  },
+  "licencesRow": "Open-source licences",
+  "@licencesRow": {
+    "description": "Row in Settings that opens the licences of the open-source software Datebook uses."
   }
 }

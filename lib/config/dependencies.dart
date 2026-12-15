@@ -8,9 +8,12 @@ import 'package:datebook/data/repositories/circle/circle_repository_drift.dart';
 import 'package:datebook/data/repositories/photos/photo_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
+import 'package:datebook/data/services/app_info/app_info_service.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
 import 'package:datebook/data/services/photos/photo_picker.dart';
+import 'package:datebook/data/services/system_settings/system_settings_service.dart';
+import 'package:datebook/data/services/system_settings/system_settings_service_local.dart';
 import 'package:datebook/data/services/time_zone/time_zone_service.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/circle.dart';
@@ -18,6 +21,7 @@ import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/reminders/reminder_copy.dart';
 import 'package:datebook/domain/use_cases/explain_notifications.dart';
 import 'package:datebook/domain/use_cases/rebook_reminders.dart';
+import 'package:datebook/domain/use_cases/turn_on_notifications.dart';
 import 'package:datebook/domain/use_cases/watch_today.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/ui/core/localization/reminder_copy_l10n.dart';
@@ -130,6 +134,32 @@ final explainNotificationsProvider = Provider<ExplainNotifications>(
     notifications: ref.watch(notificationServiceProvider),
     rebook: () => ref.read(rebookRemindersProvider)(),
   ),
+);
+
+final systemSettingsServiceProvider = Provider<SystemSettingsService>(
+  (ref) => const SystemSettingsServiceLocal(),
+);
+
+final turnOnNotificationsProvider = Provider<TurnOnNotifications>(
+  (ref) => TurnOnNotifications(
+    settings: ref.watch(settingsRepositoryProvider),
+    notifications: ref.watch(notificationServiceProvider),
+    systemSettings: ref.watch(systemSettingsServiceProvider),
+    rebook: () => ref.read(rebookRemindersProvider)(),
+  ),
+);
+
+final reminderSettingsProvider = StreamProvider(
+  (ref) => ref.watch(settingsRepositoryProvider).watchReminderSettings(),
+);
+
+final appInfoServiceProvider = Provider<AppInfoService>(
+  (ref) => const AppInfoServiceLocal(),
+);
+
+/// Read once: the version can't change while the app runs.
+final appVersionProvider = FutureProvider<String>(
+  (ref) => ref.watch(appInfoServiceProvider).version(),
 );
 
 /// Opens the route of a tapped notification, then rebooks now, on every

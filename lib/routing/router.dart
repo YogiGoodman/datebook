@@ -2,8 +2,9 @@ import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/card_detail/widgets/detail_transition.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
-import 'package:datebook/ui/card_editor/widgets/sheet_transition.dart';
 import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
+import 'package:datebook/ui/core/ui/sheet_transition.dart';
+import 'package:datebook/ui/settings/widgets/settings_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,6 +17,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.comingUp,
         builder: (context, state) => ComingUpScreen(
           focus: ComingUpFocus.parse(state.uri.queryParameters),
+        ),
+      ),
+      GoRoute(
+        path: Routes.settings,
+        pageBuilder: (context, state) => sheetPage(
+          context,
+          key: state.pageKey,
+          child: const SettingsScreen(),
         ),
       ),
       // Before the detail, whose pattern would also match `new`.
