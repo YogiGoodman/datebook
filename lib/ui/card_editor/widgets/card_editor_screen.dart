@@ -138,7 +138,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final entry = upcoming([
       OccasionCard(occasion: draft.toOccasion(), people: people),
     ], state.today).single;
-    return CardView.from(entry, const {});
+    return CardView.from(entry, state.draftCircles);
   }
 
   /// The card as it will be saved: its colour, photo, name, and what the
@@ -155,6 +155,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final photoPath = single ? draft.people.first.photoPath : null;
     final (month, day) = (draft.month, draft.day);
     final List<String> lines;
+    var countdown = '';
     if (month == null || day == null) {
       lines = [
         if (draft.kind == OccasionKind.other)
@@ -164,6 +165,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       ];
     } else {
       final card = _preview(state)!;
+      countdown = words.countdown(card.daysAway);
       lines = [
         words.meaning(card),
         strings.editorWhen(
@@ -177,6 +179,12 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       initials: CardWords.initials(names),
       color: draft.color,
       lines: lines,
+      countdown: countdown,
+      circle: words.circlesLabel([
+        for (final circle in state.cardCircles)
+          CircleMark(name: circle.name, color: circle.color),
+      ]),
+      circleColor: state.cardCircles.firstOrNull?.color,
       photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
       onPhoto: single ? () => unawaited(_choosePhoto()) : null,
       photoLabel: photoPath == null ? strings.choosePhoto : strings.changePhoto,

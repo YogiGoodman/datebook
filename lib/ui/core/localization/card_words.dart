@@ -61,7 +61,10 @@ final class CardWords {
   String tileDay(LocalDate on) => _tileDay.format(_utc(on));
 
   /// Null when the card's people are in no circle (D61).
-  String? circleLabel(CardView card) => switch (card.circles) {
+  String? circleLabel(CardView card) => circlesLabel(card.circles);
+
+  /// "Family", or "Family +2"; null for none.
+  String? circlesLabel(List<CircleMark> circles) => switch (circles) {
     [] => null,
     [final only] => only.name,
     [final first, ...final more] => _strings.circleMarkMore(

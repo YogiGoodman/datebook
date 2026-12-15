@@ -5,6 +5,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
+import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,9 @@ class EditorHeader extends StatelessWidget {
     required this.initials,
     required this.color,
     required this.lines,
+    this.countdown = '',
+    this.circle,
+    this.circleColor,
     this.photo,
     this.onPhoto,
     this.photoLabel,
@@ -29,6 +33,13 @@ class EditorHeader extends StatelessWidget {
 
   /// What the date means, then when it is; either may be empty.
   final List<String> lines;
+
+  /// How far away the date is, top left as on the card; empty without one.
+  final String countdown;
+
+  /// The circle mark, top right as on the card; null in none.
+  final String? circle;
+  final CardColor? circleColor;
   final String? photo;
 
   /// Null when the card can't have a photo, such as an anniversary.
@@ -121,22 +132,51 @@ class EditorHeader extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.l),
-            child: sideBySide
-                ? Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (countdown.isNotEmpty || circle != null) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          countdown,
+                          style: AppTypography.cardDetail.copyWith(color: ink),
+                        ),
+                      ),
+                      if (circle case final circle?)
+                        Flexible(
+                          child: CircleMarkLabel(
+                            label: circle,
+                            dot: CardPalette.of(circleColor ?? color)
+                                .sphere(brightness)
+                                .first,
+                            ink: ink,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                ],
+                if (sideBySide)
+                  Row(
                     children: [
                       sphere,
                       const SizedBox(width: AppSpacing.m),
                       Expanded(child: text),
                     ],
                   )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                else
+                  Column(
                     children: [
                       sphere,
                       const SizedBox(height: AppSpacing.m),
                       text,
                     ],
                   ),
+              ],
+            ),
           ),
         ),
       ),
