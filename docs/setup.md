@@ -45,6 +45,20 @@ TZ=Pacific/Kiritimati flutter test   # CI also runs UTC and America/Los_Angeles
 
 Tests in `integration_test/` need a running device or simulator: `flutter test integration_test -d <device>`, where `<device>` is a name or id from `flutter devices`, such as `-d iPhone` or `-d emulator-5554`. Ids from `flutter emulators` (such as `apple_ios_simulator`) only launch an emulator; start it with `flutter emulators --launch <id>` first. The reminders test asks for notification permission the first time: tap Allow on the device. If you tapped Don't Allow earlier, turn notifications on for Datebook in Settings, or delete the app and run again.
 
+## After every merge
+
+`tool/check.sh` brings your clone up to date and runs everything: it pulls `main`, gets packages, regenerates code, runs the CI checks, then the device tests on the iOS simulator and the Android emulator, starting either one if it isn't running.
+
+```sh
+tool/check.sh                 # everything, about five minutes
+tool/check.sh --no-devices    # only the CI checks
+tool/check.sh --ios           # CI checks and the iOS simulator
+tool/check.sh --android       # CI checks and the Android emulator
+flutter run -d iPhone         # then look at the app (or -d emulator-5554)
+```
+
+It uses `iPhone` and `emulator-5554` by default; set `IOS_DEVICE`, `ANDROID_DEVICE` or `ANDROID_EMULATOR` (an id from `flutter emulators`) to use others. It stops at the first failure, so the last lines show what broke.
+
 ## Running on your own devices
 
 - **iPhone or iPad.** Run `flutter build ios --config-only` once, then open `ios/Runner.xcworkspace` in Xcode (the workspace, not `Runner.xcodeproj`, which leaves out the plugins), pick your team under Signing & Capabilities, then `flutter run -d <device>`.

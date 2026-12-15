@@ -24,6 +24,7 @@ datebook/
 ├── test/                      Unit and widget tests, mirroring lib/
 ├── testing/                   Fakes and builders shared by test/ and integration_test/
 ├── integration_test/          Runs on real devices and simulators
+├── tool/                      Scripts for contributors, such as check.sh (setup, after every merge)
 ├── drift_schemas/             One JSON snapshot per database schema version
 ├── android/
 └── ios/

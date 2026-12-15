@@ -33,7 +33,7 @@ Spec: 004-reminders FR-006
   - `Fixes: 1a2b3c4d5e6f ("dates: compute next occurrence (#9)")` names the commit that introduced a bug, with at least 12 characters of its hash.
   - `Refs: #12` for an issue.
 
-Areas are the top-level part of the code or docs a change touches: `constitution`, `docs`, `specs`, `dates`, `reminders`, `domain`, `db`, `data`, `ui`, `coming-up`, `card-editor`, `circles`, `import`, `export`, `settings`, `l10n`, `ios`, `android`, `build`, `ci`, `deps`. Add a new area to this list when a new feature folder appears. A pull request that builds a whole spec uses the spec's main area, such as `build:` for spec 001 or `reminders:` for spec 004.
+Areas are the top-level part of the code or docs a change touches: `constitution`, `docs`, `specs`, `dates`, `reminders`, `domain`, `db`, `data`, `ui`, `coming-up`, `card-editor`, `circles`, `import`, `export`, `settings`, `l10n`, `ios`, `android`, `build`, `ci`, `deps`, `tool`. Add a new area to this list when a new feature folder appears. A pull request that builds a whole spec uses the spec's main area, such as `build:` for spec 001 or `reminders:` for spec 004.
 
 ## Pull requests
 
