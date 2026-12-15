@@ -6,6 +6,22 @@ import 'package:material_ui/material_ui.dart';
 bool _ios(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.iOS;
 
+/// A row's leading icon, from each platform's own set (D95).
+typedef RowIcon = ({IconData ios, IconData android});
+
+Widget? _leading(BuildContext context, RowIcon? icon) => icon == null
+    ? null
+    : Icon(
+        _ios(context) ? icon.ios : icon.android,
+        color: FormColors.secondary(context),
+      );
+
+/// The start and end inset of a row's own content, as the platform's
+/// list rows have.
+EdgeInsetsGeometry formRowPadding(BuildContext context) => EdgeInsets.symmetric(
+  horizontal: _ios(context) ? AppSpacing.m + AppSpacing.xs : AppSpacing.m,
+);
+
 /// A form's surfaces and text levels (D92): Apple's grouped colours on iOS,
 /// resolved for the context's brightness, contrast and elevation; Material's
 /// nearest neutral tones on Android.
@@ -47,16 +63,19 @@ TextStyle formValueStyle(BuildContext context) =>
         .copyWith(color: FormColors.secondary(context));
 
 /// A text field inside a group: no stroke, its label at the second text
-/// level and its hint at the placeholder level (D92).
+/// level and its hint at the placeholder level (D92). On iOS the label is
+/// the placeholder, as Reminders' fields; Android keeps the floating label
+/// (D95).
 InputDecoration formDecoration(
   BuildContext context, {
   required String label,
   String? hint,
 }) {
   final secondary = TextStyle(color: FormColors.secondary(context));
+  final ios = _ios(context);
   return InputDecoration(
-    labelText: label,
-    hintText: hint,
+    labelText: ios ? null : label,
+    hintText: ios ? label : hint,
     labelStyle: secondary,
     floatingLabelStyle: secondary,
     hintStyle: TextStyle(color: FormColors.placeholder(context)),
@@ -75,11 +94,13 @@ class ChoiceField<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.icon,
     super.key,
   });
 
   final String label;
   final T value;
+  final RowIcon? icon;
 
   /// Each value with its label, in menu order.
   final List<(T, String)> options;
@@ -109,6 +130,7 @@ class ChoiceField<T> extends StatelessWidget {
           excludeSemantics: true,
           onTap: controller.open,
           child: CupertinoListTile(
+            leading: _leading(context, icon),
             title: Text(label),
             additionalInfo: Text(_current),
             trailing: const Icon(CupertinoIcons.chevron_up_chevron_down),
@@ -119,6 +141,7 @@ class ChoiceField<T> extends StatelessWidget {
     }
     return _MaterialChoice(
       label: label,
+      icon: icon,
       current: _current,
       menuChildren: [
         for (final (option, text) in options)
@@ -138,9 +161,11 @@ class _MaterialChoice extends StatefulWidget {
     required this.label,
     required this.current,
     required this.menuChildren,
+    this.icon,
   });
 
   final String label;
+  final RowIcon? icon;
   final String current;
   final List<Widget> menuChildren;
 
@@ -161,6 +186,7 @@ class _MaterialChoiceState extends State<_MaterialChoice> {
     excludeSemantics: true,
     onTap: _menu.open,
     child: ValueRow(
+      leading: widget.icon,
       title: widget.label,
       value: widget.current,
       icon: Icons.arrow_drop_down,
@@ -180,12 +206,14 @@ class ValueRow extends StatelessWidget {
   const ValueRow({
     required this.title,
     required this.onTap,
+    this.leading,
     this.value,
     this.icon,
     this.wrapValue,
     super.key,
   });
 
+  final RowIcon? leading;
   final String title;
   final String? value;
   final IconData? icon;
@@ -211,6 +239,7 @@ class ValueRow extends StatelessWidget {
       ],
     );
     return ListTile(
+      leading: _leading(context, leading),
       title: Row(
         spacing: AppSpacing.s,
         children: [
@@ -277,10 +306,12 @@ class SwitchRow extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onChanged,
+    this.icon,
     super.key,
   });
 
   final String title;
+  final RowIcon? icon;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -289,12 +320,14 @@ class SwitchRow extends StatelessWidget {
     if (_ios(context)) {
       return MergeSemantics(
         child: CupertinoListTile(
+          leading: _leading(context, icon),
           title: Text(title),
           trailing: CupertinoSwitch(value: value, onChanged: onChanged),
         ),
       );
     }
     return SwitchListTile(
+      secondary: _leading(context, icon),
       title: Text(title),
       value: value,
       onChanged: onChanged,
@@ -302,8 +335,8 @@ class SwitchRow extends StatelessWidget {
   }
 }
 
-/// A destructive action at the end of a form: a red row in its own group,
-/// as Contacts' Delete Contact.
+/// A destructive action at the end of a form: a centred red row with no
+/// icon in its own group, as Calendar's Delete Event (D95).
 class DestructiveRow extends StatelessWidget {
   const DestructiveRow({
     required this.label,
@@ -317,12 +350,36 @@ class DestructiveRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final red = Theme.of(context).colorScheme.error;
-    final title = Text(label, style: TextStyle(color: red));
+    final title = Center(
+      child: Text(label, style: TextStyle(color: red)),
+    );
     return Semantics(
       button: true,
       child: _ios(context)
-          ? CupertinoListTile(title: title, onTap: onPressed)
-          : ListTile(title: title, onTap: onPressed),
+          ? CupertinoListTile(
+              padding: formRowPadding(context),
+              title: title,
+              onTap: onPressed,
+            )
+          : ListTile(
+              contentPadding: formRowPadding(context),
+              title: title,
+              onTap: onPressed,
+            ),
     );
   }
+}
+
+/// A title with its leading icon above content of its own, such as the
+/// colour swatches.
+class LabelRow extends StatelessWidget {
+  const LabelRow({required this.icon, required this.title, super.key});
+
+  final RowIcon icon;
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) => _ios(context)
+      ? CupertinoListTile(leading: _leading(context, icon), title: title)
+      : ListTile(leading: _leading(context, icon), title: title);
 }

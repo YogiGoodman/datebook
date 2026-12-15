@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion.dart';
@@ -7,6 +8,32 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The editor rows' leading icons (D95). Apple's set has no palette, so
+/// Colour has a paintbrush on iOS.
+abstract final class EditorIcons {
+  static const RowIcon occasion = (
+    ios: CupertinoIcons.gift,
+    android: Icons.card_giftcard_outlined,
+  );
+  static const RowIcon date = (
+    ios: CupertinoIcons.calendar,
+    android: Icons.calendar_today_outlined,
+  );
+  static const RowIcon year = (ios: CupertinoIcons.number, android: Icons.tag);
+  static const RowIcon remind = (
+    ios: CupertinoIcons.bell,
+    android: Icons.notifications_none_outlined,
+  );
+  static const RowIcon color = (
+    ios: CupertinoIcons.paintbrush,
+    android: Icons.palette_outlined,
+  );
+  static const RowIcon circle = (
+    ios: CupertinoIcons.person_3,
+    android: Icons.group_outlined,
+  );
+}
 
 /// Birthday, Anniversary, In memory or Other.
 class KindField extends StatelessWidget {
@@ -19,6 +46,7 @@ class KindField extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return ChoiceField<OccasionKind>(
+      icon: EditorIcons.occasion,
       label: strings.occasionField,
       value: kind,
       options: [
@@ -99,48 +127,54 @@ class ColorSwatches extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(strings.colorField, style: formValueStyle(context)),
-        const SizedBox(height: AppSpacing.s),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final option in CardColor.values)
-              Semantics(
-                label: strings.colorName(option.name),
-                button: true,
-                selected: option == color,
-                excludeSemantics: true,
-                onTap: () => onChanged(option),
-                child: InkResponse(
+        LabelRow(
+          icon: EditorIcons.color,
+          title: Text(strings.colorField, style: formValueStyle(context)),
+        ),
+        Padding(
+          padding: formRowPadding(context)
+              .add(const EdgeInsets.only(bottom: AppSpacing.s)),
+          child: Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final option in CardColor.values)
+                Semantics(
+                  label: strings.colorName(option.name),
+                  button: true,
+                  selected: option == color,
+                  excludeSemantics: true,
                   onTap: () => onChanged(option),
-                  child: SizedBox.square(
-                    dimension: AppSizes.minTarget,
-                    child: Center(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: CardPalette.of(option).fill(brightness),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: option == color
-                                ? outline
-                                : outline.withValues(
-                                    alpha: AppColors.segmentTrackAlpha,
-                                  ),
-                            width: option == color
-                                ? AppSizes.focusRing
-                                : AppSizes.hairline,
+                  child: InkResponse(
+                    onTap: () => onChanged(option),
+                    child: SizedBox.square(
+                      dimension: AppSizes.minTarget,
+                      child: Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: CardPalette.of(option).fill(brightness),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: option == color
+                                  ? outline
+                                  : outline.withValues(
+                                      alpha: AppColors.segmentTrackAlpha,
+                                    ),
+                              width: option == color
+                                  ? AppSizes.focusRing
+                                  : AppSizes.hairline,
+                            ),
                           ),
-                        ),
-                        child: const SizedBox.square(
-                          dimension: AppSizes.swatch,
+                          child: const SizedBox.square(
+                            dimension: AppSizes.swatch,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -164,6 +198,7 @@ class CircleField extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return ChoiceField<String?>(
+      icon: EditorIcons.circle,
       label: strings.circleField,
       value: circleId,
       options: [

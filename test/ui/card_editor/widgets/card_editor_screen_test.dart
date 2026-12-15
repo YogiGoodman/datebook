@@ -379,6 +379,125 @@ void main() {
     });
   });
 
+  group('FR-011 rows like Reminders (D95)', () {
+    InputDecoration decorationOf(WidgetTester tester, String text) => tester
+        .widget<TextField>(
+          find.ancestor(
+            of: inEditor(find.text(text)),
+            matching: find.byType(TextField),
+          ),
+        )
+        .decoration!;
+
+    Finder groupOf(String text) => find
+        .ancestor(
+          of: inEditor(find.text(text)),
+          matching: find.byType(FieldGroup),
+        )
+        .first;
+
+    testWidgets('iOS: a text field shows its name as a placeholder', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+
+      final name = decorationOf(tester, 'Name');
+      expect(name.labelText, isNull);
+      expect(name.hintText, 'Name');
+      await chooseKind(tester, 'Other');
+      expect(decorationOf(tester, 'What is the date?').labelText, isNull);
+    });
+
+    testWidgets('Android: a text field keeps its floating label', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(decorationOf(tester, 'Name').labelText, 'Name');
+    });
+
+    for (final (platform, icons) in [
+      (
+        TargetPlatform.iOS,
+        [
+          CupertinoIcons.gift,
+          CupertinoIcons.calendar,
+          CupertinoIcons.number,
+          CupertinoIcons.bell,
+          CupertinoIcons.paintbrush,
+          CupertinoIcons.person_3,
+        ],
+      ),
+      (
+        TargetPlatform.android,
+        [
+          Icons.card_giftcard_outlined,
+          Icons.calendar_today_outlined,
+          Icons.tag,
+          Icons.notifications_none_outlined,
+          Icons.palette_outlined,
+          Icons.group_outlined,
+        ],
+      ),
+    ]) {
+      testWidgets('${platform.name}: each non-text row leads with an icon', (
+        tester,
+      ) async {
+        library.circles['family'] = aCircle(id: 'family', name: 'Family');
+        await pumpApp(tester, platform: platform);
+        await openNew(tester);
+
+        for (final icon in icons) {
+          expect(inEditor(find.byIcon(icon)), findsOneWidget, reason: '$icon');
+        }
+      });
+    }
+
+    testWidgets('the day-before reminder sits with the date', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(
+        tester.widget(groupOf('Remind me the day before')),
+        same(tester.widget(groupOf('Include the year'))),
+      );
+    });
+
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      testWidgets('${platform.name}: Delete is centred with no icon', (
+        tester,
+      ) async {
+        await pumpApp(tester, platform: platform);
+        await editFront(tester, 'Pat');
+        await tester.ensureVisible(inEditor(find.text('Delete')));
+        await tester.pumpAndSettle();
+
+        final group = groupOf('Delete');
+        expect(
+          tester.getCenter(inEditor(find.text('Delete'))).dx,
+          moreOrLessEquals(tester.getCenter(group).dx, epsilon: 1),
+        );
+        expect(
+          tester.getSize(inEditor(find.text('Delete'))).width,
+          lessThan(tester.getSize(group).width / 2),
+        );
+        expect(
+          find.descendant(of: group, matching: find.byType(Icon)),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('no circle row until a circle exists', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+
+      expect(inEditor(find.byType(CircleField)), findsNothing);
+    });
+  });
+
   group('FR-009 form colours and text levels (D92)', () {
     Color labelColour(WidgetTester tester) => tester
         .widget<TextField>(
