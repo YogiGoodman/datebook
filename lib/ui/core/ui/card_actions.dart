@@ -1,4 +1,3 @@
-
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
@@ -9,9 +8,13 @@ import 'package:material_ui/material_ui.dart';
 /// The hold menu's actions, in menu order; Delete is last (D62).
 enum CardAction { edit, addToCircle, share, delete }
 
-/// Actions whose screens exist; the rest are drawn disabled until specs
-/// 010 and 013 (spec 006 FR-004).
-const enabledCardActions = {CardAction.edit, CardAction.delete};
+/// Actions whose screens exist; Share stays disabled until spec 013
+/// (spec 006 FR-004).
+const enabledCardActions = {
+  CardAction.edit,
+  CardAction.addToCircle,
+  CardAction.delete,
+};
 
 extension CardActionWords on CardAction {
   String label(AppLocalizations strings) => switch (this) {

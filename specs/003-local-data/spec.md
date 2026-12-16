@@ -86,7 +86,7 @@ Circles can be created, filled and emptied; someone who never uses them sees no 
 - **FR-002**: Foreign keys MUST be enabled on every open.
 - **FR-003**: The database file MUST live in Application Support on iOS and the files directory on Android, and both MUST be included in OS backup ([D69](../../docs/reference/ux-decision-log.md#decision-log)).
 - **FR-004**: `CardRepository` MUST expose `watchCards`, `loadCards`, `watchCounts`, `saveCard`, `savePerson`, `deleteOccasion` and `deletePerson`, each write in one transaction.
-- **FR-005**: `CircleRepository` MUST expose `watchCircles`, `watchCirclesByPerson`, `createCircle`, `setMembers`, `addToCircle` and `deleteCircle` ([v1 plan](../../docs/reference/v1-architecture-plan.md#data-model-circles-are-optional)).
+- **FR-005**: `CircleRepository` MUST expose `watchCircles`, `watchCirclesByPerson`, `createCircle`, `setMembers`, `addToCircle`, `updateCircle` (added by spec 010) and `deleteCircle` ([v1 plan](../../docs/reference/v1-architecture-plan.md#data-model-circles-are-optional)).
 - **FR-006**: `SettingsRepository` MUST expose typed reads and writes for every key in the data model, falling back to defaults.
 - **FR-007**: Repositories MUST return domain models from `lib/domain/models/`, never drift row classes.
 - **FR-008**: Writes that can fail for a reason outside the code MUST return `Result` (A8).

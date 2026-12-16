@@ -4,6 +4,19 @@ abstract final class Routes {
   static const newCardPath = '/card/new';
   static const editCardPattern = '/card/:occasionId/edit';
   static const settings = '/settings';
+  static const newCirclePath = '/circles/new';
+  static const circlePattern = '/circles/:circleId';
+  static const editCirclePattern = '/circles/:circleId/edit';
+
+  /// New circle, optionally with a card's people ticked (spec 010 story
+  /// 3.2).
+  static String newCircle({List<String> personIds = const []}) => Uri(
+    path: newCirclePath,
+    queryParameters: personIds.isEmpty ? null : {'people': personIds.join(',')},
+  ).toString();
+
+  static String editCircle(String circleId) =>
+      '/circles/${Uri.encodeComponent(circleId)}/edit';
 
   /// The editor for a new card, optionally in a circle (spec 007 FR-001).
   static String newCard({String? circleId}) => Uri(

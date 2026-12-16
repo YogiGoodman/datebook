@@ -739,5 +739,50 @@
   "newCircle": "New circle",
   "@newCircle": {
     "description": "Button and sheet title that make a new circle."
+  },
+  "createButton": "Create",
+  "@createButton": {
+    "description": "Saves a new circle."
+  },
+  "editCircle": "Edit circle",
+  "@editCircle": {
+    "description": "Title of a circle's edit form, and the hold-menu action that opens it."
+  },
+  "deleteCircle": "Delete circle",
+  "@deleteCircle": {
+    "description": "Hold-menu action on a circle card."
+  },
+  "circlePeople": "People",
+  "@circlePeople": {
+    "description": "Heading over the people to tick in a circle."
+  },
+  "circleSuggestFamily": "Family",
+  "@circleSuggestFamily": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "circleSuggestSchool": "School",
+  "@circleSuggestSchool": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "circleSuggestUniversity": "University",
+  "@circleSuggestUniversity": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "circleSuggestWork": "Work",
+  "@circleSuggestWork": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "deleteCircleBody": "The people in it and their cards stay.",
+  "@deleteCircleBody": {
+    "description": "Under the question when deleting a circle."
+  },
+  "deleteCircleTitle": "Delete {name}?",
+  "@deleteCircleTitle": {
+    "description": "Question before deleting a circle.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

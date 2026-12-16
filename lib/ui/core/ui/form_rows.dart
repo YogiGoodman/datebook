@@ -636,6 +636,30 @@ class GroupFooter extends StatelessWidget {
   );
 }
 
+/// A group's title above it, at the second text level, as a grouped
+/// list's header.
+class GroupHeader extends StatelessWidget {
+  const GroupHeader(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(
+      start: _ios(context) ? AppSpacing.m + AppSpacing.xs : AppSpacing.m,
+      end: AppSpacing.m,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodySmall!
+            .copyWith(color: FormColors.secondary(context)),
+      ),
+    ),
+  );
+}
+
 /// Lets text inside a `CupertinoListTile`, which allows one line, wrap at
 /// large text sizes.
 class _Wrapping extends StatelessWidget {

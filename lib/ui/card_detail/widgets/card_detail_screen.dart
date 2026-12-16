@@ -4,6 +4,7 @@ import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_detail/view_models/card_detail_view_model.dart';
 import 'package:datebook/ui/card_detail/widgets/detail_dismiss.dart';
+import 'package:datebook/ui/circles/widgets/add_to_circle.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
@@ -41,6 +42,10 @@ class CardDetailScreen extends ConsumerWidget {
     if (state == null) return;
     if (action == CardAction.edit) {
       unawaited(context.push(Routes.editCard(occasionId)));
+      return;
+    }
+    if (action == CardAction.addToCircle) {
+      unawaited(addToCircle(context, ref, occasionId));
       return;
     }
     if (action != CardAction.delete) return;

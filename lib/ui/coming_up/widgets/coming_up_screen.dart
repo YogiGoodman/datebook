@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_editor/widgets/notifications_explainer.dart';
+import 'package:datebook/ui/circles/view_models/circles_view_model.dart';
+import 'package:datebook/ui/circles/widgets/add_to_circle.dart';
+import 'package:datebook/ui/circles/widgets/circles_stack.dart';
 import 'package:datebook/ui/coming_up/view_models/coming_up_view_model.dart';
 import 'package:datebook/ui/coming_up/widgets/bottom_bar.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
@@ -12,13 +15,16 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/circle_card.dart';
+import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every date in the next twelve months as a stack of cards (spec 005).
+/// Home: every date in the next twelve months as a stack of cards (spec
+/// 005), and the circles beside it (spec 010).
 class ComingUpScreen extends ConsumerStatefulWidget {
   const ComingUpScreen({super.key, this.focus});
 
@@ -36,6 +42,10 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   var _index = 0;
   String? _frontId;
   var _hintStarted = false;
+  var _side = HomeSegment.comingUp;
+  PageController? _circlesController;
+  var _circleIndex = 0;
+  String? _frontCircleId;
 
   @override
   void initState() {
@@ -47,6 +57,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _controller?.dispose();
+    _circlesController?.dispose();
     super.dispose();
   }
 
@@ -102,6 +113,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     if (action == CardAction.edit) {
       unawaited(_openEditor(Routes.editCard(card.occasionId)));
     }
+    if (action == CardAction.addToCircle) {
+      unawaited(addToCircle(context, ref, card.occasionId));
+    }
     if (action != CardAction.delete) return;
     final viewModel = ref.read(comingUpViewModelProvider.notifier);
     unawaited(
@@ -115,10 +129,43 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
 
   void _backToToday() => _stack.currentState?.backToToday();
 
+  void _setCircleIndex(int index, List<CircleView> circles) {
+    setState(() => _circleIndex = index);
+    _frontCircleId = index < circles.length ? circles[index].id : null;
+  }
+
+  /// Keeps the same circle in front as circles come and go.
+  void _followCircles(List<CircleView> circles) {
+    final controller = _circlesController;
+    if (controller == null || !controller.hasClients || circles.isEmpty) {
+      return;
+    }
+    final found = circles.indexWhere((c) => c.id == _frontCircleId);
+    final target = found >= 0
+        ? found
+        : _circleIndex.clamp(0, circles.length - 1).toInt();
+    if (target != controller.page?.round()) controller.jumpToPage(target);
+    _setCircleIndex(target, circles);
+  }
+
+  /// A new circle comes to the front once it shows.
+  Future<void> _newCircle() async {
+    final created = await context.push<String>(Routes.newCircle());
+    if (created == null || !mounted) return;
+    _frontCircleId = created;
+    final circles = ref.read(circlesViewModelProvider).value;
+    if (circles != null) _followCircles(circles);
+  }
+
+  void _choose(HomeSegment side) => setState(() => _side = side);
+
   /// iOS only: the system's scroll-to-top gesture (D66).
   @override
   void handleStatusBarTap() {
-    if (ModalRoute.of(context)?.isCurrent ?? true) _backToToday();
+    if ((ModalRoute.of(context)?.isCurrent ?? true) &&
+        _side == HomeSegment.comingUp) {
+      _backToToday();
+    }
   }
 
   Future<void> _maybeNudge(ComingUpState state) async {
@@ -149,7 +196,11 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     ref.listen(comingUpViewModelProvider, (before, after) {
       if (after.value case final state?) _follow(before?.value, state);
     });
+    ref.listen(circlesViewModelProvider, (_, after) {
+      if (after.value case final circles?) _followCircles(circles);
+    });
     final state = ref.watch(comingUpViewModelProvider).value;
+    final circles = ref.watch(circlesViewModelProvider).value;
     final theme = Theme.of(context);
     final page = theme.scaffoldBackgroundColor;
     final cards = state?.cards ?? const [];
@@ -165,15 +216,55 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
       });
     }
 
-    final front = _index < cards.length ? cards[_index] : null;
-    final tint = front == null
+    final shownCircles = circles ?? const <CircleView>[];
+    if (shownCircles.isNotEmpty && _circlesController == null) {
+      _frontCircleId ??= shownCircles.first.id;
+      _circleIndex = shownCircles
+          .indexWhere((c) => c.id == _frontCircleId)
+          .clamp(0, shownCircles.length - 1);
+      _circlesController = PageController(initialPage: _circleIndex);
+    }
+    final onCircles = _side == HomeSegment.circles;
+    final frontColor = onCircles
+        ? (_circleIndex < shownCircles.length
+              ? shownCircles[_circleIndex].color
+              : null)
+        : (_index < cards.length ? cards[_index].color : null);
+    final tint = frontColor == null
         ? page
         : Color.lerp(
             page,
-            CardPalette.of(front.color).fill(theme.brightness),
+            CardPalette.of(frontColor).fill(theme.brightness),
             AppDepth.pageTint,
           )!;
     final dotIndex = _index.clamp(0, cards.isEmpty ? 0 : cards.length - 1);
+    final circleDot = _circleIndex.clamp(
+      0,
+      shownCircles.isEmpty ? 0 : shownCircles.length - 1,
+    );
+    final strings = AppLocalizations.of(context);
+    void newCard() => unawaited(_openEditor(Routes.newCard(), isNew: true));
+
+    final Widget comingUp = switch (state) {
+      null => const SizedBox.expand(),
+      _ when cards.isEmpty => _EmptyStack(onAdd: newCard),
+      final state => CardStack(
+        key: _stack,
+        cards: cards,
+        controller: _controller!,
+        onIndexChanged: (index) => _setIndex(index, state),
+        onOpen: (card) => unawaited(context.push(Routes.card(card.occasionId))),
+        onAction: _onAction,
+      ),
+    };
+    final Widget circleSide = circles == null
+        ? const SizedBox.expand()
+        : CirclesStack(
+            circles: shownCircles,
+            controller: _circlesController ??= PageController(),
+            onIndexChanged: (index) => _setCircleIndex(index, shownCircles),
+            onNewCircle: () => unawaited(_newCircle()),
+          );
 
     return Scaffold(
       backgroundColor: page,
@@ -190,48 +281,73 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                   child: Center(
                     child: SegmentedSwitch(
-                      selected: HomeSegment.comingUp,
-                      onReselect: _backToToday,
+                      selected: _side,
+                      circlesEnabled: true,
+                      onSelected: _choose,
+                      onReselect: onCircles ? null : _backToToday,
                     ),
                   ),
                 ),
                 Expanded(
-                  child: switch (state) {
-                    null => const SizedBox.expand(),
-                    _ when cards.isEmpty => _EmptyStack(
-                      onAdd: () =>
-                          unawaited(_openEditor(Routes.newCard(), isNew: true)),
-                    ),
-                    final state => CardStack(
-                      key: _stack,
-                      cards: cards,
-                      controller: _controller!,
-                      onIndexChanged: (index) => _setIndex(index, state),
-                      onOpen: (card) =>
-                          unawaited(context.push(Routes.card(card.occasionId))),
-                      onAction: _onAction,
-                    ),
-                  },
-                ),
-                BottomBar(
-                  onSettings: () => unawaited(context.push(Routes.settings)),
-                  onAdd: () =>
-                      unawaited(_openEditor(Routes.newCard(), isNew: true)),
-                  count: cards.length,
-                  index: dotIndex,
-                  onPrevious: () => moveDeck(
-                    context,
-                    _controller!,
-                    _index - 1,
-                    lastIndex: cards.length,
-                  ),
-                  onNext: () => moveDeck(
-                    context,
-                    _controller!,
-                    _index + 1,
-                    lastIndex: cards.length,
+                  // Two peers, so they cross-fade rather than slide; both
+                  // stay built so each keeps its place.
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _Side(shown: !onCircles, child: comingUp),
+                      _Side(shown: onCircles, child: circleSide),
+                    ],
                   ),
                 ),
+                if (onCircles)
+                  BottomBar(
+                    onSettings: () => unawaited(context.push(Routes.settings)),
+                    addChoices: [
+                      (
+                        label: strings.newCardTitle,
+                        icon: Icons.add,
+                        onPressed: newCard,
+                      ),
+                      (
+                        label: strings.newCircle,
+                        icon: circleIcon.android,
+                        onPressed: () => unawaited(_newCircle()),
+                      ),
+                    ],
+                    count: shownCircles.length,
+                    index: circleDot,
+                    onPrevious: () => moveDeck(
+                      context,
+                      _circlesController!,
+                      _circleIndex - 1,
+                      lastIndex: shownCircles.length - 1,
+                    ),
+                    onNext: () => moveDeck(
+                      context,
+                      _circlesController!,
+                      _circleIndex + 1,
+                      lastIndex: shownCircles.length - 1,
+                    ),
+                  )
+                else
+                  BottomBar(
+                    onSettings: () => unawaited(context.push(Routes.settings)),
+                    onAdd: newCard,
+                    count: cards.length,
+                    index: dotIndex,
+                    onPrevious: () => moveDeck(
+                      context,
+                      _controller!,
+                      _index - 1,
+                      lastIndex: cards.length,
+                    ),
+                    onNext: () => moveDeck(
+                      context,
+                      _controller!,
+                      _index + 1,
+                      lastIndex: cards.length,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -239,6 +355,30 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
       ),
     );
   }
+}
+
+/// One side of home, faded out and inert while the other is shown.
+class _Side extends StatelessWidget {
+  const _Side({required this.shown, required this.child});
+
+  final bool shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: !shown,
+    child: ExcludeSemantics(
+      excluding: !shown,
+      child: ExcludeFocus(
+        excluding: !shown,
+        child: AnimatedOpacity(
+          opacity: shown ? 1 : 0,
+          duration: AppMotion.segmentFade,
+          child: TickerMode(enabled: shown, child: child),
+        ),
+      ),
+    ),
+  );
 }
 
 class _EmptyStack extends StatelessWidget {
