@@ -1,6 +1,6 @@
 # 011. Search and jump
 
-**Status:** Draft · **Milestone:** M4 · **Depends on:** 005
+**Status:** Planned · **Milestone:** M4 · **Depends on:** 005
 
 Finding someone in a stack of a hundred cards without swiping through them all: pull down to search, tap the counter to jump to a month ([D72](../../docs/reference/ux-decision-log.md#decision-log), [v1 plan](../../docs/reference/v1-architecture-plan.md#decisions-from-the-pre-build-review)).
 
