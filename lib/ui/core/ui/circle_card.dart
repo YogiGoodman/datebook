@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -180,9 +181,21 @@ class _Footer extends StatelessWidget {
       );
     }
     final days = circle.nextDays;
-    if (days == null) return const SizedBox.shrink();
+    final kind = circle.nextKind;
+    if (days == null || kind == null) return const SizedBox.shrink();
+    final names = joinNames(strings, circle.nextNames);
+    final when = strings.whenCountdown(days);
     return Text(
-      strings.circleNext(days, joinNames(strings, circle.nextNames)),
+      switch (kind) {
+        OccasionKind.birthday => strings.circleNextBirthday(names, when),
+        OccasionKind.anniversary => strings.circleNextAnniversary(names, when),
+        OccasionKind.memorial => strings.circleNextMemorial(names, when),
+        OccasionKind.other => strings.circleNextOther(
+          names,
+          circle.nextLabel ?? '',
+          when,
+        ),
+      },
       style: detail,
       textAlign: TextAlign.center,
       maxLines: 2,

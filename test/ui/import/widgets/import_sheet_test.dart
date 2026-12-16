@@ -126,7 +126,10 @@ void main() {
         final files = await _pump(tester, FakeLibrary(), platform);
         await _openFile(tester, files, 'photo.png', [1, 2, 3]);
 
-        expect(find.textContaining("This file couldn't be read"), findsOne);
+        expect(
+          find.textContaining("Datebook couldn't read this file"),
+          findsOne,
+        );
         expect(find.byType(PreviewTile), findsNothing);
         await tester.tap(find.text('Done'));
         await tester.pumpAndSettle();

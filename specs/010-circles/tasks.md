@@ -31,7 +31,7 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 The owner's twelve approved changes across specs 007, 010, 011 and 012 (D103 to D111), with tests first for each behaviour:
 
-- [x] T015 Search: No Results for "…" with the hint, and Add "…" as a tinted or tonal button (spec 011, D104)
+- [x] T015 Search: No results for "…" with the hint, and Add a card for "…" as a tinted or tonal button (spec 011, D104)
 - [x] T016 The segmented control's thumb as the platforms draw it (D105)
 - [x] T017 A Colour row in New circle and Edit circle (D106)
 - [x] T018 The face cluster by count, the next date on the circle card, and the empty circle with Add people (D107)

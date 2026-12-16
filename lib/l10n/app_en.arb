@@ -31,7 +31,7 @@
       }
     }
   },
-  "digestLineAnniversaryCount": "{names} {count, plural, =1{1 year} other{{count} years}} on {date}",
+  "digestLineAnniversaryCount": "{names}'s anniversary on {date} ({count, plural, =1{1 year} other{{count} years}})",
   "@digestLineAnniversaryCount": {
     "description": "One line of a monthly digest: an anniversary with a known year. names is usually a couple, such as Sam & Leah.",
     "placeholders": {
@@ -70,7 +70,7 @@
       }
     }
   },
-  "digestLineOther": "{names}: {label} on {date}",
+  "digestLineOther": "{names}'s {label} on {date}",
   "@digestLineOther": {
     "description": "One line of a monthly digest: a date the person named themselves, such as Name day.",
     "placeholders": {
@@ -121,7 +121,7 @@
       }
     }
   },
-  "digestJoinMore": "{a}, {b}, and {count} more.",
+  "digestJoinMore": "{a}, {b} and {count} more.",
   "@digestJoinMore": {
     "description": "A monthly digest with four or more lines: the first two, then how many others.",
     "placeholders": {
@@ -165,7 +165,7 @@
       }
     }
   },
-  "nudgeAnniversaryCount": "{names}: {count, plural, =1{1 year} other{{count} years}} tomorrow.",
+  "nudgeAnniversaryCount": "{names}'s anniversary is tomorrow ({count, plural, =1{1 year} other{{count} years}}).",
   "@nudgeAnniversaryCount": {
     "description": "Day-before reminder: an anniversary with a known year.",
     "placeholders": {
@@ -195,7 +195,7 @@
       }
     }
   },
-  "nudgeOther": "{names}: {label} tomorrow.",
+  "nudgeOther": "{names}'s {label} is tomorrow.",
   "@nudgeOther": {
     "description": "Day-before reminder: a date the person named themselves.",
     "placeholders": {
@@ -390,15 +390,47 @@
       }
     }
   },
-  "circleNext": "{days, plural, =0{Next: {names}, today} =1{Next: {names}, tomorrow} other{Next: {names}, in {days} days}}",
-  "@circleNext": {
-    "description": "On a circle card: the soonest date among its people.",
+  "whenCountdown": "{days, plural, =0{today} =1{tomorrow} other{in {days} days}}",
+  "@whenCountdown": {
+    "description": "How far away a date is, inside a sentence: today, tomorrow, in 11 days.",
     "placeholders": {
-      "days": {"type": "int"},
-      "names": {"type": "String"}
+      "days": {"type": "int"}
     }
   },
-  "circleEmpty": "No one yet",
+  "circleNextBirthday": "{names}'s birthday is {when}",
+  "@circleNextBirthday": {
+    "description": "On a circle card: the soonest date among its people. {when} is today, tomorrow or in 11 days.",
+    "placeholders": {
+      "names": {"type": "String"},
+      "when": {"type": "String"}
+    }
+  },
+  "circleNextAnniversary": "{names}'s anniversary is {when}",
+  "@circleNextAnniversary": {
+    "description": "On a circle card: the soonest date among its people. {when} is today, tomorrow or in 11 days.",
+    "placeholders": {
+      "names": {"type": "String"},
+      "when": {"type": "String"}
+    }
+  },
+  "circleNextMemorial": "Remembering {names} {when}",
+  "@circleNextMemorial": {
+    "description": "On a circle card: the soonest date is a day in memory. {when} is today, tomorrow or in 11 days.",
+    "placeholders": {
+      "names": {"type": "String"},
+      "when": {"type": "String"}
+    }
+  },
+  "circleNextOther": "{names}'s {label} is {when}",
+  "@circleNextOther": {
+    "description": "On a circle card: the soonest date is another yearly date, such as a name day. {when} is today, tomorrow or in 11 days.",
+    "placeholders": {
+      "names": {"type": "String"},
+      "label": {"type": "String"},
+      "when": {"type": "String"}
+    }
+  },
+  "circleEmpty": "No one in this circle yet",
   "@circleEmpty": {
     "description": "On a circle card with no people in it."
   },
@@ -421,7 +453,7 @@
       "count": {"type": "int"}
     }
   },
-  "backToFirstCircle": "Back to the first",
+  "backToFirstCircle": "Back to the first circle",
   "@backToFirstCircle": {
     "description": "On the card after the last circle: goes back to the first circle."
   },
@@ -516,7 +548,7 @@
   "@cancelButton": {
     "description": "Button that dismisses a confirmation and changes nothing."
   },
-  "deleteFailed": "Couldn't delete. Try again.",
+  "deleteFailed": "Couldn't delete the card. Try again.",
   "@deleteFailed": {
     "description": "Shown briefly when deleting a date failed."
   },
@@ -581,7 +613,7 @@
   "@yearOutOfRange": {
     "description": "Shown when a date's year is in the future or before 1800."
   },
-  "saveFailed": "Couldn't save. Try again.",
+  "saveFailed": "Couldn't save the card. Try again.",
   "@saveFailed": {
     "description": "Shown briefly when saving a card or a setting failed."
   },
@@ -605,7 +637,7 @@
   "@kindOther": {
     "description": "The occasion choice for any other yearly date, such as a name day."
   },
-  "labelField": "What is the date?",
+  "labelField": "Name of the occasion",
   "@labelField": {
     "description": "Label of the field naming an Other date."
   },
@@ -613,7 +645,7 @@
   "@labelHint": {
     "description": "Hint inside the field naming an Other date."
   },
-  "secondPerson": "With",
+  "secondPerson": "Second person",
   "@secondPerson": {
     "description": "Label of an anniversary's second person field."
   },
@@ -670,7 +702,7 @@
   "@changePhoto": {
     "description": "Opens the system photo picker to replace the person's photo."
   },
-  "photoFailed": "Couldn't add that photo",
+  "photoFailed": "Couldn't add the photo. Try another one.",
   "@photoFailed": {
     "description": "Shown briefly when a picked photo couldn't be saved."
   },
@@ -694,7 +726,7 @@
   "@digestSwitch": {
     "description": "Switch in Settings that turns the monthly digest notification on or off."
   },
-  "digestLine": "A week before each month with dates",
+  "digestLine": "Arrives a week before each month that has dates",
   "@digestLine": {
     "description": "Line under the Monthly digest switch: when the digest arrives."
   },
@@ -807,7 +839,7 @@
   "@circleSuggestWork": {
     "description": "A suggested circle name, filled in with one tap."
   },
-  "deleteCircleBody": "The people in it and their cards stay.",
+  "deleteCircleBody": "The people in it and their cards won't be deleted.",
   "@deleteCircleBody": {
     "description": "Under the question when deleting a circle."
   },
@@ -836,7 +868,7 @@
   "@searchPlaceholder": {
     "description": "Placeholder in the search field; only names are searched."
   },
-  "searchNoMatch": "No Results for “{query}”",
+  "searchNoMatch": "No results for “{query}”",
   "@searchNoMatch": {
     "description": "Shown when no name contains what was typed.",
     "placeholders": {
@@ -849,7 +881,7 @@
   "@searchNoMatchHint": {
     "description": "Under No Results in search."
   },
-  "searchAddName": "Add “{query}”",
+  "searchAddName": "Add a card for “{query}”",
   "@searchAddName": {
     "description": "Search's button with no results: a new card with the typed name.",
     "placeholders": {
@@ -967,7 +999,7 @@
   "@importDuplicate": {
     "description": "On a preview card that looks like one already kept; it starts unticked."
   },
-  "importUpdates": "Updates a card",
+  "importUpdates": "Updates the card already in Datebook",
   "@importUpdates": {
     "description": "On a preview card from a Datebook file that replaces a card already kept."
   },
@@ -975,7 +1007,7 @@
   "@importEmptyFile": {
     "description": "The import preview when a file holds nothing to import."
   },
-  "importUnreadable": "This file couldn't be read. Datebook reads Datebook, vCard, iCalendar and CSV files.",
+  "importUnreadable": "Datebook couldn't read this file. It reads contact cards (vCard), calendar files (.ics), spreadsheets (CSV) and Datebook backups.",
   "@importUnreadable": {
     "description": "When a picked file isn't a format Datebook reads."
   },

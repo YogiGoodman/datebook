@@ -1,4 +1,5 @@
 import 'package:datebook/domain/models/card_color.dart';
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'circle_view.freezed.dart';
@@ -30,5 +31,7 @@ abstract class CircleView with _$CircleView {
     /// The soonest card with a member on it, and how far away it is (D107).
     @Default([]) List<String> nextNames,
     int? nextDays,
+    OccasionKind? nextKind,
+    String? nextLabel,
   }) = _CircleView;
 }

@@ -57,7 +57,7 @@ Both end with "All tests passed!". On iOS, if you tapped Don't Allow earlier, de
 1. Tap **+**. Type "Sam". Under Occasion, choose **Anniversary**. A "With" field appears.
 2. Type the first letters of a person already on a card and pick them from the list. Add a date and Save. One card names both people, such as "Sam & Leah".
 3. Tap **+** again. Type a name, choose **In memory**, add a date with **Include the year** on, and Save. The card shows no age and no celebratory words.
-4. Tap **+**. Type a name and choose **Other**. Save stays dimmed until "What is the date?" has a label such as "Name day". Save, and the card shows the label.
+4. Tap **+**. Type a name and choose **Other**. Save stays dimmed until "Name of the occasion" has a label such as "Name day". Save, and the card shows the label.
 
 ## 3. Photos (spec 007)
 
@@ -97,7 +97,7 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 ## 6. Circles (spec 010)
 
 1. On Coming up, tap **Circles**. The screen cross-fades to one card, "Group the people you think of together", with **New circle**. Nothing else in the app mentions circles yet, but a card's hold menu still lists **Add to circle**.
-2. Tap **New circle**. The sheet rises with ✕, "New circle" and Create dimmed. Tap **Family**: the name fills and Create lights. Pick a colour, tick three people and tap Create. The Family card is in that colour and shows the group icon, "Circle · 3 people", their three faces in a triangle, "Family" and "Next: …, in N days". Edit a circle down to one person and to two: one large face, then two overlapping. Untick everyone: a dashed folder, "No one yet" and **Add people**, which opens Edit circle.
+2. Tap **New circle**. The sheet rises with ✕, "New circle" and Create dimmed. Tap **Family**: the name fills and Create lights. Pick a colour, tick three people and tap Create. The Family card is in that colour and shows the group icon, "Circle · 3 people", their three faces in a triangle, "Family" and "…'s birthday is in N days". Edit a circle down to one person and to two: one large face, then two overlapping. Untick everyone: a dashed folder, "No one in this circle yet" and **Add people**, which opens Edit circle.
 3. Tap + at the bottom right: a menu offers **New card** and **New circle**. Make a second circle; it comes to the front. Swipe between the two circles as on Coming up, and tap the left edge to go back.
 4. Tap **Coming up** and back to **Circles**: each side is where you left it.
 5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked and dimmed. Do the same from an opened card's actions row.
@@ -109,7 +109,7 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 11. Inside Family, tap +: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
 12. Turn on Reduce Motion (iOS) or Remove animations (Android) and open a circle: the screen cross-fades in under a fifth of a second with no flight.
 13. On Coming up, the selected half of Coming up | Circles is clearly lighter (white with a shadow on iPhone in light mode, grey in dark).
-14. Swipe past the last circle: "That's all your circles" with **Back to the first** and **New circle**.
+14. Swipe past the last circle: "That's all your circles" with **Back to the first circle** and **New circle**.
 15. On Coming up, tap the circle capsule at the top of a card in Family: Family opens. For a card in two circles, the capsule says "Family +1" and a tap asks which.
 16. Inside Family, hold a card: the same menu as on Coming up. Tap Edit, change something and save: you're back on the pile, and Back goes home.
 17. Edit any card: the **Circles** row shows "Family" or "None"; tick and untick circles in its menu, save, and the card's capsule follows.
@@ -120,7 +120,7 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 
 1. On Coming up, pull the front card down slowly: a magnifying glass fades in at the top, and past about a finger's width you feel one light tap. Let go: the search field rises above the keyboard, the stack dimmed behind. A short pull springs back and does nothing.
 2. Type "zoe": Zoë's card is listed with its face, what it is, and "In N days · date". Type a few letters of a family name: everyone who has it is listed, soonest first. Tap one: search closes and that card is in front.
-3. Type a name no one has: "No Results for “…”", "Check the spelling or try a new search." and **Add “…”** as a tinted button (a tonal one on Android). Tap it: the editor opens with that name filled in.
+3. Type a name no one has: "No results for “…”", "Check the spelling or try a new search." and **Add a card for “…”** as a tinted button (a tonal one on Android). Tap it: the editor opens with that name filled in.
 4. Open search with the magnifying glass in the bottom bar. Close it with ✕ on iPhone, and with the arrow or the back gesture on Android: the stack is where it was. On Circles there is no magnifying glass.
 5. Tap the "1 of N" counter: "Jump to a month" lists the next 12 months with how many dates each has; months with none are dimmed and do nothing. Tap a month: the stack goes to its first card, quickly even from far away.
 6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N" with "Jump to a month", and a result reads its card.

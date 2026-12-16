@@ -61,6 +61,8 @@ class CirclesViewModel extends AsyncNotifier<List<CircleView>> {
                 person.name,
             ],
             nextDays: next?.daysAway,
+            nextKind: next?.card.occasion.kind,
+            nextLabel: next?.card.occasion.label,
           );
         }(),
     ];

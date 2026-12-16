@@ -85,7 +85,10 @@ void main() {
       await pumpSettings(tester);
 
       expect(find.text('Monthly digest'), findsOneWidget);
-      expect(find.text('A week before each month with dates'), findsOneWidget);
+      expect(
+        find.text('Arrives a week before each month that has dates'),
+        findsOneWidget,
+      );
       expect(find.text('Time'), findsOneWidget);
       expect(find.text('9:00 AM'), findsOneWidget);
     });
