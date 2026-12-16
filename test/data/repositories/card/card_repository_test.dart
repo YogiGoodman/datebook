@@ -235,9 +235,11 @@ void main() {
       });
 
       test('a card for a missing circle is not written at all', () async {
-        final result = await cards.saveCard(anOccasion(), [
-          aPerson(),
-        ], circleId: 'missing');
+        final result = await cards.saveCard(
+          anOccasion(),
+          [aPerson()],
+          joinCircles: {'missing'},
+        );
 
         expect(result, isA<Err<void>>());
         expect(await cards.loadCards(), isEmpty);

@@ -8,6 +8,7 @@ import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
+import 'package:datebook/ui/core/ui/closing_card.dart';
 import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:datebook/ui/core/ui/deck/deck.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
@@ -116,13 +117,27 @@ class CirclesStack extends ConsumerWidget {
         depthMix: look.depthMix,
         pressed: look.pressed,
         focused: look.focused,
+        onAddPeople: circle.count == 0
+            ? () => unawaited(_act(context, ref, circle, CircleAction.edit))
+            : null,
       ),
       sentence: (context, circle) =>
           strings.circleSentence(circle.name, circle.count),
+      ending: ({onBackToToday}) => ClosingCard(
+        title: strings.circlesClosingTitle,
+        line: strings.circlesClosingCount(circles.length),
+        backLabel: strings.backToFirstCircle,
+        onBack: onBackToToday,
+        secondaryLabel: strings.newCircle,
+        onSecondary: onNewCircle,
+      ),
       heroBuilder: (circle, card) =>
           CircleHero(circleId: circle.id, child: card),
       onOpen: onOpen,
       semanticActions: (circle) => {
+        if (circle.count == 0)
+          strings.circleAddPeople: () =>
+              unawaited(_act(context, ref, circle, CircleAction.edit)),
         for (final item in items())
           item.label: () => unawaited(_act(context, ref, circle, item.value)),
       },

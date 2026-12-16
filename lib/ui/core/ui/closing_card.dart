@@ -1,4 +1,3 @@
-import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
@@ -6,17 +5,28 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/neutral_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// After the last date: how many there are, and Back to today (D63, D64,
-/// D75, D83).
+/// After the last card: what was seen, how many, and the way back (D63,
+/// D64, D75, D83); on the Circles side also New circle (D108).
 class ClosingCard extends StatelessWidget {
-  const ClosingCard({required this.count, this.onBackToToday, super.key});
+  const ClosingCard({
+    required this.title,
+    required this.line,
+    required this.backLabel,
+    this.onBack,
+    this.secondaryLabel,
+    this.onSecondary,
+    super.key,
+  });
 
-  final int count;
-  final VoidCallback? onBackToToday;
+  final String title;
+  final String line;
+  final String backLabel;
+  final VoidCallback? onBack;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final colors = neutralCardColors(context);
     final highContrast = MediaQuery.highContrastOf(context);
     final secondaryInk = highContrast
@@ -45,14 +55,14 @@ class ClosingCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    strings.closingTitle,
+                    title,
                     textAlign: TextAlign.center,
                     style: AppText.of(context).screenTitle
                         .copyWith(color: colors.ink),
                   ),
                   const SizedBox(height: AppSpacing.s),
                   Text(
-                    strings.closingCount(count),
+                    line,
                     style: AppText.of(context).body
                         .copyWith(color: secondaryInk),
                   ),
@@ -66,9 +76,21 @@ class ClosingCard extends StatelessWidget {
                       backgroundColor: buttonFill,
                       foregroundColor: highContrast ? colors.fill : colors.ink,
                     ),
-                    onPressed: onBackToToday,
-                    child: Text(strings.backToToday),
+                    onPressed: onBack,
+                    child: Text(backLabel),
                   ),
+                  if (secondaryLabel case final label?)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(
+                          AppSizes.minTarget,
+                          AppSizes.minTarget,
+                        ),
+                        foregroundColor: colors.ink,
+                      ),
+                      onPressed: onSecondary,
+                      child: Text(label),
+                    ),
                 ],
               ),
             ),

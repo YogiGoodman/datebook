@@ -390,6 +390,41 @@
       }
     }
   },
+  "circleNext": "{days, plural, =0{Next: {names}, today} =1{Next: {names}, tomorrow} other{Next: {names}, in {days} days}}",
+  "@circleNext": {
+    "description": "On a circle card: the soonest date among its people.",
+    "placeholders": {
+      "days": {"type": "int"},
+      "names": {"type": "String"}
+    }
+  },
+  "circleEmpty": "No one yet",
+  "@circleEmpty": {
+    "description": "On a circle card with no people in it."
+  },
+  "listSeparator": ", ",
+  "@listSeparator": {
+    "description": "Between names in a short list, such as a card's circles: Family, Work."
+  },
+  "openCircle": "Open circle",
+  "@openCircle": {
+    "description": "Screen-reader action on a card in a circle, and the title of the choice when the card is in more than one."
+  },
+  "circlesClosingTitle": "That's all your circles",
+  "@circlesClosingTitle": {
+    "description": "Title of the card after the last circle."
+  },
+  "circlesClosingCount": "{count, plural, =1{1 circle} other{{count} circles}}",
+  "@circlesClosingCount": {
+    "description": "Under the title of the card after the last circle.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "backToFirstCircle": "Back to the first",
+  "@backToFirstCircle": {
+    "description": "On the card after the last circle: goes back to the first circle."
+  },
   "backToToday": "Back to today",
   "@backToToday": {
     "description": "Button on the closing card that goes back to the first card."
@@ -599,11 +634,11 @@
       }
     }
   },
-  "circleField": "Circle",
-  "@circleField": {
-    "description": "Label of the editor's circle choice."
+  "circlesField": "Circles",
+  "@circlesField": {
+    "description": "Label of the editor's row for the card's circles."
   },
-  "noCircle": "No circle",
+  "noCircle": "None",
   "@noCircle": {
     "description": "The circle choice for a card in no circle."
   },
@@ -801,13 +836,24 @@
   "@searchPlaceholder": {
     "description": "Placeholder in the search field; only names are searched."
   },
-  "searchNoMatch": "No one called ‘{query}’",
+  "searchNoMatch": "No Results for “{query}”",
   "@searchNoMatch": {
     "description": "Shown when no name contains what was typed.",
     "placeholders": {
       "query": {
         "type": "String"
       }
+    }
+  },
+  "searchNoMatchHint": "Check the spelling or try a new search.",
+  "@searchNoMatchHint": {
+    "description": "Under No Results in search."
+  },
+  "searchAddName": "Add “{query}”",
+  "@searchAddName": {
+    "description": "Search's button with no results: a new card with the typed name.",
+    "placeholders": {
+      "query": {"type": "String"}
     }
   },
   "searchResultLine": "{countdown} · {date}",
@@ -854,6 +900,10 @@
   "importRow": "Import",
   "@importRow": {
     "description": "Row in Settings that opens the choice of where to import dates from."
+  },
+  "importSourcesLine": "Datebook reads contact cards (vCard), calendar files (.ics), spreadsheets (CSV) and Datebook backups.",
+  "@importSourcesLine": {
+    "description": "In the Import choice: which files Datebook can read."
   },
   "importFromCalendar": "Import from Calendar",
   "@importFromCalendar": {

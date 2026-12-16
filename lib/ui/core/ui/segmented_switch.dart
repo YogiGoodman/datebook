@@ -1,12 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
-import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum HomeSegment { comingUp, circles }
 
-/// Coming up | Circles: Cupertino on Apple platforms, Material elsewhere
-/// (D59, D75). Tapping the selected segment calls [onReselect] (D66).
+/// Coming up | Circles: Cupertino on Apple platforms, Material elsewhere,
+/// each in the platform's own colours so the selection stands out (D59, D75,
+/// D105). Tapping the selected segment calls [onReselect] (D66).
 class SegmentedSwitch extends StatelessWidget {
   const SegmentedSwitch({
     required this.selected,
@@ -27,9 +27,6 @@ class SegmentedSwitch extends StatelessWidget {
       HomeSegment.comingUp: strings.comingUpTab,
       HomeSegment.circles: strings.circlesTab,
     };
-    final page = theme.scaffoldBackgroundColor;
-    final ink = theme.colorScheme.onSurface;
-    final track = Color.lerp(page, ink, AppColors.segmentTrackAlpha)!;
     final apple = switch (theme.platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
@@ -38,8 +35,6 @@ class SegmentedSwitch extends StatelessWidget {
     final control = apple
         ? CupertinoSlidingSegmentedControl<HomeSegment>(
             groupValue: selected,
-            backgroundColor: track,
-            thumbColor: page,
             onValueChanged: (value) {
               if (value != null && value != selected) onSelected?.call(value);
             },
@@ -50,14 +45,6 @@ class SegmentedSwitch extends StatelessWidget {
           )
         : SegmentedButton<HomeSegment>(
             showSelectedIcon: false,
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected) ? ink : track,
-              ),
-              foregroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected) ? page : ink,
-              ),
-            ),
             selected: {selected},
             onSelectionChanged: (values) => onSelected?.call(values.single),
             segments: [

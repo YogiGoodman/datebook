@@ -33,8 +33,8 @@ const longName =
     'Valdes Arrieta Sotomayor Bellas';
 const longWord = 'Featherstonehaughwolfeschlegelstein';
 
-const family = CircleMark(name: 'Family', color: CardColor.sage);
-const work = CircleMark(name: 'Work', color: CardColor.sky);
+const family = CircleMark(id: 'family', name: 'Family', color: CardColor.sage);
+const work = CircleMark(id: 'work', name: 'Work', color: CardColor.sky);
 
 double contrast(Color a, Color b) {
   final la = a.computeLuminance();

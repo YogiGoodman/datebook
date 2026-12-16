@@ -173,6 +173,67 @@ class ChoiceField<T> extends StatelessWidget {
   }
 }
 
+/// A row whose menu ticks several values, staying open as each is toggled;
+/// the row shows [summary], such as "Family, Work" (D111).
+class MultiChoiceField<T> extends StatelessWidget {
+  const MultiChoiceField({
+    required this.label,
+    required this.values,
+    required this.options,
+    required this.summary,
+    required this.onToggled,
+    this.icon,
+    super.key,
+  });
+
+  final String label;
+  final Set<T> values;
+  final RowIcon? icon;
+
+  /// Each value with its label, in menu order.
+  final List<(T, String)> options;
+  final String summary;
+  final ValueChanged<T> onToggled;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ios(context)) {
+      return _CupertinoChoice(
+        label: label,
+        current: summary,
+        icon: icon,
+        menuChildren: [
+          for (final (option, text) in options)
+            CupertinoMenuItem(
+              requestCloseOnActivate: false,
+              leading: values.contains(option)
+                  ? const Icon(CupertinoIcons.checkmark)
+                  : null,
+              onPressed: () => onToggled(option),
+              child: Text(text),
+            ),
+        ],
+      );
+    }
+    return _MaterialChoice(
+      label: label,
+      icon: icon,
+      current: summary,
+      menuChildren: [
+        for (final (option, text) in options)
+          MenuItemButton(
+            closeOnActivate: false,
+            leadingIcon: values.contains(option)
+                ? const Icon(Icons.check)
+                : null,
+            onPressed: () => onToggled(option),
+            child: Text(text),
+          ),
+      ],
+    );
+  }
+}
+
 /// The whole row opens the menu, which hangs from the ⌃⌄ at the row's
 /// trailing edge, as a pop-up button's menu (D89, D97).
 class _CupertinoChoice extends StatefulWidget {

@@ -22,6 +22,14 @@ abstract final class AppSizes {
   static const double folderGapRatio = 0.08;
   static const int folderFaces = 4;
 
+  /// A face's width in the folder for one, two and three people (D107).
+  static const double folderOneFace = 0.72;
+  static const double folderTwoFaces = 0.62;
+  static const double folderThreeFaces = 0.52;
+
+  /// An empty circle's dashed folder edge (D107).
+  static const double folderDash = 4;
+
   /// Inside a circle: each card's visible edge (D41), the sphere in its
   /// header, and the lid.
   static const double pileEdge = 76;

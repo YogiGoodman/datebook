@@ -49,17 +49,20 @@ abstract class CardEditorState with _$CardEditorState {
       for (final circle in list) circle.id: circle,
   }.values.toList()..sort((a, b) => a.position.compareTo(b.position));
 
-  /// The circles the card will show: its people's, and the one a new card
-  /// is being added to.
+  /// The circles the card will show: its people's, with the draft's ticks
+  /// and unticks applied.
   Map<String, List<Circle>> get draftCircles {
-    final chosen = circles.where((c) => c.id == draft.circleId).firstOrNull;
+    final left = original.circleIds.difference(draft.circleIds);
     return {
       for (final person in draft.people)
         person.id: [
-          ...?circlesByPerson[person.id],
-          if (chosen != null &&
-              !(circlesByPerson[person.id] ?? const []).contains(chosen))
-            chosen,
+          for (final circle in circles)
+            if (draft.circleIds.contains(circle.id) ||
+                (!left.contains(circle.id) &&
+                    (circlesByPerson[person.id] ?? const []).any(
+                      (c) => c.id == circle.id,
+                    )))
+              circle,
         ],
     };
   }
@@ -118,7 +121,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
             people: [_newPerson(target.name?.trim() ?? '')],
             kind: OccasionKind.birthday,
             color: _newColor(people),
-            circleId: target.circleId,
+            circleIds: {?target.circleId},
           )
         : CardDraft(
             occasionId: editing.occasion.id,
@@ -137,6 +140,15 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
             year: editing.occasion.year,
             label: editing.occasion.label,
             remindDayBefore: editing.remindDayBefore,
+            circleIds: {
+              for (final circle in circles)
+                if (editing.people.every(
+                  (person) => (circlesByPerson[person.id] ?? const []).any(
+                    (c) => c.id == circle.id,
+                  ),
+                ))
+                  circle.id,
+            },
           );
     return CardEditorState(
       draft: draft,
@@ -152,6 +164,14 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 
   static CardColor _newColor(Map<String, Person> people) =>
       leastUsedColor(people.values.map((person) => person.color));
+
+  void toggleCircle(String circleId) => edit(
+    (draft) => draft.copyWith(
+      circleIds: draft.circleIds.contains(circleId)
+          ? ({...draft.circleIds}..remove(circleId))
+          : {...draft.circleIds, circleId},
+    ),
+  );
 
   void edit(CardDraft Function(CardDraft draft) change) {
     final current = state.requireValue;
@@ -264,7 +284,10 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
   /// One `saveCard`, so people, date and circle are one transaction
   /// (FR-002). An invalid date is an [InvalidOccasion].
   Future<Result<void>> save() async {
-    final CardEditorState(:draft, :today, :people) = state.requireValue;
+    final CardEditorState(:draft, :original, :today, :people, :isNew) =
+        state.requireValue;
+    // A new card's people are in no circle yet, whatever it started with.
+    final before = isNew ? const <String>{} : original.circleIds;
     final check = validateYearlyDate(
       month: draft.month!,
       day: draft.day!,
@@ -277,7 +300,8 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
         .saveCard(
           draft.toOccasion(),
           draft.toPeople(people, newColor: _newColor(people)),
-          circleId: draft.circleId,
+          joinCircles: draft.circleIds.difference(before),
+          leaveCircles: before.difference(draft.circleIds),
         );
     if (saved is Ok) {
       final photo = draft.people.first.photoPath;

@@ -43,7 +43,8 @@ final class CardRepositoryDrift implements CardRepository {
   Future<Result<void>> saveCard(
     Occasion occasion,
     List<Person> people, {
-    String? circleId,
+    Set<String> joinCircles = const {},
+    Set<String> leaveCircles = const {},
   }) async {
     assert(people.isNotEmpty, 'a card needs at least one person');
     final validation = validateYearlyDate(
@@ -58,10 +59,18 @@ final class CardRepositoryDrift implements CardRepository {
     return Result.guard(
       () => _db.transaction(() async {
         await _writeOccasion(occasion, people);
-        if (circleId != null) {
+        for (final circleId in joinCircles) {
           for (final person in people) {
             await _joinCircle(circleId, person.id);
           }
+        }
+        if (leaveCircles.isNotEmpty) {
+          await (_db.delete(_db.circleMembers)..where(
+                (member) =>
+                    member.circleId.isIn(leaveCircles) &
+                    member.personId.isIn([for (final p in people) p.id]),
+              ))
+              .go();
         }
       }),
     );

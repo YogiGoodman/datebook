@@ -1,5 +1,6 @@
 import 'package:datebook/data/database/app_database.dart';
 import 'package:datebook/data/repositories/circle/circle_repository.dart';
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:drift/drift.dart';
@@ -100,12 +101,13 @@ final class CircleRepositoryDrift implements CircleRepository {
   Future<Result<void>> updateCircle(
     String circleId, {
     required String name,
+    required CardColor color,
     required List<String> personIds,
   }) => Result.guard(
     () => _db.transaction(() async {
       await (_db.update(_db.circles)
             ..where((circle) => circle.id.equals(circleId)))
-          .write(CirclesCompanion(name: Value(name)));
+          .write(CirclesCompanion(name: Value(name), color: Value(color)));
       await (_db.delete(
         _db.circleMembers,
       )..where((member) => member.circleId.equals(circleId))).go();

@@ -3,6 +3,7 @@ import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/ui/circles/view_models/circles_view_model.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
+import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -55,4 +56,8 @@ class CircleViewModel extends AsyncNotifier<CircleState?> {
     }
     return CircleState(circle: circle, cards: views);
   }
+
+  /// False when the delete failed; the pile follows the cards on success.
+  Future<bool> delete(String occasionId) async =>
+      (await ref.read(cardRepositoryProvider).deleteOccasion(occasionId)) is Ok;
 }

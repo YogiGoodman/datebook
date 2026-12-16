@@ -1,4 +1,5 @@
 import 'package:datebook/data/repositories/circle/circle_repository.dart';
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,10 +73,29 @@ void main() {
         await circles.createCircle(family, [a.id]);
         final mum = aPerson();
 
-        await repos.cards.saveCard(anOccasion(), [mum], circleId: family.id);
+        await repos.cards.saveCard(
+          anOccasion(),
+          [mum],
+          joinCircles: {family.id},
+        );
 
         expect(await circles.watchMemberIds(family.id).first, [a.id, mum.id]);
         expect((await circles.watchCirclesByPerson().first)[mum.id], [family]);
+      });
+
+      test('D111 saving a card can take its people out of a circle', () async {
+        final family = aCircle();
+        final mum = aPerson();
+        await repos.cards.saveCard(anOccasion(), [mum]);
+        await circles.createCircle(family, [a.id, mum.id]);
+
+        await repos.cards.saveCard(
+          anOccasion(),
+          [mum],
+          leaveCircles: {family.id},
+        );
+
+        expect(await circles.watchMemberIds(family.id).first, [a.id]);
       });
 
       test('S4.3 deleting a circle keeps its people and cards', () async {
@@ -92,7 +112,7 @@ void main() {
         ));
       });
 
-      test('010 updating renames and replaces members in place', () async {
+      test('010 updating renames, recolours and replaces members', () async {
         final family = aCircle();
         await circles.createCircle(family, [a.id]);
 
@@ -100,13 +120,14 @@ void main() {
           await circles.updateCircle(
             family.id,
             name: 'Cousins',
+            color: CardColor.mint,
             personIds: [b.id, c.id],
           ),
           isA<Ok<void>>(),
         );
 
         expect(await circles.watchCircles().first, [
-          family.copyWith(name: 'Cousins'),
+          family.copyWith(name: 'Cousins', color: CardColor.mint),
         ]);
         expect(await circles.watchMemberIds(family.id).first, [b.id, c.id]);
       });
@@ -119,6 +140,7 @@ void main() {
           await circles.updateCircle(
             family.id,
             name: 'Cousins',
+            color: CardColor.mint,
             personIds: ['missing'],
           ),
           isA<Err<void>>(),

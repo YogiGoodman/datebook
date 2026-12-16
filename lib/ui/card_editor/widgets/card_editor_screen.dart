@@ -203,7 +203,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       countdown: countdown,
       circle: words.circlesLabel([
         for (final circle in state.cardCircles)
-          CircleMark(name: circle.name, color: circle.color),
+          CircleMark(id: circle.id, name: circle.name, color: circle.color),
       ]),
       circleColor: state.cardCircles.firstOrNull?.color,
       photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
@@ -390,13 +390,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                   (draft) => draft.copyWith(color: color),
                                 ),
                               ),
-                              if (state.isNew && state.circles.isNotEmpty)
-                                CircleField(
+                              if (state.circles.isNotEmpty)
+                                CirclesField(
                                   circles: state.circles,
-                                  circleId: draft.circleId,
-                                  onChanged: (id) => _viewModel.edit(
-                                    (draft) => draft.copyWith(circleId: id),
-                                  ),
+                                  circleIds: draft.circleIds,
+                                  onToggled: _viewModel.toggleCircle,
                                 ),
                             ],
                           ),

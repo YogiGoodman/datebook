@@ -21,8 +21,8 @@ const mum = CardView(
   on: LocalDate(2026, 12, 10),
   daysAway: 3,
   circles: [
-    CircleMark(name: 'Family', color: CardColor.sage),
-    CircleMark(name: 'Work', color: CardColor.sky),
+    CircleMark(id: 'family', name: 'Family', color: CardColor.sage),
+    CircleMark(id: 'work', name: 'Work', color: CardColor.sky),
   ],
   count: 60,
 );
@@ -70,7 +70,14 @@ void main() {
     testWidgets('ClosingCard $name', (tester) async {
       await pumpComponent(
         tester,
-        framed(ClosingCard(count: 48, onBackToToday: () {})),
+        framed(
+          ClosingCard(
+            title: "That's everyone for the next 12 months",
+            line: '48 dates',
+            backLabel: 'Back to today',
+            onBack: () {},
+          ),
+        ),
         brightness: variant.brightness,
         textScale: variant.textScale,
       );

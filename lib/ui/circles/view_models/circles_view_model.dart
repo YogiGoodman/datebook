@@ -22,8 +22,9 @@ class CirclesViewModel extends AsyncNotifier<List<CircleView>> {
     final photos = await ref.watch(photosDirectoryProvider.future);
 
     // Soonest date first, so the faces shown are the next to come.
+    final soonest = upcoming(cards, today);
     final people = <String, Person>{
-      for (final entry in upcoming(cards, today))
+      for (final entry in soonest)
         for (final person in entry.card.people) person.id: person,
       for (final card in cards)
         for (final person in card.people) person.id: person,
@@ -36,6 +37,10 @@ class CirclesViewModel extends AsyncNotifier<List<CircleView>> {
               if (byPerson[person.id]?.any((c) => c.id == circle.id) ?? false)
                 person,
           ];
+          final ids = {for (final person in members) person.id};
+          final next = soonest
+              .where((e) => e.card.people.any((p) => ids.contains(p.id)))
+              .firstOrNull;
           return CircleView(
             id: circle.id,
             name: circle.name,
@@ -51,6 +56,11 @@ class CirclesViewModel extends AsyncNotifier<List<CircleView>> {
                       : '$photos/${person.photoPath}',
                 ),
             ],
+            nextNames: [
+              for (final person in next?.card.people ?? const <Person>[])
+                person.name,
+            ],
+            nextDays: next?.daysAway,
           );
         }(),
     ];

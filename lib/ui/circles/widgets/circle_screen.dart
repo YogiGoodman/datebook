@@ -5,12 +5,14 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/circles/view_models/circle_view_model.dart';
+import 'package:datebook/ui/circles/widgets/add_to_circle.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
+import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
@@ -18,6 +20,7 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/face_folder.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +31,33 @@ class CircleScreen extends ConsumerWidget {
   const CircleScreen({required this.circleId, super.key});
 
   final String circleId;
+
+  /// The pile's hold menu, as on Coming up (D110). The editor pops back
+  /// to this screen, so saving returns to the pile.
+  void _act(
+    BuildContext context,
+    WidgetRef ref,
+    CardView card,
+    CardAction action,
+  ) {
+    switch (action) {
+      case CardAction.edit:
+        unawaited(context.push<String>(Routes.editCard(card.occasionId)));
+      case CardAction.addToCircle:
+        unawaited(addToCircle(context, ref, card.occasionId));
+      case CardAction.share:
+        break;
+      case CardAction.delete:
+        final viewModel = ref.read(circleViewModelProvider(circleId).notifier);
+        unawaited(
+          deleteAfterConfirming(
+            context,
+            card,
+            () => viewModel.delete(card.occasionId),
+          ),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,6 +125,8 @@ class CircleScreen extends ConsumerWidget {
                             onOpen: (occasionId) => unawaited(
                               context.push(Routes.card(occasionId)),
                             ),
+                            onAction: (card, action) =>
+                                _act(context, ref, card, action),
                           ),
                         ),
                       ),
@@ -207,6 +239,7 @@ class Lid extends StatelessWidget {
                   FaceFolder(
                     faces: circle.faces,
                     fill: Color.lerp(fill, page, AppDepth.tile)!,
+                    ink: ink,
                     size: AppSizes.lidFolder,
                   ),
                   Expanded(
@@ -253,10 +286,15 @@ class Lid extends StatelessWidget {
 /// last shows whole; it scrolls when taller than the screen (D40, D41).
 /// They come out from under the lid 30ms apart, the first five only (D43).
 class _Pile extends StatelessWidget {
-  const _Pile({required this.cards, required this.onOpen});
+  const _Pile({
+    required this.cards,
+    required this.onOpen,
+    required this.onAction,
+  });
 
   final List<CardView> cards;
   final ValueChanged<String> onOpen;
+  final void Function(CardView card, CardAction action) onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -296,18 +334,31 @@ class _Pile extends StatelessWidget {
                           label: words.sentence(card),
                           onTap: () => onOpen(card.occasionId),
                           onTapHint: strings.cardActionOpen,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            excludeFromSemantics: true,
-                            onTap: () => onOpen(card.occasionId),
-                            child: CardHero(
-                              occasionId: card.occasionId,
-                              child: DateCard(
-                                card: card,
-                                inPile: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                              ),
-                            ),
+                          customSemanticsActions: {
+                            for (final action in CardAction.values)
+                              if (action.enabled)
+                                CustomSemanticsAction(
+                                  label: action.label(strings),
+                                ): () =>
+                                    onAction(card, action),
+                          },
+                          child: CardActionsMenu(
+                            onSelected: (action) => onAction(card, action),
+                            builder: (context, {required lifted}) =>
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  excludeFromSemantics: true,
+                                  onTap: () => onOpen(card.occasionId),
+                                  child: CardHero(
+                                    occasionId: card.occasionId,
+                                    child: DateCard(
+                                      card: card,
+                                      inPile: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                    ),
+                                  ),
+                                ),
                           ),
                         ),
                       ),

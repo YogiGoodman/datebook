@@ -24,6 +24,7 @@ class DateCard extends StatelessWidget {
     this.scrollController,
     this.physics,
     this.inPile = false,
+    this.onCircle,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class DateCard extends StatelessWidget {
   /// names the person with a small sphere in place of the circle mark,
   /// which the circle already says (D41).
   final bool inPile;
+
+  /// A tap on the circle mark (D109).
+  final VoidCallback? onCircle;
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +102,7 @@ class DateCard extends StatelessWidget {
                   .sphere(brightness)
                   .first,
               ink: ink,
+              onTap: onCircle,
             ),
           ),
       ],
