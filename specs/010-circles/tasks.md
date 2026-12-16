@@ -26,3 +26,19 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 - [x] T013 Update the design system, the decision log (D39 to D45, D49 to D51, D60 as built), the device checks and the roadmap
 - [ ] T014 Run the circles checks on an iPhone and an Android phone, including the edge swipe and predictive back
+
+## Review of 16 December 2026: one pull request
+
+The owner's twelve approved changes across specs 007, 010, 011 and 012 (D103 to D111), with tests first for each behaviour:
+
+- [ ] T015 Search: No Results for "…" with the hint, and Add "…" as a tinted or tonal button (spec 011, D104)
+- [ ] T016 The segmented control's thumb as the platforms draw it (D105)
+- [ ] T017 A Colour row in New circle and Edit circle (D106)
+- [ ] T018 The face cluster by count, the next date on the circle card, and the empty circle with Add people (D107)
+- [ ] T019 The closing card after the last circle (D108)
+- [ ] T020 The circle mark as a capsule that opens its circle, asking which when there are more (D109)
+- [ ] T021 The hold menu on the pile's cards, saving back to the pile (D110)
+- [ ] T022 The Circles row for every card in the editor (spec 007, D111)
+- [ ] T023 The Import choice says which files Datebook reads (spec 012)
+- [ ] T024 Update the design system, the device checks, and screenshots on both platforms
+

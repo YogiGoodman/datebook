@@ -26,3 +26,9 @@ Finding someone in a stack of a hundred cards without swiping through them all: 
 - **FR-001**: The name index MUST be in memory, built from the cards stream; no new table.
 - **FR-002**: Matching MUST use locale-aware case folding and ignore diacritics.
 - **FR-003**: Screen reader users MUST reach search through a labelled button as well as the pull gesture (WCAG 2.5.1).
+
+## Decided at the review of 16 December 2026
+
+The owner reviewed the built screens and approved all twelve recommendations on 16 December 2026, before more Import work.
+
+- **No results (D104).** "No one called ‘…’" read oddly. With no match, search says **No Results for "…"** with "Check the spelling or try a new search." under it, the wording of the system's own search empty state. **Add "…"** below it is a tinted capsule like Edit on iOS (D97) and a tonal button on Android, so it reads as an action. It still carries the typed name into the editor. Amends story 1 and D102.
