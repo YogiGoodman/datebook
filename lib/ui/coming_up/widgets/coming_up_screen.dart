@@ -277,6 +277,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
             controller: _circlesController ??= PageController(),
             onIndexChanged: (index) => _setCircleIndex(index, shownCircles),
             onNewCircle: () => unawaited(_newCircle()),
+            onOpen: (circle) =>
+                unawaited(context.push(Routes.circle(circle.id))),
           );
 
     return Scaffold(

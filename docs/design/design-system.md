@@ -88,7 +88,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 
 | Component | What it is | Decisions | Since |
 |---|---|---|---|
-| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70 | 005 |
+| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions. Inside a circle (`inPile`) its header shows the countdown, the name and a small face, so each card's 76pt says who it is | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70, D101 | 005, 010 |
 | `CardSurface` | The shape every card shares: fill, radius, one shadow, pressed and focused states | D24 | 005 |
 | `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue; photos since 007 | D05, D82 | 005 |
 | `DateTile` | Month over day | D02 | 005 |
@@ -105,6 +105,8 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `ChoiceField`, `FieldGroup`, `SwitchRow`, `NavRow`, `ActionRow`, `InfoRow`, `GroupHeader`, `GroupFooter`, `DestructiveRow`, `FormColors`, `formDecoration` | The editor's form: grouped rows on both platforms (an inset grouped list on iOS, a rounded Material container on Android), each choice a row whose value opens the system menu, rows with a leading platform icon, switch rows, a centred red Delete row with no icon, and the form's surfaces and text levels; on iOS fields show placeholders, on Android floating labels; every row of the first group, text fields included, leads with an icon, and rows are at least 52pt on iOS. Settings adds rows with a trailing value (a chevron on iOS when they open something, drawn disabled until their screen exists), an action row in the tint colour, a state row with a line under its title, a switch row with a line, and a footer under a group; titles and lines wrap at large text sizes; Material switches click as a selection, and `dismissKeyboard` closes the keyboard on a tap outside a field | D89, D92, D95, D97, D99 | 007, 009 |
 | `sheetPage`, `showWheelPopup` | The sheet that rises from the bottom (fades with Reduce Motion), used by the editor and Settings; iOS's wheels in a bottom popup with Done, used by the date and time pickers | D23, D30 | 007, 009 |
 | `CircleCard`, `FaceFolder` | The circle card: the group icon and "Circle · N people", a 2 × 2 folder of up to four faces where a person card has its sphere (iOS's app-folder corner), and the name; never one large sphere | D60, D100 | 010 |
+| `CircleHero`, `Lid` | Inside a circle: the circle card flying into the lid and back, and the lid itself (Back, the folder, the name and count, + for Add people); a tap on the lid goes back | D101 | 010 |
+| `BarSymbolButton`, `BackGestures` | A bar button that is a platform symbol on a 44pt container (Close, Back, Add people), and the iOS edge swipe and Android predictive back for routes that draw their own transition | D96, D97, D101 | 006, 010 |
 
 The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker, the photo's action sheet (D86) and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
 

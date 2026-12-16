@@ -784,5 +784,13 @@
         "type": "String"
       }
     }
+  },
+  "backButton": "Back",
+  "@backButton": {
+    "description": "Goes back, such as from inside a circle to the circles."
+  },
+  "circleAddPeople": "Add people",
+  "@circleAddPeople": {
+    "description": "Button in a circle's lid that opens who is in it."
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/circles/view_models/circles_view_model.dart';
+import 'package:datebook/ui/circles/widgets/circle_screen.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
@@ -118,6 +119,8 @@ class CirclesStack extends ConsumerWidget {
       ),
       sentence: (context, circle) =>
           strings.circleSentence(circle.name, circle.count),
+      heroBuilder: (circle, card) =>
+          CircleHero(circleId: circle.id, child: card),
       onOpen: onOpen,
       semanticActions: (circle) => {
         for (final item in items())

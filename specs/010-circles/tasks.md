@@ -16,13 +16,13 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Second pull request: inside a circle
 
-- [ ] T008 Write the story 2, story 3.1, story 4 and D43 tests (they fail)
-- [ ] T009 The circle route, the lid as a Hero, and the people's stack at 76pt (story 2.1)
-- [ ] T010 Pulling a card out as the opened card and putting it back (story 2.2)
-- [ ] T011 Back from the lid, Back, the edge swipe and Android back, reversible, and Reduce Motion (stories 2.3 and 2.4, D43, D44)
-- [ ] T012 + in the lid: the picker with members ticked, and New card into the editor (stories 3.1 and 4.1)
+- [x] T008 Write the story 2, story 3.1, story 4 and D43 tests (they fail)
+- [x] T009 The circle route, the lid as a Hero, and the people's stack at 76pt (story 2.1)
+- [x] T010 Pulling a card out as the opened card and putting it back (story 2.2)
+- [x] T011 Back from the lid, Back, the edge swipe and Android back, reversible, and Reduce Motion (stories 2.3 and 2.4, D43, D44)
+- [x] T012 + in the lid: the picker with members ticked, and New card into the editor (stories 3.1 and 4.1)
 
 ## Polish
 
-- [ ] T013 Update the design system, the decision log (D39 to D45, D49 to D51, D60 as built), the device checks and the roadmap
+- [x] T013 Update the design system, the decision log (D39 to D45, D49 to D51, D60 as built), the device checks and the roadmap
 - [ ] T014 Run the circles checks on an iPhone and an Android phone, including the edge swipe and predictive back
