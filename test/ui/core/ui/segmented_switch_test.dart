@@ -51,7 +51,7 @@ void main() {
       },
     );
 
-    testWidgets('Circles is disabled until spec 010 on ${platform.name}', (
+    testWidgets('010 choosing Circles reports it on ${platform.name}', (
       tester,
     ) async {
       await pumpSwitch(tester, platform);
@@ -59,7 +59,7 @@ void main() {
       await tester.tap(find.text('Circles'));
       await tester.pumpAndSettle();
 
-      expect(calls, isEmpty);
+      expect(calls, ['circles']);
     });
   }
 }

@@ -189,10 +189,17 @@ class _CircleSheetState extends ConsumerState<CircleSheet> {
 
 /// The sphere, a gap and two lines of name at the current text size.
 double _tileHeight(BuildContext context) {
-  final style = Theme.of(context).textTheme.bodySmall!;
-  final line = MediaQuery.textScalerOf(context)
-      .scale(style.fontSize! * (style.height ?? 1.2));
-  return AppSizes.pickerSphere + AppSpacing.xs + AppSizes.nameLines * line;
+  final painter = TextPainter(
+    text: TextSpan(
+      text: List.filled(AppSizes.nameLines, 'Ag').join('\n'),
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+    textScaler: MediaQuery.textScalerOf(context),
+    textDirection: Directionality.of(context),
+  )..layout();
+  final lines = painter.height;
+  painter.dispose();
+  return AppSizes.pickerSphere + AppSpacing.xs + lines.ceilToDouble();
 }
 
 /// Close, the title and Create or Done, as the editor's bar (D96, D97).

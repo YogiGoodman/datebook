@@ -94,7 +94,17 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 6. Turn notifications off for Datebook in the system settings and come back. Settings now reads "Monthly digest is off" and "Notifications are off for Datebook." with **Turn on notifications**. Coming up says nothing about it. Tap **Turn on notifications**: Datebook's notification page in the system settings opens (on a fresh install where you chose Not now on the first card, the system prompt shows instead). Allow notifications there and come back: the switch is back.
 7. Tap ✕: Settings slides away to Coming up.
 
-## 6. Keyboard, large text and appearance (all screens)
+## 6. Circles (spec 010)
+
+1. On Coming up, tap **Circles**. The screen cross-fades to one card, "Group the people you think of together", with **New circle**. Nothing else in the app mentions circles yet, but a card's hold menu still lists **Add to circle**.
+2. Tap **New circle**. The sheet rises with ✕, "New circle" and Create dimmed. Tap **Family**: the name fills and Create lights. Tick three people and tap Create. The Family card shows the group icon, "Circle · 3 people", a 2 × 2 folder of their faces and "Family".
+3. Tap + at the bottom right: a menu offers **New card** and **New circle**. Make a second circle; it comes to the front. Swipe between the two circles as on Coming up, and tap the left edge to go back.
+4. Tap **Coming up** and back to **Circles**: each side is where you left it.
+5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked and dimmed. Do the same from an opened card's actions row.
+6. Hold a circle card: **Edit circle** opens the sheet with its members ticked; rename it, untick someone, tap Done. **New card** first in its grid opens the editor with the circle filled in. **Delete circle**, confirmed, removes the circle and keeps its people and their cards.
+7. With VoiceOver or TalkBack, a circle card reads as "Family, circle of 3 people" with Next card and Previous card; the last circle has no Next card.
+
+## 7. Keyboard, large text and appearance (all screens)
 
 Keyboard: edit a card and tap **Name**. The keyboard rises over the sheet without the layout jumping, and you can scroll to every field above it (D31).
 
@@ -129,7 +139,7 @@ Reduce Motion: iOS Settings > Accessibility > Motion > Reduce Motion; Android Se
 
 Screen reader: on a phone, turn on VoiceOver (iOS) or TalkBack (Android). Swipe through the editor: every field has a name; the photo reads "Choose a photo, button"; a dimmed Save reads as dimmed. On the simulator, Xcode > Open Developer Tool > Accessibility Inspector shows the same labels.
 
-## 7. Smoothness (spec 005, SC-003)
+## 8. Smoothness (spec 005, SC-003)
 
 Profile builds run only on a physical phone, not a simulator:
 

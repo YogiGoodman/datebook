@@ -1,11 +1,12 @@
+import 'dart:ui' show CheckedState;
+
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
 import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
+import 'package:datebook/ui/core/ui/page_dots.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,6 +104,7 @@ void main() {
         await tester.tap(find.text('New circle'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Work'));
+        await tester.pump();
         await tester.tap(createButton);
         await tester.pumpAndSettle();
 
@@ -110,7 +112,7 @@ void main() {
         expect(work.color, isNot(library.circles['a']!.color));
         expect(work.position, 1);
         // The new circle comes to the front.
-        expect(find.text('Work').hitTestable(), findsOneWidget);
+        expect(tester.widget<PageDots>(find.byType(PageDots)).index, 1);
       });
 
       testWidgets('Edit circle: renamed, members changed, Done', (

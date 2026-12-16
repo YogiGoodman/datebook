@@ -47,6 +47,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   var _circleIndex = 0;
   String? _frontCircleId;
 
+  /// A circle just made, to bring to the front once it shows.
+  String? _madeCircleId;
+
   @override
   void initState() {
     super.initState();
@@ -134,13 +137,23 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     _frontCircleId = index < circles.length ? circles[index].id : null;
   }
 
-  /// Keeps the same circle in front as circles come and go.
-  void _followCircles(List<CircleView> circles) {
+  /// Keeps the same circle in front as circles come and go, once the deck
+  /// has them, so a new last circle isn't clamped away.
+  void _followCircles(List<CircleView> circles) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _followCirclesNow(circles);
+      });
+
+  void _followCirclesNow(List<CircleView> circles) {
     final controller = _circlesController;
     if (controller == null || !controller.hasClients || circles.isEmpty) {
       return;
     }
-    final found = circles.indexWhere((c) => c.id == _frontCircleId);
+    final made = circles.indexWhere((c) => c.id == _madeCircleId);
+    if (made >= 0) _madeCircleId = null;
+    final found = made >= 0
+        ? made
+        : circles.indexWhere((c) => c.id == _frontCircleId);
     final target = found >= 0
         ? found
         : _circleIndex.clamp(0, circles.length - 1).toInt();
@@ -152,7 +165,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   Future<void> _newCircle() async {
     final created = await context.push<String>(Routes.newCircle());
     if (created == null || !mounted) return;
-    _frontCircleId = created;
+    _madeCircleId = created;
     final circles = ref.read(circlesViewModelProvider).value;
     if (circles != null) _followCircles(circles);
   }
@@ -282,7 +295,6 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   child: Center(
                     child: SegmentedSwitch(
                       selected: _side,
-                      circlesEnabled: true,
                       onSelected: _choose,
                       onReselect: onCircles ? null : _backToToday,
                     ),

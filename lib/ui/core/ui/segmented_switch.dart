@@ -12,16 +12,12 @@ class SegmentedSwitch extends StatelessWidget {
     required this.selected,
     this.onSelected,
     this.onReselect,
-    this.circlesEnabled = false,
     super.key,
   });
 
   final HomeSegment selected;
   final ValueChanged<HomeSegment>? onSelected;
   final VoidCallback? onReselect;
-
-  /// Off until spec 010 builds Circles.
-  final bool circlesEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +30,6 @@ class SegmentedSwitch extends StatelessWidget {
     final page = theme.scaffoldBackgroundColor;
     final ink = theme.colorScheme.onSurface;
     final track = Color.lerp(page, ink, AppColors.segmentTrackAlpha)!;
-    final disabledInk = ink.withValues(alpha: AppColors.secondaryInkAlpha);
     final apple = switch (theme.platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
@@ -45,7 +40,6 @@ class SegmentedSwitch extends StatelessWidget {
             groupValue: selected,
             backgroundColor: track,
             thumbColor: page,
-            disabledChildren: {if (!circlesEnabled) HomeSegment.circles},
             onValueChanged: (value) {
               if (value != null && value != selected) onSelected?.call(value);
             },
@@ -61,22 +55,14 @@ class SegmentedSwitch extends StatelessWidget {
                 (states) => states.contains(WidgetState.selected) ? ink : track,
               ),
               foregroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? page
-                    : states.contains(WidgetState.disabled)
-                    ? disabledInk
-                    : ink,
+                (states) => states.contains(WidgetState.selected) ? page : ink,
               ),
             ),
             selected: {selected},
             onSelectionChanged: (values) => onSelected?.call(values.single),
             segments: [
               for (final MapEntry(:key, :value) in labels.entries)
-                ButtonSegment(
-                  value: key,
-                  label: Text(value),
-                  enabled: key != HomeSegment.circles || circlesEnabled,
-                ),
+                ButtonSegment(value: key, label: Text(value)),
             ],
           );
 

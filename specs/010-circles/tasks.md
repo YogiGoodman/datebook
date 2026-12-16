@@ -6,13 +6,13 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## First pull request: the Circles side
 
-- [ ] T001 Move the stack to `lib/ui/core/ui/deck.dart` over any card, with Coming up's tests unchanged and passing
-- [ ] T002 Write the story 1, story 3.2, story 3.3, FR-001 and FR-003 tests (they fail)
-- [ ] T003 The circle card and the face folder (FR-001), with the circle's colour picked for it
-- [ ] T004 Enable Circles in the segmented control: the cross-fade, the deck of circle cards, and the intro card (story 1.1)
-- [ ] T005 The New circle sheet: name, suggested names, the people's grid, Create (stories 1.2 and 1.3), and + on Circles as New card and New circle
-- [ ] T006 Add to circle in the hold menu and the opened card, New circle when there are none (story 3.2)
-- [ ] T007 Edit circle and Delete circle in the circle card's hold menu (story 3.3)
+- [x] T001 Move the stack to `lib/ui/core/ui/deck.dart` over any card, with Coming up's tests unchanged and passing
+- [x] T002 Write the story 1, story 3.2, story 3.3, FR-001 and FR-003 tests (they fail)
+- [x] T003 The circle card and the face folder (FR-001), with the circle's colour picked for it
+- [x] T004 Enable Circles in the segmented control: the cross-fade, the deck of circle cards, and the intro card (story 1.1)
+- [x] T005 The New circle sheet: name, suggested names, the people's grid, Create (stories 1.2 and 1.3), and + on Circles as New card and New circle
+- [x] T006 Add to circle in the hold menu and the opened card, New circle when there are none (story 3.2)
+- [x] T007 Edit circle and Delete circle in the circle card's hold menu (story 3.3)
 
 ## Second pull request: inside a circle
 

@@ -61,14 +61,14 @@ class CircleSheetViewModel extends AsyncNotifier<CircleSheetState> {
     }
     final circles = await ref.read(circlesProvider.future);
     final circle = circles.firstWhere((c) => c.id == circleId);
-    final members = await ref
-        .read(circleRepositoryProvider)
-        .watchMemberIds(circleId)
-        .first;
+    final byPerson = await ref.read(circlesByPersonProvider.future);
     return CircleSheetState(
       people: people,
       name: circle.name,
-      ticked: members.toSet(),
+      ticked: {
+        for (final MapEntry(key: personId, value: circles) in byPerson.entries)
+          if (circles.any((c) => c.id == circleId)) personId,
+      },
       circleId: circleId,
     );
   }
