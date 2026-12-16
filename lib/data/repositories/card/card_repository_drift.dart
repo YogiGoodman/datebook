@@ -57,35 +57,7 @@ final class CardRepositoryDrift implements CardRepository {
     }
     return Result.guard(
       () => _db.transaction(() async {
-        for (final person in people) {
-          await _upsertPerson(person);
-        }
-        await _db
-            .into(_db.occasions)
-            .insertOnConflictUpdate(
-              OccasionsCompanion.insert(
-                id: occasion.id,
-                kind: occasion.kind,
-                month: occasion.month,
-                day: occasion.day,
-                year: Value(occasion.year),
-                label: Value(occasion.label),
-              ),
-            );
-        await (_db.delete(
-          _db.occasionPeople,
-        )..where((link) => link.occasionId.equals(occasion.id))).go();
-        for (final (position, person) in people.indexed) {
-          await _db
-              .into(_db.occasionPeople)
-              .insert(
-                OccasionPeopleCompanion.insert(
-                  occasionId: occasion.id,
-                  personId: person.id,
-                  position: position,
-                ),
-              );
-        }
+        await _writeOccasion(occasion, people);
         if (circleId != null) {
           for (final person in people) {
             await _joinCircle(circleId, person.id);
@@ -94,6 +66,33 @@ final class CardRepositoryDrift implements CardRepository {
       }),
     );
   }
+
+  @override
+  Future<Result<void>> importCards(
+    List<OccasionCard> cards, {
+    List<CircleImport> circles = const [],
+  }) => Result.guard(
+    () => _db.transaction(() async {
+      for (final card in cards) {
+        await _writeOccasion(card.occasion, card.people);
+      }
+      for (final (:circle, :memberIds) in circles) {
+        await _db
+            .into(_db.circles)
+            .insertOnConflictUpdate(
+              CirclesCompanion.insert(
+                id: circle.id,
+                name: circle.name,
+                color: circle.color,
+                position: circle.position,
+              ),
+            );
+        for (final personId in memberIds) {
+          await _joinCircle(circle.id, personId);
+        }
+      }
+    }),
+  );
 
   @override
   Future<Result<void>> savePerson(Person person) =>
@@ -122,6 +121,38 @@ final class CardRepositoryDrift implements CardRepository {
       });
     }),
   );
+
+  Future<void> _writeOccasion(Occasion occasion, List<Person> people) async {
+    for (final person in people) {
+      await _upsertPerson(person);
+    }
+    await _db
+        .into(_db.occasions)
+        .insertOnConflictUpdate(
+          OccasionsCompanion.insert(
+            id: occasion.id,
+            kind: occasion.kind,
+            month: occasion.month,
+            day: occasion.day,
+            year: Value(occasion.year),
+            label: Value(occasion.label),
+          ),
+        );
+    await (_db.delete(
+      _db.occasionPeople,
+    )..where((link) => link.occasionId.equals(occasion.id))).go();
+    for (final (position, person) in people.indexed) {
+      await _db
+          .into(_db.occasionPeople)
+          .insert(
+            OccasionPeopleCompanion.insert(
+              occasionId: occasion.id,
+              personId: person.id,
+              position: position,
+            ),
+          );
+    }
+  }
 
   Future<void> _upsertPerson(Person person) => _db
       .into(_db.people)

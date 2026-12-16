@@ -1,0 +1,19 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Zoë Priest
+N:Priest;Zoë;;;
+BDAY:--09-13
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Sam Okafor
+N:Okafor;Sam;;;
+BDAY:1988-03-07
+item1.X-ABDATE:2016-06-14
+item1.X-ABLabel:_$!<Anniversary>!$_
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Bad Date
+BDAY:1990-02-30
+END:VCARD

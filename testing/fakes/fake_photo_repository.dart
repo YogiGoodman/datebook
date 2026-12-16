@@ -18,6 +18,16 @@ final class FakePhotoRepository implements PhotoRepository {
     return Result.ok(next);
   }
 
+  /// Bytes stored by imports, by the file name given.
+  final stored = <String, List<int>>{};
+
+  @override
+  Future<Result<String>> store(List<int> bytes) async {
+    final name = 'stored-${stored.length}.jpg';
+    stored[name] = bytes;
+    return Result.ok(name);
+  }
+
   @override
   Future<void> delete(String fileName) async => deleted.add(fileName);
 }

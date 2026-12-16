@@ -7,6 +7,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/import/widgets/import_source_menu.dart';
 import 'package:datebook/ui/settings/view_models/settings_view_model.dart';
 import 'package:datebook/ui/settings/widgets/time_field.dart';
 import 'package:datebook/utils/result.dart';
@@ -23,6 +24,10 @@ abstract final class SettingsIcons {
     android: Icons.notifications_off_outlined,
   );
   static const time = (ios: CupertinoIcons.clock, android: Icons.schedule);
+  static const import = (
+    ios: CupertinoIcons.square_arrow_down,
+    android: Icons.download_outlined,
+  );
   static const export = (
     ios: CupertinoIcons.square_arrow_up,
     android: Icons.upload_outlined,
@@ -93,6 +98,13 @@ class SettingsScreen extends ConsumerWidget {
                           const SizedBox(height: AppSpacing.l),
                           FieldGroup(
                             children: [
+                              NavRow(
+                                icon: SettingsIcons.import,
+                                title: strings.importRow,
+                                chevron: true,
+                                onTap: () =>
+                                    unawaited(chooseImportSource(context, ref)),
+                              ),
                               NavRow(
                                 icon: SettingsIcons.export,
                                 title: strings.exportRow,

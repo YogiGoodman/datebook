@@ -1,0 +1,30 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Apple Inc.//iPhone OS 26.1//EN
+N:Shah;Priya;;;
+FN:Priya Shah
+BDAY;X-APPLE-OMIT-YEAR=1604:1604-08-12
+item1.X-ABDATE;type=pref:2014-06-14
+item1.X-ABLabel:_$!<Anniversary>!$_
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Apple Inc.//iPhone OS 26.1//EN
+N:Jones;Mum;;;
+FN:Mum Jones
+NOTE:A long note that Apple folds across lines because it runs past seve
+ nty-five octets in total length
+BDAY;VALUE=date:1966-12-10
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Leap;Lily;;;
+FN:Lily Leap
+BDAY;X-APPLE-OMIT-YEAR=1604:1604-02-29
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Nodate;Ned;;;
+FN:Ned Nodate
+TEL;type=CELL:+44 7700 900123
+END:VCARD

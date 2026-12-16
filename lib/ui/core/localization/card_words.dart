@@ -15,6 +15,7 @@ final class CardWords {
       _fullDate = DateFormat.MMMMEEEEd(dateLocale),
       _monthDay = DateFormat.MMMMd(dateLocale),
       _month = DateFormat.MMMM(dateLocale),
+      dayFirst = _dayBeforeMonth(DateFormat.yMd(dateLocale).pattern ?? ''),
       _yearMonth = DateFormat.yMMMM(dateLocale),
       _yearMonthDay = DateFormat.yMMMMd(dateLocale);
 
@@ -32,6 +33,17 @@ final class CardWords {
   final DateFormat _fullDate;
   final DateFormat _monthDay;
   final DateFormat _month;
+
+  /// Whether the region writes the day before the month, for reading
+  /// numeric dates in CSV files (spec 012).
+  final bool dayFirst;
+
+  static bool _dayBeforeMonth(String pattern) {
+    final day = pattern.indexOf('d');
+    final month = pattern.indexOf('M');
+    return day >= 0 && (month < 0 || day < month);
+  }
+
   final DateFormat _yearMonth;
   final DateFormat _yearMonthDay;
 

@@ -35,6 +35,8 @@ final rules = <LayerRule>[
       'package:freezed_annotation/',
       'package:uuid/',
       'package:unorm_dart/',
+      'package:characters/',
+      'package:archive/',
       'package:datebook/utils/',
       'package:datebook/domain/models/',
       'package:datebook/domain/search/',

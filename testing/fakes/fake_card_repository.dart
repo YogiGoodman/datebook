@@ -66,6 +66,28 @@ final class FakeCardRepository implements CardRepository {
   }
 
   @override
+  Future<Result<void>> importCards(
+    List<OccasionCard> cards, {
+    List<CircleImport> circles = const [],
+  }) => _write(() {
+    for (final card in cards) {
+      for (final person in card.people) {
+        _library.people[person.id] = person;
+      }
+      _library.occasions[card.occasion.id] = card.occasion;
+      _library.occasionPeople[card.occasion.id] = [
+        for (final person in card.people) person.id,
+      ];
+    }
+    for (final (:circle, :memberIds) in circles) {
+      _library.circles[circle.id] = circle;
+      for (final personId in memberIds) {
+        _library.join(circle.id, personId);
+      }
+    }
+  });
+
+  @override
   Future<Result<void>> savePerson(Person person) =>
       _write(() => _library.people[person.id] = person);
 

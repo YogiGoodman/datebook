@@ -169,3 +169,21 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** Search matches names ignoring case and accents (spec 011 FR-002), so "zoe" finds "Zoë". That needs Unicode decomposition (NFD), which Dart's core libraries don't have, and a hand-written table of accented letters would miss most of them.
 - **Decision.** [unorm_dart](https://pub.dev/packages/unorm_dart) (MIT, pure Dart, Unicode 18), used only by `fold` in `lib/domain/search/`. `fold` decomposes, drops the combining diacritics, recomposes and lower-cases. Vowel signs in scripts such as Devanagari are kept, because they are letters to their readers.
 - **Consequences.** No platform code and no network. The domain core may import it (`test/architecture_test.dart`), as it does `uuid`.
+
+### A26. characters to count names as people read them
+
+- **Context.** A name holds up to 100 characters counted as people read them, grapheme clusters (D85). The editor's field counts them that way already. Import (spec 012) has to apply the same limit in the domain core, which can't use Flutter.
+- **Decision.** [characters](https://pub.dev/packages/characters) (Dart team) as a direct dependency. Flutter itself depends on it, so nothing new is downloaded. The domain core may import it.
+- **Consequences.** The import readers and the editor agree on what 100 characters means.
+
+### A27. archive to read and write `.datebook` files
+
+- **Context.** A `.datebook` file is a zip of `datebook.json` and a `photos/` folder ([data model](data-model.md#the-datebook-file)). Dart's core libraries can't read or write zips.
+- **Decision.** [archive](https://pub.dev/packages/archive) (MIT, pure Dart). Only `lib/domain/contract/` uses it.
+- **Consequences.** The readers and writers stay pure functions from bytes to values and back (spec 012 FR-001, spec 013 FR-001), tested without a device.
+
+### A28. file_picker for importing a file
+
+- **Context.** Import from a file (spec 012 story 2.1) needs the system document picker: the Files app's picker on iOS and the Storage Access Framework on Android. Flutter has no API for it.
+- **Decision.** [file_picker](https://pub.dev/packages/file_picker) (MIT), wrapped by `FilePickService` in `lib/data/services/files/`. It picks any file, because iOS filters only by types an app declares; the import readers refuse what they can't read.
+- **Consequences.** No storage permission is needed; the system grants access to the one file picked. Tests use a fake.
