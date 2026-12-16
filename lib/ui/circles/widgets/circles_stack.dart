@@ -128,8 +128,6 @@ class CirclesStack extends ConsumerWidget {
         line: strings.circlesClosingCount(circles.length),
         backLabel: strings.backToFirstCircle,
         onBack: onBackToToday,
-        secondaryLabel: strings.newCircle,
-        onSecondary: onNewCircle,
       ),
       heroBuilder: (circle, card) =>
           CircleHero(circleId: circle.id, child: card),

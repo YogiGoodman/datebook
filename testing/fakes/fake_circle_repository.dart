@@ -58,6 +58,10 @@ final class FakeCircleRepository implements CircleRepository {
       _write(() => _library.join(circleId, personId));
 
   @override
+  Future<Result<void>> removeFromCircle(String personId, String circleId) =>
+      _write(() => _library.circleMembers[circleId]?.remove(personId));
+
+  @override
   Future<Result<void>> updateCircle(
     String circleId, {
     required String name,

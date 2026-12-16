@@ -68,6 +68,23 @@ void main() {
         expect(await circles.watchMemberIds(family.id).first, [a.id]);
       });
 
+      test('a member taken out of a circle keeps their card', () async {
+        final family = aCircle();
+        await circles.createCircle(family, [a.id, b.id]);
+
+        expect(
+          await circles.removeFromCircle(a.id, family.id),
+          isA<Ok<void>>(),
+        );
+        expect(
+          await circles.removeFromCircle(a.id, family.id),
+          isA<Ok<void>>(),
+        );
+
+        expect(await circles.watchMemberIds(family.id).first, [b.id]);
+        expect(await repos.cards.loadCards(), hasLength(3));
+      });
+
       test('S5.5 a card saved with a circle puts its person in it', () async {
         final family = aCircle();
         await circles.createCircle(family, [a.id]);

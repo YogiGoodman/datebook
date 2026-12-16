@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
-import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,7 +33,7 @@ void main() {
         expect(find.text('Family'), findsWidgets);
       });
 
-      testWidgets('S3.2 a circle the person is in is ticked and dimmed', (
+      testWidgets('D112 a ticked circle takes the person out when tapped', (
         tester,
       ) async {
         library
@@ -60,11 +59,13 @@ void main() {
         );
         await tester.tap(find.text('Family').last);
         await tester.pumpAndSettle();
-        expect(library.circleMembers['family'], ['Ann']);
+        expect(library.circleMembers['family'], isEmpty);
+        // The person and the card stay.
+        expect(library.people.keys, contains('Ann'));
         semantics.dispose();
       });
 
-      testWidgets('S3.2 with no circles it offers New circle, person ticked', (
+      testWidgets('D112 New circle asks only for a name and stays put', (
         tester,
       ) async {
         await pumpHome(tester, library, platform: platform);
@@ -74,14 +75,33 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('New circle').last);
         await tester.pumpAndSettle();
-        expect(find.byType(CircleSheet), findsOneWidget);
-        await tester.tap(find.text('Family').last);
+        expect(find.text('Enter a name for this circle.'), findsOneWidget);
+        expect(find.byType(CircleSheet), findsNothing);
+        await tester.enterText(find.byType(EditableText), 'Book club');
         await tester.pump();
-        await tester.tap(find.byType(BarSaveButton));
+        await tester.tap(find.text('Create'));
         await tester.pumpAndSettle();
 
         final circle = library.circles.values.single;
+        expect(circle.name, 'Book club');
         expect(library.circleMembers[circle.id], ['Ann']);
+        // Still on Coming up, on the same card.
+        expect(find.text('Enter a name for this circle.'), findsNothing);
+        expect(find.text('Ann'), findsWidgets);
+      });
+
+      testWidgets('D112 the name prompt can be cancelled', (tester) async {
+        await pumpHome(tester, library, platform: platform);
+
+        await hold(tester, shownDeck);
+        await tester.tap(find.text('Add to circle'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('New circle').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cancel').last);
+        await tester.pumpAndSettle();
+
+        expect(library.circles, isEmpty);
       });
 
       testWidgets('D62 Add to circle in the opened card too', (tester) async {

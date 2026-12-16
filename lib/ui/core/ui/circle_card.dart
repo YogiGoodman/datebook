@@ -110,11 +110,17 @@ class CircleCard extends StatelessWidget {
                 gaps: (AppSpacing.m, AppSpacing.m, AppSpacing.l),
                 top: header,
                 sphere: (size) => Center(
-                  child: FaceFolder(
-                    faces: circle.faces,
-                    fill: Color.lerp(fill, page, AppDepth.tile)!,
-                    ink: ink,
-                    size: size,
+                  // The empty folder shows a person with a plus, so it adds.
+                  child: GestureDetector(
+                    onTap: onAddPeople,
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    child: FaceFolder(
+                      faces: circle.faces,
+                      fill: Color.lerp(fill, page, AppDepth.tile)!,
+                      ink: ink,
+                      size: size,
+                    ),
                   ),
                 ),
                 name: FittedName(

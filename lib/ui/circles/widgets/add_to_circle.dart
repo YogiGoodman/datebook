@@ -1,20 +1,22 @@
-import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
+import 'package:datebook/domain/models/ids.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
-import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/name_prompt.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Add to circle (story 3.2, D51): the circles to pick from, the card's
-/// own ones ticked and dimmed, and New circle last, which opens New circle
-/// with the card's people ticked. An action sheet on iOS, whose context
-/// menu has no submenus here, and a simple dialog on Android.
+/// Add to circle (story 3.2, D51, D112): the circles, the card's own ones
+/// ticked; a tap adds the card's people, or takes them out of a ticked one.
+/// New circle last asks only for a name and stays on the card. An action
+/// sheet on iOS, whose context menu has no submenus here, and a simple
+/// dialog on Android.
 Future<void> addToCircle(
   BuildContext context,
   WidgetRef ref,
@@ -42,34 +44,15 @@ Future<void> addToCircle(
         actions: [
           for (final circle in circles)
             CupertinoActionSheetAction(
-              onPressed: joined(circle)
-                  ? () {}
-                  : () => Navigator.of(context).pop(circle),
+              onPressed: () => Navigator.of(context).pop(circle),
               child: Semantics(
                 selected: joined(circle),
-                enabled: !joined(circle),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: AppSpacing.s,
                   children: [
-                    Flexible(
-                      child: Text(
-                        circle.name,
-                        style: joined(circle)
-                            ? TextStyle(
-                                color: CupertinoColors.secondaryLabel
-                                    .resolveFrom(context),
-                              )
-                            : null,
-                      ),
-                    ),
-                    if (joined(circle))
-                      Icon(
-                        CupertinoIcons.checkmark,
-                        color: CupertinoColors.secondaryLabel.resolveFrom(
-                          context,
-                        ),
-                      ),
+                    Flexible(child: Text(circle.name)),
+                    if (joined(circle)) const Icon(CupertinoIcons.checkmark),
                   ],
                 ),
               ),
@@ -94,7 +77,7 @@ Future<void> addToCircle(
         children: [
           for (final circle in circles)
             ListTile(
-              enabled: !joined(circle),
+              selected: joined(circle),
               title: Text(circle.name),
               trailing: joined(circle) ? const Icon(Icons.check) : null,
               onTap: () => Navigator.of(context).pop(circle),
@@ -109,18 +92,44 @@ Future<void> addToCircle(
     );
   }
   if (!context.mounted || picked == null) return;
+  final repository = ref.read(circleRepositoryProvider);
+  final Circle circle;
   if (identical(picked, newCircle)) {
-    unawaited(context.push<String>(Routes.newCircle(personIds: personIds)));
+    final name = await promptForName(
+      context,
+      title: strings.newCircle,
+      message: strings.newCirclePrompt,
+      placeholder: strings.nameField,
+      cancelLabel: strings.cancelButton,
+      confirmLabel: strings.createButton,
+    );
+    if (name == null || !context.mounted) return;
+    circle = Circle(
+      id: newId(),
+      name: name,
+      color: leastUsedColor(circles.map((c) => c.color)),
+      position: circles.isEmpty
+          ? 0
+          : circles.map((c) => c.position).reduce(math.max) + 1,
+    );
+    if (await repository.createCircle(circle, personIds) case Err()) {
+      if (context.mounted) _failed(context, strings);
+    }
     return;
   }
-  final circle = picked as Circle;
-  final repository = ref.read(circleRepositoryProvider);
+  circle = picked as Circle;
+  final leave = joined(circle);
   for (final id in personIds) {
-    if (await repository.addToCircle(id, circle.id) case Err()) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+    final result = leave
+        ? await repository.removeFromCircle(id, circle.id)
+        : await repository.addToCircle(id, circle.id);
+    if (result case Err()) {
+      if (context.mounted) _failed(context, strings);
       return;
     }
   }
 }
+
+void _failed(BuildContext context, AppLocalizations strings) =>
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
