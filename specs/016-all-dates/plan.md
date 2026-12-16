@@ -12,7 +12,7 @@ All dates is a view over the cards Coming up already holds. It adds no data, no 
 - **A row** (story 1.3, FR-004): `Face` at 52pt with a 3pt ring in the card's colour, or the two-face cluster for a couple (D107); the names in body bold; one secondary line from `CardWords` (age when the year is known, else the kind or label, then the short date and weekday); and the countdown in a capsule filled with the card's colour and its ink, "Today", "Tomorrow" or "N days". From the first accessibility text size the capsule moves under the line.
 - **The tap** (story 2.1) pops the sheet with the card's occasion id; Coming up then calls the same `jumpTo` that a search result uses.
 - **Accessibility** (FR-005): each row is one `Semantics` node, a button, labelled from `CardWords.sentence` with the countdown; headers carry `header: true`.
-- **Jump to a month** (open question, planned on yes): `MonthJumpSheet` and `onJump` are removed; the counter stays as a position marker, and the dots keep their previous/next taps (D57). Spec 011 story 2 is marked as replaced by this spec.
+- **Jump to a month** retires (owner, 16 December 2026): `MonthJumpSheet` and `onJump` are removed; the counter stays as a position marker, and the dots keep their previous/next taps (D57). Spec 011 story 2 is marked as replaced by this spec.
 
 ## Files
 

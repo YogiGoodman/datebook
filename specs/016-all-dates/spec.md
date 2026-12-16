@@ -67,6 +67,6 @@ From the year, the person taps someone and lands on their card.
 - Editing from All dates; the row leads to the card, which has Edit.
 - Past dates.
 
-## Open questions
+## Decided with the owner
 
-- [NEEDS CLARIFICATION: Does All dates replace Jump to a month? Asked of the owner on 16 December 2026. Planned on the recommended option: yes. The counter becomes a position marker only, and the month jump sheet (spec 011 story 2) retires, because All dates shows every month and leads to its cards.]
+- **All dates replaces Jump to a month** (owner, 16 December 2026). The counter becomes a position marker only, and the month jump sheet (spec 011 story 2) retires, because All dates shows every month and leads to its cards.
