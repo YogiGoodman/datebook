@@ -17,7 +17,8 @@ part 'card_editor_view_model.freezed.dart';
 
 /// What the editor opened on: a card's id, or null for a new card, which
 /// may start in a circle (FR-001).
-typedef EditorTarget = ({String? occasionId, String? circleId});
+/// [name] starts a new card's first name, as search's Add a card does.
+typedef EditorTarget = ({String? occasionId, String? circleId, String? name});
 
 @freezed
 abstract class CardEditorState with _$CardEditorState {
@@ -114,7 +115,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     final draft = editing == null
         ? CardDraft(
             occasionId: newId(),
-            people: [_newPerson()],
+            people: [_newPerson(target.name?.trim() ?? '')],
             kind: OccasionKind.birthday,
             color: _newColor(people),
             circleId: target.circleId,

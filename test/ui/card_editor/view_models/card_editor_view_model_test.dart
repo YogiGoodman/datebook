@@ -22,7 +22,7 @@ void main() {
   late FakePhotoRepository photos;
   late ProviderContainer container;
 
-  const newCard = (occasionId: null, circleId: null);
+  const newCard = (occasionId: null, circleId: null, name: null);
 
   ProviderContainer makeContainer() => ProviderContainer(
     overrides: [
@@ -76,14 +76,14 @@ void main() {
   });
 
   test('FR-001 a circle id pre-fills the circle', () async {
-    const target = (occasionId: null, circleId: 'family');
+    const target = (occasionId: null, circleId: 'family', name: null);
     await open(target);
 
     expect(stateOf(target).draft.circleId, 'family');
   });
 
   test('editing starts from the saved card', () async {
-    const target = (occasionId: 'mum-birthday', circleId: null);
+    const target = (occasionId: 'mum-birthday', circleId: null, name: null);
     await open(target);
     final draft = stateOf(target).draft;
 
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('a missing card is an error', () async {
-    const target = (occasionId: 'gone', circleId: null);
+    const target = (occasionId: 'gone', circleId: null, name: null);
     container = makeContainer();
     addTearDown(container.dispose);
     final provider = cardEditorViewModelProvider(target);
@@ -105,7 +105,7 @@ void main() {
 
   test('FR-002 Save writes person, date and circle in one saveCard', () async {
     library.circles['family'] = aCircle(id: 'family');
-    const target = (occasionId: null, circleId: 'family');
+    const target = (occasionId: null, circleId: 'family', name: null);
     final viewModel = await open(target);
     viewModel.edit(
       (draft) => draft.copyWith(
@@ -126,7 +126,7 @@ void main() {
   });
 
   test('S3.1 an edit keeps the person\'s notes', () async {
-    const target = (occasionId: 'mum-birthday', circleId: null);
+    const target = (occasionId: 'mum-birthday', circleId: null, name: null);
     final viewModel = await open(target);
     viewModel.edit((draft) => draft.copyWith(month: 3, day: 4));
 
@@ -165,7 +165,7 @@ void main() {
   });
 
   test('S3.2 delete removes the date and keeps nobody else\'s', () async {
-    const target = (occasionId: 'mum-birthday', circleId: null);
+    const target = (occasionId: 'mum-birthday', circleId: null, name: null);
     final viewModel = await open(target);
 
     expect(await viewModel.delete(), isTrue);
@@ -210,7 +210,7 @@ void main() {
     });
 
     test('partners are found by name, never the first person', () async {
-      const target = (occasionId: 'mum-birthday', circleId: null);
+      const target = (occasionId: 'mum-birthday', circleId: null, name: null);
       await open(target);
 
       expect(stateOf(target).partnersFor('l').map((p) => p.id), ['leah']);
@@ -240,7 +240,7 @@ void main() {
         id: 'mum-birthday',
         kind: OccasionKind.anniversary,
       );
-      const target = (occasionId: 'mum-birthday', circleId: null);
+      const target = (occasionId: 'mum-birthday', circleId: null, name: null);
       final viewModel = await open(target);
 
       viewModel.nameSecond('Leah Brown');
@@ -251,7 +251,7 @@ void main() {
   });
 
   group('photos (story 5.1)', () {
-    const target = (occasionId: 'mum-birthday', circleId: null);
+    const target = (occasionId: 'mum-birthday', circleId: null, name: null);
 
     test(
       'a chosen photo is 3x the sphere and goes on the first person',

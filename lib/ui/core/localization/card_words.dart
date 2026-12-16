@@ -14,6 +14,8 @@ final class CardWords {
       _tileDay = DateFormat.d(dateLocale),
       _fullDate = DateFormat.MMMMEEEEd(dateLocale),
       _monthDay = DateFormat.MMMMd(dateLocale),
+      _month = DateFormat.MMMM(dateLocale),
+      _yearMonth = DateFormat.yMMMM(dateLocale),
       _yearMonthDay = DateFormat.yMMMMd(dateLocale);
 
   /// Messages in the app's language, dates in the device's region.
@@ -29,6 +31,8 @@ final class CardWords {
   final DateFormat _tileDay;
   final DateFormat _fullDate;
   final DateFormat _monthDay;
+  final DateFormat _month;
+  final DateFormat _yearMonth;
   final DateFormat _yearMonthDay;
 
   String countdown(int daysAway) => switch (daysAway) {
@@ -59,6 +63,17 @@ final class CardWords {
   String tileMonth(LocalDate on) => _tileMonth.format(_utc(on)).toUpperCase();
 
   String tileDay(LocalDate on) => _tileDay.format(_utc(on));
+
+  /// "In 4 days · 9 May", under a search result's name (spec 011).
+  String searchLine(CardView card) => _strings.searchResultLine(
+    countdown(card.daysAway),
+    _monthDay.format(_utc(card.on)),
+  );
+
+  /// "January", and "January 2028" for screen readers (spec 011 story 2).
+  String month(LocalDate first) => _month.format(_utc(first));
+
+  String yearMonth(LocalDate first) => _yearMonth.format(_utc(first));
 
   /// Null when the card's people are in no circle (D61).
   String? circleLabel(CardView card) => circlesLabel(card.circles);

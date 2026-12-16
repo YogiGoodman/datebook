@@ -18,7 +18,7 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 **Matching** (FR-001, FR-002):
 
 - The index is built in memory from the same card list Coming up shows, with no new table, and rebuilt when the cards change. A card is found by any of its people's names. Labels and notes aren't searched; the spec asks for names.
-- Each name and the query are folded the same way. The text is decomposed (Unicode NFD), so "é" becomes "e" plus an accent. The accents are dropped. It is lower-cased, and the Turkish dotless ı counts as i. So "pri" finds "Priya", "PRIYA" and "Prìya", and "zoe" finds "Zoë".
+- Each name and the query are folded the same way. The text is decomposed (Unicode NFD), so "é" becomes "e" plus an accent. The accents are dropped; vowel signs in scripts such as Devanagari are kept, because they are letters to their readers. It is lower-cased, and the Turkish dotless ı counts as i. So "pri" finds "Priya", "PRIYA" and "Prìya", and "zoe" finds "Zoë".
 - A name matches when the folded query appears anywhere in it ("contains", story 1.2). So "lee" finds "Ann Lee" and "Kathleen".
 - Dart has no Unicode normalisation of its own. The plan adds [unorm_dart](https://pub.dev/packages/unorm_dart) (MIT, pure Dart, Unicode 18) for NFD, with an entry in the decision log, rather than a hand-written table of accents that would miss scripts.
 
@@ -35,7 +35,7 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 
 - The Search button is labelled "Search", so no one needs the pull.
 - The counter reads "Card 3 of 48, jump to a month" with a button trait.
-- Results read as their row ("Priya Shah, birthday, in 4 days, 9 May"). After a jump, focus goes to the front card.
+- Results read as their card does ("Priya Shah, birthday, Thursday 12 August, in 223 days").
 
 **Only on Coming up.** The spec names Coming up. On the Circles side, the Search button isn't shown and a pull does nothing. Finding a circle among a few needs no search (C1).
 
@@ -47,7 +47,8 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 | `lib/domain/search/name_index.dart` | domain | The index over cards: `search(query)` returns matching cards soonest first (FR-001) |
 | `lib/ui/coming_up/view_models/search_view_model.dart` | ui | The query, the results, and the index built from Coming up's cards |
 | `lib/ui/coming_up/widgets/search_overlay.dart` | ui | The field above the keyboard, the results list, no match with Add a card |
-| `lib/ui/coming_up/widgets/pull_to_search.dart` | ui | The pull down on the stack: past a threshold it opens search, with one light haptic |
+| `lib/ui/coming_up/widgets/pull_to_search.dart` | ui | The pull down on the stack: past 64pt it opens search, with one light haptic |
+| `lib/ui/core/localization/card_words.dart`, `lib/ui/card_editor/view_models/card_editor_view_model.dart` | ui | A result's "In 4 days · 9 May" and the months' names; the editor starting with a name |
 | `lib/ui/coming_up/widgets/month_jump_sheet.dart` | ui | The 12 months as a grid, dimmed when empty |
 | `lib/ui/coming_up/widgets/bottom_bar.dart` | ui | The Search button on Coming up; the counter opens the month jump |
 | `lib/ui/core/ui/page_dots.dart` | ui | The counter's tap and its label |

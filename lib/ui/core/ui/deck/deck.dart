@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/deck/deck_physics.dart';
 import 'package:datebook/ui/core/ui/deck/riffle.dart';
@@ -11,7 +12,8 @@ import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Moves one or more cards as the app's own movement: a spring, or a jump
-/// with Reduce Motion (D23).
+/// with Reduce Motion (D23). A long move lands short and springs only the
+/// last few cards, so a jump takes the time of a swipe (spec 011).
 void moveDeck(
   BuildContext context,
   PageController controller,
@@ -22,6 +24,11 @@ void moveDeck(
   if (MediaQuery.disableAnimationsOf(context)) {
     controller.jumpToPage(target);
   } else {
+    final from = controller.page?.round() ?? target;
+    const reach = AppSizes.riffleMaxCards;
+    if ((target - from).abs() > reach) {
+      controller.jumpToPage(target > from ? target - reach : target + reach);
+    }
     unawaited(
       controller.animateToPage(
         target,

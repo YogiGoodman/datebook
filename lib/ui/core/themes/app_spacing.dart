@@ -32,6 +32,14 @@ abstract final class AppSizes {
   /// The iOS back swipe starts within this of the leading edge (Derived).
   static const double iosEdgeZone = 20;
 
+  /// How far a pull down on Coming up goes before it opens search, as far
+  /// as pull to refresh (spec 011, Derived).
+  static const double pullToSearch = 64;
+  static const double resultSphere = 40;
+  static const double monthTile = 72;
+  static const int monthColumns = 3;
+  static const int monthsShown = 12;
+
   /// The people picker's grid: tile width, sphere and tick (D50).
   static const double pickerTile = 96;
   static const double pickerSphere = 64;

@@ -792,5 +792,63 @@
   "circleAddPeople": "Add people",
   "@circleAddPeople": {
     "description": "Button in a circle's lid that opens who is in it."
+  },
+  "searchButton": "Search",
+  "@searchButton": {
+    "description": "The bottom bar's button that opens search on Coming up, and its spoken name."
+  },
+  "searchPlaceholder": "Search names",
+  "@searchPlaceholder": {
+    "description": "Placeholder in the search field; only names are searched."
+  },
+  "searchNoMatch": "No one called ‘{query}’",
+  "@searchNoMatch": {
+    "description": "Shown when no name contains what was typed.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchResultLine": "{countdown} · {date}",
+  "@searchResultLine": {
+    "description": "Under a search result's name: how far away its date is, then the day and month.",
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "closeSearch": "Close search",
+  "@closeSearch": {
+    "description": "Spoken name of the button that closes search."
+  },
+  "jumpToMonth": "Jump to a month",
+  "@jumpToMonth": {
+    "description": "Title of the month grid, and the hint on the card counter that opens it."
+  },
+  "monthDates": "{count, plural, =0{No dates} =1{1 date} other{{count} dates}}",
+  "@monthDates": {
+    "description": "Under a month in the month grid: how many dates fall in it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthTileLabel": "{month}, {dates}",
+  "@monthTileLabel": {
+    "description": "What a screen reader says for a month in the month grid, such as 'January 2028, 3 dates'.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "dates": {
+        "type": "String"
+      }
+    }
   }
 }

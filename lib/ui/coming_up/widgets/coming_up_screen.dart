@@ -9,6 +9,9 @@ import 'package:datebook/ui/circles/widgets/circles_stack.dart';
 import 'package:datebook/ui/coming_up/view_models/coming_up_view_model.dart';
 import 'package:datebook/ui/coming_up/widgets/bottom_bar.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
+import 'package:datebook/ui/coming_up/widgets/month_jump_sheet.dart';
+import 'package:datebook/ui/coming_up/widgets/pull_to_search.dart';
+import 'package:datebook/ui/coming_up/widgets/search_overlay.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
@@ -49,6 +52,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
 
   /// A circle just made, to bring to the front once it shows.
   String? _madeCircleId;
+  var _searching = false;
 
   @override
   void initState() {
@@ -131,6 +135,38 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   }
 
   void _backToToday() => _stack.currentState?.backToToday();
+
+  void _openSearch() => setState(() => _searching = true);
+
+  void _closeSearch() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _searching = false);
+  }
+
+  /// Moves the stack to [index] (spec 011).
+  void _moveTo(int index, ComingUpState state) {
+    final controller = _controller;
+    if (index < 0 || controller == null || !controller.hasClients) return;
+    moveDeck(context, controller, index, lastIndex: state.cards.length);
+  }
+
+  void _pick(CardView card, ComingUpState state) {
+    _closeSearch();
+    _moveTo(
+      state.cards.indexWhere((c) => c.occasionId == card.occasionId),
+      state,
+    );
+  }
+
+  Future<void> _jumpToMonth(ComingUpState state) async {
+    final first = await showMonthJump(
+      context,
+      today: state.today,
+      cards: state.cards,
+    );
+    if (first == null || !mounted) return;
+    _moveTo(state.pageFor(FocusMonth(first.year, first.month)), state);
+  }
 
   void _setCircleIndex(int index, List<CircleView> circles) {
     setState(() => _circleIndex = index);
@@ -261,13 +297,17 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     final Widget comingUp = switch (state) {
       null => const SizedBox.expand(),
       _ when cards.isEmpty => _EmptyStack(onAdd: newCard),
-      final state => CardStack(
-        key: _stack,
-        cards: cards,
-        controller: _controller!,
-        onIndexChanged: (index) => _setIndex(index, state),
-        onOpen: (card) => unawaited(context.push(Routes.card(card.occasionId))),
-        onAction: _onAction,
+      final state => PullToSearch(
+        onPull: _openSearch,
+        child: CardStack(
+          key: _stack,
+          cards: cards,
+          controller: _controller!,
+          onIndexChanged: (index) => _setIndex(index, state),
+          onOpen: (card) =>
+              unawaited(context.push(Routes.card(card.occasionId))),
+          onAction: _onAction,
+        ),
       ),
     };
     final Widget circleSide = circles == null
@@ -283,89 +323,113 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
 
     return Scaffold(
       backgroundColor: page,
-      body: Listener(
-        onPointerDown: (_) => _stack.currentState?.interrupt(),
-        child: AnimatedContainer(
-          duration: AppMotion.tint,
-          color: tint,
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-                  child: Center(
-                    child: SegmentedSwitch(
-                      selected: _side,
-                      onSelected: _choose,
-                      onReselect: onCircles ? null : _backToToday,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  // Two peers, so they cross-fade rather than slide; both
-                  // stay built so each keeps its place.
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _Side(shown: !onCircles, child: comingUp),
-                      _Side(shown: onCircles, child: circleSide),
-                    ],
-                  ),
-                ),
-                if (onCircles)
-                  BottomBar(
-                    onSettings: () => unawaited(context.push(Routes.settings)),
-                    addChoices: [
-                      (
-                        label: strings.newCardTitle,
-                        icon: Icons.add,
-                        onPressed: newCard,
+      // Search sits above the keyboard itself; the stack behind stays put.
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Listener(
+            onPointerDown: (_) => _stack.currentState?.interrupt(),
+            child: AnimatedContainer(
+              duration: AppMotion.tint,
+              color: tint,
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.s,
                       ),
-                      (
-                        label: strings.newCircle,
-                        icon: circleIcon.android,
-                        onPressed: () => unawaited(_newCircle()),
+                      child: Center(
+                        child: SegmentedSwitch(
+                          selected: _side,
+                          onSelected: _choose,
+                          onReselect: onCircles ? null : _backToToday,
+                        ),
                       ),
-                    ],
-                    count: shownCircles.length,
-                    index: circleDot,
-                    onPrevious: () => moveDeck(
-                      context,
-                      _circlesController!,
-                      _circleIndex - 1,
-                      lastIndex: shownCircles.length - 1,
                     ),
-                    onNext: () => moveDeck(
-                      context,
-                      _circlesController!,
-                      _circleIndex + 1,
-                      lastIndex: shownCircles.length - 1,
+                    Expanded(
+                      // Two peers, so they cross-fade rather than slide; both
+                      // stay built so each keeps its place.
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _Side(shown: !onCircles, child: comingUp),
+                          _Side(shown: onCircles, child: circleSide),
+                        ],
+                      ),
                     ),
-                  )
-                else
-                  BottomBar(
-                    onSettings: () => unawaited(context.push(Routes.settings)),
-                    onAdd: newCard,
-                    count: cards.length,
-                    index: dotIndex,
-                    onPrevious: () => moveDeck(
-                      context,
-                      _controller!,
-                      _index - 1,
-                      lastIndex: cards.length,
-                    ),
-                    onNext: () => moveDeck(
-                      context,
-                      _controller!,
-                      _index + 1,
-                      lastIndex: cards.length,
-                    ),
-                  ),
-              ],
+                    if (onCircles)
+                      BottomBar(
+                        onSettings: () =>
+                            unawaited(context.push(Routes.settings)),
+                        addChoices: [
+                          (
+                            label: strings.newCardTitle,
+                            icon: Icons.add,
+                            onPressed: newCard,
+                          ),
+                          (
+                            label: strings.newCircle,
+                            icon: circleIcon.android,
+                            onPressed: () => unawaited(_newCircle()),
+                          ),
+                        ],
+                        count: shownCircles.length,
+                        index: circleDot,
+                        onPrevious: () => moveDeck(
+                          context,
+                          _circlesController!,
+                          _circleIndex - 1,
+                          lastIndex: shownCircles.length - 1,
+                        ),
+                        onNext: () => moveDeck(
+                          context,
+                          _circlesController!,
+                          _circleIndex + 1,
+                          lastIndex: shownCircles.length - 1,
+                        ),
+                      )
+                    else
+                      BottomBar(
+                        onSettings: () =>
+                            unawaited(context.push(Routes.settings)),
+                        onAdd: newCard,
+                        onSearch: cards.isEmpty ? null : _openSearch,
+                        onJump: state == null
+                            ? null
+                            : () => unawaited(_jumpToMonth(state)),
+                        count: cards.length,
+                        index: dotIndex,
+                        onPrevious: () => moveDeck(
+                          context,
+                          _controller!,
+                          _index - 1,
+                          lastIndex: cards.length,
+                        ),
+                        onNext: () => moveDeck(
+                          context,
+                          _controller!,
+                          _index + 1,
+                          lastIndex: cards.length,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          if (_searching && state != null)
+            SearchOverlay(
+              onClose: _closeSearch,
+              onPick: (card) => _pick(card, state),
+              onAdd: (name) {
+                _closeSearch();
+                unawaited(_openEditor(Routes.newCard(name: name), isNew: true));
+              },
+            ),
+        ],
       ),
     );
   }

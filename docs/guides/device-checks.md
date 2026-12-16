@@ -109,7 +109,19 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 11. Inside Family, tap +: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
 12. Turn on Reduce Motion (iOS) or Remove animations (Android) and open a circle: the screen cross-fades in under a fifth of a second with no flight.
 
-## 7. Keyboard, large text and appearance (all screens)
+## 7. Search and jump (spec 011)
+
+Have more than seven cards, including one whose name has an accent (Zoë).
+
+1. On Coming up, pull the front card down slowly: a magnifying glass fades in at the top, and past about a finger's width you feel one light tap. Let go: the search field rises above the keyboard, the stack dimmed behind. A short pull springs back and does nothing.
+2. Type "zoe": Zoë's card is listed with its face, what it is, and "In N days · date". Type a few letters of a family name: everyone who has it is listed, soonest first. Tap one: search closes and that card is in front.
+3. Type a name no one has: "No one called ‘…’" with **Add a card**. Tap it: the editor opens with that name filled in.
+4. Open search with the magnifying glass in the bottom bar. Close it with ✕ on iPhone, and with the arrow or the back gesture on Android: the stack is where it was. On Circles there is no magnifying glass.
+5. Tap the "1 of N" counter: "Jump to a month" lists the next 12 months with how many dates each has; months with none are dimmed and do nothing. Tap a month: the stack goes to its first card, quickly even from far away.
+6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N" with "Jump to a month", and a result reads its card.
+7. With Reduce Motion on, the jump lands at once.
+
+## 8. Keyboard, large text and appearance (all screens)
 
 Keyboard: edit a card and tap **Name**. The keyboard rises over the sheet without the layout jumping, and you can scroll to every field above it (D31).
 
@@ -144,7 +156,7 @@ Reduce Motion: iOS Settings > Accessibility > Motion > Reduce Motion; Android Se
 
 Screen reader: on a phone, turn on VoiceOver (iOS) or TalkBack (Android). Swipe through the editor: every field has a name; the photo reads "Choose a photo, button"; a dimmed Save reads as dimmed. On the simulator, Xcode > Open Developer Tool > Accessibility Inspector shows the same labels.
 
-## 8. Smoothness (spec 005, SC-003)
+## 9. Smoothness (spec 005, SC-003)
 
 Profile builds run only on a physical phone, not a simulator:
 

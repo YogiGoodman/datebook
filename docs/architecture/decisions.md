@@ -163,3 +163,9 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Decision.** [package_info_plus](https://pub.dev/packages/package_info_plus) (Flutter Community), which reads `CFBundleShortVersionString` and `versionName`, set from `pubspec.yaml`'s `version`. It is wrapped by `AppInfoService` in `lib/data/services/app_info/` and read once through `appVersionProvider`.
 - **Consequences.** The version on screen is always the built one. Tests use a fake.
 
+
+### A25. unorm_dart to fold accents for search
+
+- **Context.** Search matches names ignoring case and accents (spec 011 FR-002), so "zoe" finds "Zoë". That needs Unicode decomposition (NFD), which Dart's core libraries don't have, and a hand-written table of accented letters would miss most of them.
+- **Decision.** [unorm_dart](https://pub.dev/packages/unorm_dart) (MIT, pure Dart, Unicode 18), used only by `fold` in `lib/domain/search/`. `fold` decomposes, drops the combining diacritics, recomposes and lower-cases. Vowel signs in scripts such as Devanagari are kept, because they are letters to their readers.
+- **Consequences.** No platform code and no network. The domain core may import it (`test/architecture_test.dart`), as it does `uuid`.

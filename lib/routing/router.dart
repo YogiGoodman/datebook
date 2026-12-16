@@ -82,6 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             target: (
               occasionId: null,
               circleId: state.uri.queryParameters['circleId'],
+              name: state.uri.queryParameters['name'],
             ),
           ),
         ),
@@ -95,6 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             target: (
               occasionId: state.pathParameters['occasionId'],
               circleId: null,
+              name: null,
             ),
           ),
         ),
