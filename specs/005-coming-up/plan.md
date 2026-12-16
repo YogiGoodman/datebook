@@ -34,10 +34,10 @@ flutter pub add cupertino_ui
 | `lib/ui/coming_up/view_models/coming_up_view_model.dart` | ui | `ComingUpViewModel` (an `AsyncNotifier`), `ComingUpState`; `markHintSeen()` |
 | `lib/ui/core/ui/card_view.dart` | ui | `CardView` and `CircleMark`, shared by every screen that draws a `DateCard` |
 | `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | Segmented control, card area, bottom bar; status-bar tap; first-run nudge |
-| `lib/ui/coming_up/widgets/card_stack.dart` | ui | The `PageView`, the deck, the left-pile tap target, overscroll |
-| `lib/ui/coming_up/widgets/deck_physics.dart` | ui | `DeckPhysics`: one page per swipe, settle or return springs |
-| `lib/ui/coming_up/widgets/stack_layout.dart` | ui | `StackGeometry`, `CardPlacement`, `placeCard`, `deckShift`, `paintOrder` (pure) |
-| `lib/ui/coming_up/widgets/riffle.dart` | ui | `RiffleTiming`, `riffleAngle` (pure) and `RiffleOverlay` |
+| `lib/ui/coming_up/widgets/card_stack.dart` | ui | The `PageView`, the deck, the left-pile tap target, overscroll (since spec 010, Coming up's cards on the shared `lib/ui/core/ui/deck/deck.dart`) |
+| `lib/ui/core/ui/deck/deck_physics.dart` | ui | `DeckPhysics`: one page per swipe, settle or return springs |
+| `lib/ui/core/ui/deck/stack_layout.dart` | ui | `StackGeometry`, `CardPlacement`, `placeCard`, `deckShift`, `paintOrder` (pure) |
+| `lib/ui/core/ui/deck/riffle.dart` | ui | `RiffleTiming`, `riffleAngle` (pure) and `RiffleOverlay` |
 | `lib/ui/coming_up/widgets/bottom_bar.dart` | ui | Settings, `PageDots`, Add |
 | `lib/ui/core/ui/date_card.dart` | ui | `DateCard`: header, sphere, name, footer; pressed and focused states; compact-height layout |
 | `lib/ui/core/ui/face_sphere.dart` | ui | `FaceSphere`: initials on a two-tone fill of the card's hue |
@@ -128,7 +128,7 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
 }
 final comingUpViewModelProvider = AsyncNotifierProvider<ComingUpViewModel, ComingUpState>(...);
 
-// lib/ui/coming_up/widgets/stack_layout.dart
+// lib/ui/core/ui/deck/stack_layout.dart
 @immutable
 final class StackGeometry {
   const StackGeometry({required this.cardSize, required this.leftPileX, required this.behindCount});
@@ -151,7 +151,7 @@ List<int> paintOrder({required double page, required int itemCount, required Sta
 /// How far the whole deck moves while the page runs past either end (iOS bounce).
 double deckShift({required double page, required int lastIndex, required double pageWidth});
 
-// lib/ui/coming_up/widgets/riffle.dart
+// lib/ui/core/ui/deck/riffle.dart
 @immutable
 final class RiffleTiming {
   /// For [dealt] cards, at most 8; the gap shrinks so [total] ≤ 450ms (FR-009).
@@ -280,7 +280,7 @@ Values marked Derived get decision log rows D80 to D83 in the same pull request.
 | FR-004, story 1.1, 1.4, 1.5, edge cases | `test/domain/dates/upcoming_test.dart` |
 | Story 1.3 | `test/domain/use_cases/watch_today_test.dart` (fake clock, `tester.pump` past midnight, a resume) and `coming_up_screen_test.dart` |
 | Story 1.2, 1.6, card words | `test/ui/core/localization/card_words_test.dart` |
-| FR-001, FR-002, FR-008 | `test/ui/coming_up/widgets/stack_layout_test.dart`: every row of the placement table, built count at rest and mid-swipe |
+| FR-001, FR-002, FR-008 | `test/ui/core/ui/deck/stack_layout_test.dart`: every row of the placement table, built count at rest and mid-swipe |
 | FR-009, story 3.2 timing | `test/ui/coming_up/widgets/riffle_test.dart` |
 | Stories 2 to 6 | `test/ui/coming_up/widgets/coming_up_screen_test.dart` with `fakeAppOverrides` |
 | FR-003 | `coming_up_screen_test.dart`: `tester.getSemantics` matches the sentence and the three actions |

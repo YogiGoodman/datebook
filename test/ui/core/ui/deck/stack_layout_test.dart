@@ -1,4 +1,4 @@
-import 'package:datebook/ui/coming_up/widgets/stack_layout.dart';
+import 'package:datebook/ui/core/ui/deck/stack_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

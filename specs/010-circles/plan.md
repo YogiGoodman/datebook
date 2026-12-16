@@ -43,7 +43,7 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 
 | File | Layer | What it holds |
 |---|---|---|
-| `lib/ui/core/ui/deck.dart` (from `coming_up/widgets/card_stack.dart`, `stack_layout.dart`, `deck_physics.dart`, `riffle.dart`) | ui | The shared stack: paging, piles, riffle, screen reader actions, over any card |
+| `lib/ui/core/ui/deck/` (`deck.dart` from `coming_up/widgets/card_stack.dart`, with `stack_layout.dart`, `deck_physics.dart`, `riffle.dart` moved) | ui | The shared stack: paging, piles, riffle, screen reader actions, over any card; `CardStack` stays as Coming up's cards on it |
 | `lib/ui/core/ui/circle_card.dart` | ui | The circle card (FR-001) |
 | `lib/ui/core/ui/face_folder.dart` | ui | Up to four spheres in a 2 × 2 tile, used by the circle card and the lid |
 | `lib/ui/circles/view_models/circles_view_model.dart` | ui | The circles in order, each with its member count and first four faces |
@@ -59,7 +59,7 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 | `lib/routing/routes.dart`, `router.dart` | routing | `/circles/:circleId`, `/circles/new` and `/circles/:circleId/edit` as sheets |
 | `lib/ui/core/themes/app_spacing.dart`, `app_motion.dart` | ui | The 76pt edge (D41), the 30ms stagger and its five-card cap, the 150ms cross-fade (D43) |
 | `lib/l10n/app_en.arb` | ui | The screens' strings, "Circle · N people" as a plural |
-| `test/ui/circles/...`, `test/ui/core/ui/deck_test.dart`, `circle_card_test.dart` | test | Stories 1 to 4, FR-001 to FR-003 |
+| `test/ui/circles/...`, `test/ui/core/ui/deck/deck_test.dart`, `circle_card_test.dart` | test | Stories 1 to 4, FR-001 to FR-003 |
 
 The data layer is already built (spec 003): `CircleRepository` has `watchCircles`, `watchMemberIds`, `createCircle`, `setMembers`, `addToCircle` and `deleteCircle`, and `circles.position` orders the stack. No schema change.
 
@@ -91,7 +91,7 @@ The data layer is already built (spec 003): `CircleRepository` has `watchCircles
 | Story 4.1 | `circle_screen_test.dart` | `'S4.1 New card from inside Family fills Family'` |
 | FR-001 | `test/ui/core/ui/circle_card_test.dart` | `'FR-001 a folder of up to four faces, the group icon and the count'` |
 | FR-002 | spec 012's import tests | (import is built there) |
-| FR-003 | `test/ui/core/ui/deck_test.dart` | `'FR-003 circles page and read as people do'` |
+| FR-003 | `test/ui/core/ui/deck/deck_test.dart` | `'FR-003 circles page and read as people do'` |
 | D43 | `circle_screen_test.dart` | `'D43 Reduce Motion cross-fades'` |
 | New circle from + | `circles_stack_test.dart` | `'+ on Circles offers New card and New circle'` |
 
