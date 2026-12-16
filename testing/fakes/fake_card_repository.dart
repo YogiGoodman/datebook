@@ -34,7 +34,8 @@ final class FakeCardRepository implements CardRepository {
   Future<Result<void>> saveCard(
     Occasion occasion,
     List<Person> people, {
-    String? circleId,
+    Set<String> joinCircles = const {},
+    Set<String> leaveCircles = const {},
   }) async {
     assert(people.isNotEmpty, 'a card needs at least one person');
     final validation = validateYearlyDate(
@@ -47,8 +48,10 @@ final class FakeCardRepository implements CardRepository {
       return Result.err(InvalidOccasion(reason));
     }
     return _write(() {
-      if (circleId != null && !_library.circles.containsKey(circleId)) {
-        throw StateError('FOREIGN KEY constraint failed: $circleId');
+      for (final circleId in joinCircles) {
+        if (!_library.circles.containsKey(circleId)) {
+          throw StateError('FOREIGN KEY constraint failed: $circleId');
+        }
       }
       for (final person in people) {
         _library.people[person.id] = person;
@@ -57,10 +60,15 @@ final class FakeCardRepository implements CardRepository {
       _library.occasionPeople[occasion.id] = [
         for (final person in people) person.id,
       ];
-      if (circleId != null) {
+      for (final circleId in joinCircles) {
         for (final person in people) {
           _library.join(circleId, person.id);
         }
+      }
+      for (final circleId in leaveCircles) {
+        _library.circleMembers[circleId]?.removeWhere(
+          (id) => people.any((p) => p.id == id),
+        );
       }
     });
   }

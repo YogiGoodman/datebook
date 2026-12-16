@@ -10,8 +10,11 @@ part 'card_view.freezed.dart';
 
 @freezed
 abstract class CircleMark with _$CircleMark {
-  const factory CircleMark({required String name, required CardColor color}) =
-      _CircleMark;
+  const factory CircleMark({
+    required String id,
+    required String name,
+    required CardColor color,
+  }) = _CircleMark;
 }
 
 /// One card's facts; `CardWords` puts them into words.
@@ -53,7 +56,7 @@ abstract class CardView with _$CardView {
       daysAway: daysAway,
       circles: [
         for (final circle in circles)
-          CircleMark(name: circle.name, color: circle.color),
+          CircleMark(id: circle.id, name: circle.name, color: circle.color),
       ],
       count: count,
       label: card.occasion.label,

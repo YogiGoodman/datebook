@@ -33,7 +33,9 @@ abstract class CardDraft with _$CardDraft {
     int? day,
     int? year,
     String? label,
-    String? circleId,
+
+    /// The circles every person on the card is in (D111).
+    @Default(<String>{}) Set<String> circleIds,
     @Default(false) bool remindDayBefore,
   }) = _CardDraft;
 

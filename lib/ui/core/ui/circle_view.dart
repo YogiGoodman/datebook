@@ -26,5 +26,9 @@ abstract class CircleView with _$CircleView {
 
     /// Up to four members, soonest date first.
     required List<CircleFace> faces,
+
+    /// The soonest card with a member on it, and how far away it is (D107).
+    @Default([]) List<String> nextNames,
+    int? nextDays,
   }) = _CircleView;
 }

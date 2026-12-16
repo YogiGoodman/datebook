@@ -29,12 +29,14 @@ abstract interface class CardRepository {
 
   Stream<LibraryCounts> watchCounts();
 
-  /// Writes the people, the occasion, its links in the given order and, with
-  /// [circleId], a circle membership for each person, in one transaction.
+  /// Writes the people, the occasion and its links in the given order, adds
+  /// every person to [joinCircles] and takes them out of [leaveCircles], in
+  /// one transaction.
   Future<Result<void>> saveCard(
     Occasion occasion,
     List<Person> people, {
-    String? circleId,
+    Set<String> joinCircles = const {},
+    Set<String> leaveCircles = const {},
   });
 
   /// Writes every card, overwriting any with the same occasion id, then

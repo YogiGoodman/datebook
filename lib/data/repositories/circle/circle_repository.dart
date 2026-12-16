@@ -1,3 +1,4 @@
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/utils/result.dart';
 
@@ -20,11 +21,12 @@ abstract interface class CircleRepository {
   /// Does nothing if the person is already a member.
   Future<Result<void>> addToCircle(String personId, String circleId);
 
-  /// Renames the circle and replaces its members with [personIds], in one
-  /// write; the circle keeps its place.
+  /// Renames and recolours the circle and replaces its members with
+  /// [personIds], in one write; the circle keeps its place.
   Future<Result<void>> updateCircle(
     String circleId, {
     required String name,
+    required CardColor color,
     required List<String> personIds,
   });
 

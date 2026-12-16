@@ -68,7 +68,7 @@ void main() {
     expect(state.isNew, isTrue);
     expect(state.draft.kind, OccasionKind.birthday);
     expect(state.draft.year, isNull);
-    expect(state.draft.circleId, isNull);
+    expect(state.draft.circleIds, isEmpty);
     expect(state.draft.remindDayBefore, isFalse);
     // Mum is peach, so the next free colour is butter (FR-003).
     expect(state.draft.color, CardColor.butter);
@@ -79,7 +79,7 @@ void main() {
     const target = (occasionId: null, circleId: 'family', name: null);
     await open(target);
 
-    expect(stateOf(target).draft.circleId, 'family');
+    expect(stateOf(target).draft.circleIds, {'family'});
   });
 
   test('editing starts from the saved card', () async {

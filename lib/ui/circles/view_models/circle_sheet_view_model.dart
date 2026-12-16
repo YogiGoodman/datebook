@@ -18,6 +18,7 @@ abstract class CircleSheetState with _$CircleSheetState {
     /// Everyone, by name.
     required List<Person> people,
     required String name,
+    required CardColor color,
     required Set<String> ticked,
     String? circleId,
   }) = _CircleSheetState;
@@ -52,19 +53,22 @@ class CircleSheetViewModel extends AsyncNotifier<CircleSheetState> {
           (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
         );
     final circleId = target.circleId;
+    final circles = await ref.read(circlesProvider.future);
     if (circleId == null) {
       return CircleSheetState(
         people: people,
         name: '',
+        // Fewest circles have it, until one is picked (D106).
+        color: leastUsedColor(circles.map((c) => c.color)),
         ticked: target.personIds.toSet(),
       );
     }
-    final circles = await ref.read(circlesProvider.future);
     final circle = circles.firstWhere((c) => c.id == circleId);
     final byPerson = await ref.read(circlesByPersonProvider.future);
     return CircleSheetState(
       people: people,
       name: circle.name,
+      color: circle.color,
       ticked: {
         for (final MapEntry(key: personId, value: circles) in byPerson.entries)
           if (circles.any((c) => c.id == circleId)) personId,
@@ -74,6 +78,8 @@ class CircleSheetViewModel extends AsyncNotifier<CircleSheetState> {
   }
 
   void name(String name) => _update((s) => s.copyWith(name: name));
+
+  void color(CardColor color) => _update((s) => s.copyWith(color: color));
 
   void toggle(String personId) => _update(
     (s) => s.copyWith(
@@ -102,7 +108,7 @@ class CircleSheetViewModel extends AsyncNotifier<CircleSheetState> {
       final circle = Circle(
         id: newId(),
         name: name,
-        color: leastUsedColor(circles.map((c) => c.color)),
+        color: current.color,
         position: circles.isEmpty
             ? 0
             : circles.map((c) => c.position).reduce((a, b) => a > b ? a : b) +
@@ -116,6 +122,7 @@ class CircleSheetViewModel extends AsyncNotifier<CircleSheetState> {
     return switch (await repository.updateCircle(
       existing,
       name: name,
+      color: current.color,
       personIds: members,
     )) {
       Ok() => Result.ok(existing),

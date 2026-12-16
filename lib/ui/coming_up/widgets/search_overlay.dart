@@ -203,17 +203,29 @@ class _NoMatch extends StatelessWidget {
             Text(
               strings.searchNoMatch(query),
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
+              style: theme.textTheme.titleMedium,
             ),
+            Text(
+              strings.searchNoMatchHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s),
             if (theme.platform == TargetPlatform.iOS)
-              CupertinoButton(
+              CupertinoButton.tinted(
+                minimumSize: const Size.square(AppSizes.barButton),
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppSizes.barButton / 2),
+                ),
                 onPressed: () => onAdd(query),
-                child: Text(strings.addButton),
+                child: Text(strings.searchAddName(query)),
               )
             else
-              TextButton(
+              FilledButton.tonal(
                 onPressed: () => onAdd(query),
-                child: Text(strings.addButton),
+                child: Text(strings.searchAddName(query)),
               ),
           ],
         ),

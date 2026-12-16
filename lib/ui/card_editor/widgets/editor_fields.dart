@@ -193,31 +193,35 @@ class ColorSwatches extends StatelessWidget {
   }
 }
 
-/// A new card's circle, from the circles there are (spec 010 makes them).
-class CircleField extends StatelessWidget {
-  const CircleField({
+/// The card's circles, ticked in a menu that stays open (D111).
+class CirclesField extends StatelessWidget {
+  const CirclesField({
     required this.circles,
-    required this.circleId,
-    required this.onChanged,
+    required this.circleIds,
+    required this.onToggled,
     super.key,
   });
 
   final List<Circle> circles;
-  final String? circleId;
-  final ValueChanged<String?> onChanged;
+  final Set<String> circleIds;
+  final ValueChanged<String> onToggled;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return ChoiceField<String?>(
+    final ticked = [
+      for (final circle in circles)
+        if (circleIds.contains(circle.id)) circle.name,
+    ];
+    return MultiChoiceField<String>(
       icon: EditorIcons.circle,
-      label: strings.circleField,
-      value: circleId,
-      options: [
-        (null, strings.noCircle),
-        for (final circle in circles) (circle.id, circle.name),
-      ],
-      onChanged: onChanged,
+      label: strings.circlesField,
+      values: circleIds,
+      options: [for (final circle in circles) (circle.id, circle.name)],
+      summary: ticked.isEmpty
+          ? strings.noCircle
+          : ticked.join(strings.listSeparator),
+      onToggled: onToggled,
     );
   }
 }

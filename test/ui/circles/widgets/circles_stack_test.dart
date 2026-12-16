@@ -96,14 +96,12 @@ void main() {
 
         expect(labelled('Work, circle of 1 person'), findsOneWidget);
         final work = tester.getSemantics(labelled('Work, circle of 1 person'));
-        // The last circle has no closing card after it.
+        // The closing card follows the last circle (D108).
         expect(
           work.getSemanticsData().customSemanticsActionIds,
-          isNot(
-            contains(
-              CustomSemanticsAction.getIdentifier(
-                const CustomSemanticsAction(label: 'Next card'),
-              ),
+          contains(
+            CustomSemanticsAction.getIdentifier(
+              const CustomSemanticsAction(label: 'Next card'),
             ),
           ),
         );
@@ -141,7 +139,7 @@ void main() {
         await tester.tap(find.byTooltip('Add a card'));
         await tester.pumpAndSettle();
         expect(find.text('New card'), findsOneWidget);
-        await tester.tap(find.text('New circle'));
+        await tester.tap(find.text('New circle').hitTestable().last);
         await tester.pumpAndSettle();
 
         expect(find.byType(CircleSheet), findsOneWidget);
@@ -163,6 +161,54 @@ void main() {
 
         expect(labelled('Ben,'), findsOneWidget);
         semantics.dispose();
+      });
+
+      testWidgets('D107 a circle card names its next date', (tester) async {
+        addFamily();
+        await pumpHome(tester, library, platform: platform);
+        await showCircles(tester);
+
+        // 1 January 2027: Ann on 5 January is the soonest.
+        expect(find.text('Next: Ann, in 4 days').hitTestable(), findsOneWidget);
+      });
+
+      testWidgets('D107 an empty circle offers Add people', (tester) async {
+        library.circles['family'] = aCircle(id: 'family');
+        await pumpHome(tester, library, platform: platform);
+        await showCircles(tester);
+
+        expect(find.text('No one yet').hitTestable(), findsOneWidget);
+        await tester.tap(find.text('Add people').hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byType(CircleSheet), findsOneWidget);
+        expect(find.text('Edit circle'), findsOneWidget);
+      });
+
+      testWidgets('D108 after the last circle, Back to the first', (
+        tester,
+      ) async {
+        addFamily();
+        library
+          ..circles['work'] = aCircle(id: 'work', name: 'Work', position: 1)
+          ..circleMembers['work'] = ['Cal'];
+        await pumpHome(tester, library, platform: platform);
+        await showCircles(tester);
+        for (var i = 0; i < 2; i++) {
+          await tester.drag(shownDeck, const Offset(-300, 0));
+          await tester.pumpAndSettle();
+        }
+
+        expect(
+          find.text("That's all your circles").hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.text('2 circles').hitTestable(), findsOneWidget);
+        await tester.tap(find.text('Back to the first').hitTestable());
+        await tester.pumpAndSettle();
+        expect(
+          find.text("That's all your circles").hitTestable(),
+          findsNothing,
+        );
       });
     });
   }

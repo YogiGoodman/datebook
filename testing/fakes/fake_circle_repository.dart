@@ -1,4 +1,5 @@
 import 'package:datebook/data/repositories/circle/circle_repository.dart';
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/utils/result.dart';
 
@@ -60,12 +61,13 @@ final class FakeCircleRepository implements CircleRepository {
   Future<Result<void>> updateCircle(
     String circleId, {
     required String name,
+    required CardColor color,
     required List<String> personIds,
   }) => _write(() {
     personIds.forEach(_library.requirePerson);
     final circle = _library.circles[circleId];
     if (circle != null) {
-      _library.circles[circleId] = circle.copyWith(name: name);
+      _library.circles[circleId] = circle.copyWith(name: name, color: color);
     }
     _library.circleMembers[circleId] = [];
     for (final id in personIds) {

@@ -99,6 +99,26 @@ void main() {
         expect(find.byType(CircleScreen), findsOneWidget);
       });
 
+      testWidgets('D110 hold a card, Edit, and Save returns to the pile', (
+        tester,
+      ) async {
+        await pumpHome(tester, library, platform: platform);
+        await openFamily(tester);
+
+        await hold(tester, pileCards.first);
+        await tester.tap(find.text('Edit').last);
+        await tester.pumpAndSettle();
+        expect(find.byType(CardEditorScreen), findsOneWidget);
+        await tester.enterText(find.byType(EditableText).first, 'Annie');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(BarSaveButton));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CardEditorScreen), findsNothing);
+        expect(find.byType(CircleScreen), findsOneWidget);
+        expect(library.people.values.map((p) => p.name), contains('Annie'));
+      });
+
       testWidgets('S2.3 Back and a tap on the lid gather them', (tester) async {
         final semantics = tester.ensureSemantics();
         await pumpHome(tester, library, platform: platform);

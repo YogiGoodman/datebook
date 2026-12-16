@@ -90,9 +90,9 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(inSearch(find.byType(EditableText)), 'Mira ');
         await tester.pumpAndSettle();
-        expect(inSearch(find.text('No one called ‘Mira’')), findsOneWidget);
+        expect(inSearch(find.text('No Results for “Mira”')), findsOneWidget);
 
-        await tester.tap(inSearch(find.text('Add a card')));
+        await tester.tap(inSearch(find.text('Add “Mira”')));
         await tester.pumpAndSettle();
         expect(find.byType(SearchOverlay), findsNothing);
         final editor = find.byType(CardEditorScreen);

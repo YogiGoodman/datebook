@@ -18,6 +18,7 @@ class CardStack extends StatefulWidget {
     required this.onIndexChanged,
     this.onOpen,
     this.onAction,
+    this.onCircle,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class CardStack extends StatefulWidget {
 
   /// A hold-menu action or its screen-reader action (spec 006 story 2).
   final void Function(CardView card, CardAction action)? onAction;
+
+  /// A tap on a card's circle mark, or its screen-reader action (D109).
+  final ValueChanged<CardView>? onCircle;
 
   @override
   State<CardStack> createState() => CardStackState();
@@ -62,10 +66,20 @@ class CardStackState extends State<CardStack> {
         sideBySide: look.sideBySide,
         scrollController: look.scrollController,
         physics: look.physics,
+        onCircle: widget.onCircle == null || card.circles.isEmpty
+            ? null
+            : () => widget.onCircle!(card),
       ),
       sentence: (context, card) => CardWords.of(context).sentence(card),
-      ending: ({onBackToToday}) =>
-          ClosingCard(count: widget.cards.length, onBackToToday: onBackToToday),
+      ending: ({onBackToToday}) {
+        final strings = AppLocalizations.of(context);
+        return ClosingCard(
+          title: strings.closingTitle,
+          line: strings.closingCount(widget.cards.length),
+          backLabel: strings.backToToday,
+          onBack: onBackToToday,
+        );
+      },
       heroBuilder: (card, child) =>
           CardHero(occasionId: card.occasionId, child: child),
       onOpen: widget.onOpen,
@@ -77,6 +91,9 @@ class CardStackState extends State<CardStack> {
                 for (final action in CardAction.values)
                   if (action.enabled)
                     action.label(strings): () => onAction(card, action),
+                if (widget.onCircle case final onCircle?)
+                  if (card.circles.isNotEmpty)
+                    strings.openCircle: () => onCircle(card),
               };
             },
       menuBuilder: onAction == null

@@ -6,6 +6,7 @@ import 'package:datebook/domain/contract/read_import_file.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/import/view_models/import_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,7 @@ Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
     source = await showCupertinoModalPopup<ImportSource>(
       context: context,
       builder: (context) => CupertinoActionSheet(
+        message: Text(strings.importSourcesLine),
         actions: [
           for (final (value, label, _) in sources)
             CupertinoActionSheetAction(
@@ -43,7 +45,22 @@ Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
       useSafeArea: true,
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.s,
+            ),
+            child: Text(
+              strings.importSourcesLine,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
           for (final (value, label, icon) in sources)
             ListTile(
               leading: Icon(icon),

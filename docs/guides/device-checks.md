@@ -97,7 +97,7 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 ## 6. Circles (spec 010)
 
 1. On Coming up, tap **Circles**. The screen cross-fades to one card, "Group the people you think of together", with **New circle**. Nothing else in the app mentions circles yet, but a card's hold menu still lists **Add to circle**.
-2. Tap **New circle**. The sheet rises with ✕, "New circle" and Create dimmed. Tap **Family**: the name fills and Create lights. Tick three people and tap Create. The Family card shows the group icon, "Circle · 3 people", a 2 × 2 folder of their faces and "Family".
+2. Tap **New circle**. The sheet rises with ✕, "New circle" and Create dimmed. Tap **Family**: the name fills and Create lights. Pick a colour, tick three people and tap Create. The Family card is in that colour and shows the group icon, "Circle · 3 people", their three faces in a triangle, "Family" and "Next: …, in N days". Edit a circle down to one person and to two: one large face, then two overlapping. Untick everyone: a dashed folder, "No one yet" and **Add people**, which opens Edit circle.
 3. Tap + at the bottom right: a menu offers **New card** and **New circle**. Make a second circle; it comes to the front. Swipe between the two circles as on Coming up, and tap the left edge to go back.
 4. Tap **Coming up** and back to **Circles**: each side is where you left it.
 5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked and dimmed. Do the same from an opened card's actions row.
@@ -108,6 +108,11 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 10. Tap Back, then open Family again and tap the lid itself: both gather the cards and the lid flies back into the circle card. On iPhone, swipe from the left edge slowly: the screen follows your finger; let go halfway and it settles back; swipe on and it closes. On Android, start the back gesture: the screen follows it, and cancelling leaves it open.
 11. Inside Family, tap +: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
 12. Turn on Reduce Motion (iOS) or Remove animations (Android) and open a circle: the screen cross-fades in under a fifth of a second with no flight.
+13. On Coming up, the selected half of Coming up | Circles is clearly lighter (white with a shadow on iPhone in light mode, grey in dark).
+14. Swipe past the last circle: "That's all your circles" with **Back to the first** and **New circle**.
+15. On Coming up, tap the circle capsule at the top of a card in Family: Family opens. For a card in two circles, the capsule says "Family +1" and a tap asks which.
+16. Inside Family, hold a card: the same menu as on Coming up. Tap Edit, change something and save: you're back on the pile, and Back goes home.
+17. Edit any card: the **Circles** row shows "Family" or "None"; tick and untick circles in its menu, save, and the card's capsule follows.
 
 ## 7. Search and jump (spec 011)
 
@@ -115,7 +120,7 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 
 1. On Coming up, pull the front card down slowly: a magnifying glass fades in at the top, and past about a finger's width you feel one light tap. Let go: the search field rises above the keyboard, the stack dimmed behind. A short pull springs back and does nothing.
 2. Type "zoe": Zoë's card is listed with its face, what it is, and "In N days · date". Type a few letters of a family name: everyone who has it is listed, soonest first. Tap one: search closes and that card is in front.
-3. Type a name no one has: "No one called ‘…’" with **Add a card**. Tap it: the editor opens with that name filled in.
+3. Type a name no one has: "No Results for “…”", "Check the spelling or try a new search." and **Add “…”** as a tinted button (a tonal one on Android). Tap it: the editor opens with that name filled in.
 4. Open search with the magnifying glass in the bottom bar. Close it with ✕ on iPhone, and with the arrow or the back gesture on Android: the stack is where it was. On Circles there is no magnifying glass.
 5. Tap the "1 of N" counter: "Jump to a month" lists the next 12 months with how many dates each has; months with none are dimmed and do nothing. Tap a month: the stack goes to its first card, quickly even from far away.
 6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N" with "Jump to a month", and a result reads its card.
@@ -125,7 +130,7 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 
 Put a vCard from Contacts (share a contact as a card), a `.ics` export from Google Calendar and a CSV saved from Numbers or Excel where the phone can reach them (Files on iPhone, Downloads on Android). Have one person already in Datebook who is also in a file.
 
-1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with **Import a file** and Cancel.
+1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with a line saying which files Datebook reads, **Import a file** and Cancel.
 2. Tap **Import a file** and pick the vCard. The preview rises with ✕ and "From a file": the cards two to a row in their colours, each with a tick, and "N of N selected" with **Add N cards** at the bottom. Contacts saved without a year show no year.
 3. Pick the CSV: the person already in Datebook is unticked with "Already in Datebook". Tap a card: its tick goes and comes back, with a light tap each time. **Select none** dims Add; **Select all** ticks every card.
 4. Tap **Add**: you feel the save tap, the sheet closes and Coming up is on the soonest imported card. The first time, the notifications explanation follows.

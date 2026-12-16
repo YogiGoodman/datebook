@@ -1,5 +1,6 @@
 import 'dart:ui' show CheckedState;
 
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
 import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -72,6 +73,28 @@ void main() {
         semantics.dispose();
       });
 
+      testWidgets('D106 a circle takes the colour picked', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pumpHome(tester, library, platform: platform);
+        await showCircles(tester);
+        await tester.tap(find.text('New circle'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Family'));
+        await tester.pump();
+        final mint = find.descendant(
+          of: find.byType(CircleSheet),
+          matching: find.bySemanticsLabel('Mint'),
+        );
+        await tester.ensureVisible(mint);
+        await tester.tap(mint);
+        await tester.pump();
+        await tester.tap(createButton);
+        await tester.pumpAndSettle();
+
+        expect(library.circles.values.single.color, CardColor.mint);
+        semantics.dispose();
+      });
+
       testWidgets('S1.3 Create is dimmed without a name', (tester) async {
         await pumpHome(tester, library, platform: platform);
         await showCircles(tester);
@@ -101,7 +124,7 @@ void main() {
         await showCircles(tester);
         await tester.tap(find.byTooltip('Add a card'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('New circle'));
+        await tester.tap(find.text('New circle').hitTestable().last);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Work'));
         await tester.pump();

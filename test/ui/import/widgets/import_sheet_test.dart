@@ -146,6 +146,18 @@ void main() {
         expect(find.byType(ImportSheet), findsNothing);
         expect(find.text('Import'), findsOneWidget);
       });
+
+      testWidgets('012 the Import choice says which files it reads', (
+        tester,
+      ) async {
+        await _pump(tester, FakeLibrary(), platform);
+        await tester.tap(find.byTooltip('Settings'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Import'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('contact cards (vCard)'), findsOneWidget);
+      });
     });
   }
 }

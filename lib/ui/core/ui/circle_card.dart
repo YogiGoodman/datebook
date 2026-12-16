@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
@@ -26,10 +27,14 @@ class CircleCard extends StatelessWidget {
     this.depthMix = 0,
     this.pressed = false,
     this.focused = false,
+    this.onAddPeople,
     super.key,
   });
 
   final CircleView circle;
+
+  /// With no one in the circle, its Add people button (D107).
+  final VoidCallback? onAddPeople;
 
   /// 0 is the circle's own colour, 1 the page colour (D55, D80).
   final double depthMix;
@@ -107,6 +112,7 @@ class CircleCard extends StatelessWidget {
                   child: FaceFolder(
                     faces: circle.faces,
                     fill: Color.lerp(fill, page, AppDepth.tile)!,
+                    ink: ink,
                     size: size,
                   ),
                 ),
@@ -116,12 +122,71 @@ class CircleCard extends StatelessWidget {
                   center: true,
                   fillHeight: true,
                 ),
-                bottom: const SizedBox.shrink(),
+                bottom: _Footer(
+                  circle: circle,
+                  ink: ink,
+                  onAddPeople: onAddPeople,
+                ),
               ),
             );
           },
         ),
       ),
+    );
+  }
+}
+
+/// The circle's next date, or with no one in it "No one yet" and Add people
+/// (D107).
+class _Footer extends StatelessWidget {
+  const _Footer({required this.circle, required this.ink, this.onAddPeople});
+
+  final CircleView circle;
+  final Color ink;
+  final VoidCallback? onAddPeople;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final detail = AppText.of(context).cardDetail.copyWith(color: ink);
+    if (circle.count == 0) {
+      final label = Text(strings.circleAddPeople);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.s,
+        children: [
+          Text(strings.circleEmpty, style: detail, textAlign: TextAlign.center),
+          if (Theme.of(context).platform == TargetPlatform.iOS)
+            CupertinoButton.tinted(
+              minimumSize: const Size.square(AppSizes.barButton),
+              borderRadius: const BorderRadius.all(
+                Radius.circular(AppSizes.barButton / 2),
+              ),
+              color: ink,
+              foregroundColor: ink,
+              onPressed: onAddPeople,
+              child: label,
+            )
+          else
+            FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                backgroundColor: ink.withValues(alpha: AppColors.barFillAlpha),
+                foregroundColor: ink,
+              ),
+              onPressed: onAddPeople,
+              child: label,
+            ),
+        ],
+      );
+    }
+    final days = circle.nextDays;
+    if (days == null) return const SizedBox.shrink();
+    return Text(
+      strings.circleNext(days, joinNames(strings, circle.nextNames)),
+      style: detail,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

@@ -147,8 +147,8 @@ void main() {
       library.circleMembers['family'] = ['Mum'];
 
       expect((await load()).cards.single.circles, const [
-        CircleMark(name: 'Family', color: CardColor.lilac),
-        CircleMark(name: 'Work', color: CardColor.sage),
+        CircleMark(id: 'family', name: 'Family', color: CardColor.lilac),
+        CircleMark(id: 'work', name: 'Work', color: CardColor.sage),
       ]);
     });
 

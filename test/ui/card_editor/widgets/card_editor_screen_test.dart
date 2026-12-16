@@ -750,7 +750,7 @@ void main() {
       await pumpApp(tester);
       await openNew(tester);
 
-      expect(inEditor(find.byType(CircleField)), findsNothing);
+      expect(inEditor(find.byType(CirclesField)), findsNothing);
     });
   });
 
@@ -1197,8 +1197,11 @@ void main() {
       await openNew(tester);
       await nameAndDate(tester, 'Mum');
 
-      await tapInEditor(tester, inEditor(find.text('No circle')));
+      await tapInEditor(tester, inEditor(find.text('None')));
       await tester.tap(find.text('Family').last);
+      await tester.pumpAndSettle();
+      // The menu stays open for more ticks; a tap outside closes it.
+      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
       await save(tester);
 
@@ -1206,11 +1209,28 @@ void main() {
       expect(library.circleMembers['family'], [mum.id]);
     });
 
-    testWidgets('editing has no circle field', (tester) async {
+    testWidgets('D111 editing ticks and unticks circles', (tester) async {
+      library
+        ..circles['family'] = aCircle(id: 'family', name: 'Family')
+        ..circles['work'] = aCircle(id: 'work', name: 'Work', position: 1)
+        ..circleMembers['family'] = ['Pat'];
       await pumpApp(tester);
       await editFront(tester, 'Pat');
 
-      expect(inEditor(find.text('No circle')), findsNothing);
+      final row = inEditor(find.text('Family')).last;
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tapInEditor(tester, row);
+      await tester.tap(find.text('Family').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Work').last);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(library.circleMembers['family'], isEmpty);
+      expect(library.circleMembers['work'], ['Pat']);
     });
   });
 

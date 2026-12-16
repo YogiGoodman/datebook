@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/ui/card_editor/widgets/editor_fields.dart'
+    show ColorSwatches;
 import 'package:datebook/ui/circles/view_models/circle_sheet_view_model.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -137,6 +139,15 @@ class _CircleSheetState extends ConsumerState<CircleSheet> {
                                 _Suggestions(
                                   names: suggestions,
                                   onPick: _suggest,
+                                ),
+                                const SizedBox(height: AppSpacing.l),
+                                FieldGroup(
+                                  children: [
+                                    ColorSwatches(
+                                      color: state.color,
+                                      onChanged: _viewModel.color,
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: AppSpacing.l),
                                 GroupHeader(strings.circlePeople),

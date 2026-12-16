@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_editor/widgets/notifications_explainer.dart';
@@ -209,6 +210,50 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   }
 
   /// A new circle comes to the front once it shows.
+  /// The card's circle, or the one picked when it has more (D109).
+  Future<void> _openCircle(CardView card) async {
+    final strings = AppLocalizations.of(context);
+    final marks = card.circles;
+    final String? id;
+    if (marks.length == 1) {
+      id = marks.single.id;
+    } else if (Theme.of(context).platform == TargetPlatform.iOS) {
+      id = await showCupertinoModalPopup<String>(
+        context: context,
+        builder: (context) => CupertinoActionSheet(
+          title: Text(strings.openCircle),
+          actions: [
+            for (final mark in marks)
+              CupertinoActionSheetAction(
+                onPressed: () => Navigator.of(context).pop(mark.id),
+                child: Text(mark.name),
+              ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(strings.cancelButton),
+          ),
+        ),
+      );
+    } else {
+      id = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(strings.openCircle),
+          children: [
+            for (final mark in marks)
+              SimpleDialogOption(
+                onPressed: () => Navigator.of(context).pop(mark.id),
+                child: Text(mark.name),
+              ),
+          ],
+        ),
+      );
+    }
+    if (id != null && mounted) await context.push(Routes.circle(id));
+  }
+
   Future<void> _newCircle() async {
     final created = await context.push<String>(Routes.newCircle());
     if (created == null || !mounted) return;
@@ -318,6 +363,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
           onOpen: (card) =>
               unawaited(context.push(Routes.card(card.occasionId))),
           onAction: _onAction,
+          onCircle: (card) => unawaited(_openCircle(card)),
         ),
       ),
     };
