@@ -7,6 +7,7 @@ import 'fake_circle_repository.dart';
 import 'fake_file_pick_service.dart';
 import 'fake_library.dart';
 import 'fake_notification_service.dart';
+import 'fake_opened_file_service.dart';
 import 'fake_photo_repository.dart';
 import 'fake_reminder_copy.dart';
 import 'fake_settings_repository.dart';
@@ -22,6 +23,7 @@ List<Override> fakeAppOverrides({
   FakePhotoRepository? photos,
   FakeSystemSettingsService? systemSettings,
   FakeFilePickService? files,
+  FakeOpenedFileService? openedFiles,
 }) {
   final store = library ?? FakeLibrary();
   final time = clock ?? FixedClock(DateTime(2026, 12, 14, 12));
@@ -40,5 +42,8 @@ List<Override> fakeAppOverrides({
     ),
     appInfoServiceProvider.overrideWithValue(const FakeAppInfoService()),
     filePickServiceProvider.overrideWithValue(files ?? FakeFilePickService()),
+    openedFileServiceProvider.overrideWithValue(
+      openedFiles ?? FakeOpenedFileService(),
+    ),
   ];
 }

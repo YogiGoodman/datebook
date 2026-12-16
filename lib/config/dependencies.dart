@@ -10,6 +10,7 @@ import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
 import 'package:datebook/data/services/app_info/app_info_service.dart';
 import 'package:datebook/data/services/files/file_pick_service.dart';
+import 'package:datebook/data/services/files/opened_file_service.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
 import 'package:datebook/data/services/photos/photo_picker.dart';
@@ -160,6 +161,10 @@ final appInfoServiceProvider = Provider<AppInfoService>(
 
 final filePickServiceProvider = Provider<FilePickService>(
   (ref) => const FilePickServiceLocal(),
+);
+
+final openedFileServiceProvider = Provider<OpenedFileService>(
+  (ref) => OpenedFileServiceLocal(),
 );
 
 /// Read once: the version can't change while the app runs.
