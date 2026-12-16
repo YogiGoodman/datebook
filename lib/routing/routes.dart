@@ -22,11 +22,15 @@ abstract final class Routes {
   static String editCircle(String circleId) =>
       '/circles/${Uri.encodeComponent(circleId)}/edit';
 
-  /// The editor for a new card, optionally in a circle (spec 007 FR-001).
-  static String newCard({String? circleId}) => Uri(
-    path: newCardPath,
-    queryParameters: circleId == null ? null : {'circleId': circleId},
-  ).toString();
+  /// The editor for a new card, optionally in a circle (spec 007 FR-001) or
+  /// with a name typed in search (spec 011 story 1.3).
+  static String newCard({String? circleId, String? name}) {
+    final query = {'circleId': ?circleId, 'name': ?name};
+    return Uri(
+      path: newCardPath,
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+  }
 
   static String editCard(String occasionId) =>
       '/card/${Uri.encodeComponent(occasionId)}/edit';

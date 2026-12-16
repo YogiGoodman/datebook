@@ -95,7 +95,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `CircleMarkLabel` | The circle's dot and name, so colour is never the only cue | D61 | 005 |
 | `ClosingCard` | "That's everyone for the next 12 months" and Back to today | D63, D64 | 005 |
 | `EmptyCard` | One label, one line, one primary and at most one secondary action; Coming up's is the welcome | D48 | 005, 008 |
-| `PageDots` | Dots, or "3 of 48" past seven cards; tapping either side moves | D28, D57, D72 | 005 |
+| `PageDots` | Dots, or "3 of 48" past seven cards; tapping either side of the dots moves, and tapping the counter opens Jump to a month on Coming up | D28, D57, D72, D102 | 005, 011 |
 | `SegmentedSwitch` | Coming up \| Circles; Cupertino on iOS, Material on Android; the two sides cross-fade and each keeps its place | D59 | 005, 010 |
 | `Deck` | The dealt stack, its piles, riffle and screen reader actions, over any card: Coming up's people (`CardStack`, ending on the closing card) and the circles | D54 to D58 | 005, 010 |
 | `CardHero` | The card growing into its detail and back: a straight flight on the expand spring | D20, D23 | 006 |
@@ -107,6 +107,8 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `CircleCard`, `FaceFolder` | The circle card: the group icon and "Circle · N people", a 2 × 2 folder of up to four faces where a person card has its sphere (iOS's app-folder corner), and the name; never one large sphere | D60, D100 | 010 |
 | `CircleHero`, `Lid` | Inside a circle: the circle card flying into the lid and back, and the lid itself (Back, the folder, the name and count, + for Add people); a tap on the lid goes back | D101 | 010 |
 | `BarSymbolButton`, `BackGestures` | A bar button that is a platform symbol on a 44pt container (Close, Back, Add people), and the iOS edge swipe and Android predictive back for routes that draw their own transition | D96, D97, D101 | 006, 010 |
+| `SearchOverlay`, `PullToSearch` | Search over Coming up: the pull that opens it, the field above the keyboard (a search field with ✕ on iOS, a Material search bar on Android), the results as list rows with a small face, and no match with Add a card | D102 | 011 |
+| `showMonthJump` | Jump to a month: the next 12 months in a three-column grid in a bottom sheet, with each month's number of dates, empty ones dimmed; a month's name shrinks rather than being cut | D102 | 011 |
 
 The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker, the photo's action sheet (D86) and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
 

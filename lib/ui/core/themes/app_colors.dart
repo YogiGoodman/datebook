@@ -60,6 +60,9 @@ abstract final class AppDepth {
   static const tile = 0.5;
   static const hairline = 0.12;
   static const inactiveDot = 0.3;
+
+  /// How much of the page covers the stack while search is empty (spec 011).
+  static const searchScrim = 0.7;
 }
 
 @immutable

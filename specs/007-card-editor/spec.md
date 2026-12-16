@@ -56,7 +56,7 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 
 ## Requirements
 
-- **FR-001**: The editor MUST be a sheet at `/card/new` and `/card/:occasionId/edit`, with an optional `circleId` query that pre-fills the circle.
+- **FR-001**: The editor MUST be a sheet at `/card/new` and `/card/:occasionId/edit`, with an optional `circleId` query that pre-fills the circle, and an optional `name` query that pre-fills the first name (spec 011, Add a card from search).
 - **FR-002**: Save MUST call `CardRepository.saveCard` once, so person, date and membership are one transaction.
 - **FR-003**: A new card's colour MUST be the palette colour least used so far, ties broken in palette order.
 - **FR-004**: Every field MUST have a screen reader label and the sheet MUST pass the screen checklist.

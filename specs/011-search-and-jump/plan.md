@@ -18,7 +18,7 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 **Matching** (FR-001, FR-002):
 
 - The index is built in memory from the same card list Coming up shows, with no new table, and rebuilt when the cards change. A card is found by any of its people's names. Labels and notes aren't searched; the spec asks for names.
-- Each name and the query are folded the same way. The text is decomposed (Unicode NFD), so "é" becomes "e" plus an accent. The accents are dropped. It is lower-cased, and the Turkish dotless ı counts as i. So "pri" finds "Priya", "PRIYA" and "Prìya", and "zoe" finds "Zoë".
+- Each name and the query are folded the same way. The text is decomposed (Unicode NFD), so "é" becomes "e" plus an accent. The accents are dropped; vowel signs in scripts such as Devanagari are kept, because they are letters to their readers. It is lower-cased, and the Turkish dotless ı counts as i. So "pri" finds "Priya", "PRIYA" and "Prìya", and "zoe" finds "Zoë".
 - A name matches when the folded query appears anywhere in it ("contains", story 1.2). So "lee" finds "Ann Lee" and "Kathleen".
 - Dart has no Unicode normalisation of its own. The plan adds [unorm_dart](https://pub.dev/packages/unorm_dart) (MIT, pure Dart, Unicode 18) for NFD, with an entry in the decision log, rather than a hand-written table of accents that would miss scripts.
 
@@ -35,7 +35,7 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 
 - The Search button is labelled "Search", so no one needs the pull.
 - The counter reads "Card 3 of 48, jump to a month" with a button trait.
-- Results read as their row ("Priya Shah, birthday, in 4 days, 9 May"). After a jump, focus goes to the front card.
+- Results read as their card does ("Priya Shah, birthday, Thursday 12 August, in 223 days").
 
 **Only on Coming up.** The spec names Coming up. On the Circles side, the Search button isn't shown and a pull does nothing. Finding a circle among a few needs no search (C1).
 
@@ -47,7 +47,8 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 | `lib/domain/search/name_index.dart` | domain | The index over cards: `search(query)` returns matching cards soonest first (FR-001) |
 | `lib/ui/coming_up/view_models/search_view_model.dart` | ui | The query, the results, and the index built from Coming up's cards |
 | `lib/ui/coming_up/widgets/search_overlay.dart` | ui | The field above the keyboard, the results list, no match with Add a card |
-| `lib/ui/coming_up/widgets/pull_to_search.dart` | ui | The pull down on the stack: past a threshold it opens search, with one light haptic |
+| `lib/ui/coming_up/widgets/pull_to_search.dart` | ui | The pull down on the stack: past 64pt it opens search, with one light haptic |
+| `lib/ui/core/localization/card_words.dart`, `lib/ui/card_editor/view_models/card_editor_view_model.dart` | ui | A result's "In 4 days · 9 May" and the months' names; the editor starting with a name |
 | `lib/ui/coming_up/widgets/month_jump_sheet.dart` | ui | The 12 months as a grid, dimmed when empty |
 | `lib/ui/coming_up/widgets/bottom_bar.dart` | ui | The Search button on Coming up; the counter opens the month jump |
 | `lib/ui/core/ui/page_dots.dart` | ui | The counter's tap and its label |
@@ -62,9 +63,9 @@ Both ways of finding someone land on the same move: the Coming up stack goes to 
 
 ## Decisions
 
-- **A Search button as well as the pull.** FR-003 asks for a labelled button for screen reader users. WCAG 2.5.1 asks for a one-tap way to do anything a path gesture does, for everyone, not only screen reader users ([Understanding 2.5.1](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html)). A pull is also hard to discover. So the button is visible: a magnifying glass in the bottom bar on Coming up, before + on the trailing side, as Mail and Notes put search in their bottom toolbars on iOS 26 (HIG Search fields). This amends D47's bottom bar (Settings, the dots, +) on the Coming up side. Raised in this plan's pull request.
-- **The same search on Android, with the field at the bottom.** Material's search view puts the field at the top ([M3 search](https://m3.material.io/components/search/guidelines)). Following the owner's direction that Android matches iOS's layout where it can, Android uses the same bottom field, in Material's search bar style: a full pill with a leading arrow that closes it. Nothing about Android stops the bottom field, and it keeps the field near the thumb as on iOS. Raised in this plan's pull request.
-- **Add a card brings the typed name.** Story 1.3 says "with Add a card". Carrying the query into Name saves typing it again. The editor's name field stays editable, and the person can clear it. Raised in this plan's pull request.
+- **A Search button as well as the pull.** FR-003 asks for a labelled button for screen reader users. WCAG 2.5.1 asks for a one-tap way to do anything a path gesture does, for everyone, not only screen reader users ([Understanding 2.5.1](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html)). A pull is also hard to discover. So the button is visible: a magnifying glass in the bottom bar on Coming up, before + on the trailing side, as Mail and Notes put search in their bottom toolbars on iOS 26 (HIG Search fields). This amends D47's bottom bar (Settings, the dots, +) on the Coming up side. Raised in this plan's pull request; the owner merged the plan with it on 16 December 2026.
+- **The same search on Android, with the field at the bottom.** Material's search view puts the field at the top ([M3 search](https://m3.material.io/components/search/guidelines)). Following the owner's direction that Android matches iOS's layout where it can, Android uses the same bottom field, in Material's search bar style: a full pill with a leading arrow that closes it. Nothing about Android stops the bottom field, and it keeps the field near the thumb as on iOS. Raised in this plan's pull request; the owner merged the plan with it on 16 December 2026.
+- **Add a card brings the typed name.** Story 1.3 says "with Add a card". Carrying the query into Name saves typing it again. The editor's name field stays editable, and the person can clear it. Raised in this plan's pull request; the owner merged the plan with it on 16 December 2026.
 - **A new package, unorm_dart.** Needed for FR-002 across scripts. Pure Dart, no platform code, no network. Recorded as A25 in the decision log with the code.
 - **"Contains", not "starts with".** The story says contains. It also finds family names typed alone ("shah").
 - **No recent searches.** HIG suggests showing them. Datebook keeps nothing it doesn't need, and with a hundred names a few letters already find anyone (C1).
