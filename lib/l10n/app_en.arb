@@ -645,7 +645,7 @@
   "@labelHint": {
     "description": "Hint inside the field naming an Other date."
   },
-  "secondPerson": "Second person",
+  "secondPerson": "With",
   "@secondPerson": {
     "description": "Label of an anniversary's second person field."
   },

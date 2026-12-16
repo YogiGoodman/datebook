@@ -967,7 +967,7 @@ void main() {
       await chooseKind(tester, 'Anniversary');
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Second person'),
+        find.widgetWithText(TextField, 'With'),
         'le',
       );
       await tester.pumpAndSettle();
@@ -994,7 +994,7 @@ void main() {
       expect(find.text('Save'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Second person'),
+        find.widgetWithText(TextField, 'With'),
         'Jo',
       );
       await tester.pumpAndSettle();

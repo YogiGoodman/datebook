@@ -27,7 +27,7 @@ The rules follow [Apple's HIG on writing](https://developer.apple.com/design/hum
 - **Dates in the person's own format** from `CardWords`, never written into a string by hand ([date and time guide](../guides/date-and-time.md)).
 - **No Oxford comma** in lists: "Family, School and Work".
 - **People's names come first** and possessives follow them: "Sam & Leah's anniversary".
-- **Inclusive words.** "Second person" for an anniversary's other person, not "husband", "wife" or "partner", because anniversaries are for any two people.
+- **Inclusive words.** An anniversary's other person is "With", never "husband", "wife" or "partner", because anniversaries are for any two people (the owner chose "With" on 16 December 2026).
 
 ## Screen readers
 
