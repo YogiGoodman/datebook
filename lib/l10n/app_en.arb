@@ -706,5 +706,38 @@
   "dayField": "Day",
   "@dayField": {
     "description": "Spoken name of the wheel of days when picking a date without a year on Android."
+  },
+  "circleCount": "Circle · {count, plural, =1{1 person} other{{count} people}}",
+  "@circleCount": {
+    "description": "Top of a circle card: how many people the circle holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "circleSentence": "{name}, circle of {count, plural, =1{1 person} other{{count} people}}",
+  "@circleSentence": {
+    "description": "What a screen reader says for a circle card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "circlesIntroTitle": "Group the people you think of together",
+  "@circlesIntroTitle": {
+    "description": "Title of the card Circles shows before any circle exists."
+  },
+  "circlesIntroLine": "Family, school or work. Circles are optional; Coming up always shows everyone.",
+  "@circlesIntroLine": {
+    "description": "Line on the Circles intro card: what circles are for."
+  },
+  "newCircle": "New circle",
+  "@newCircle": {
+    "description": "Button and sheet title that make a new circle."
   }
 }
