@@ -22,6 +22,12 @@ abstract final class AppMotion {
   static const fade = Durations.short3;
   static const tint = Durations.short4;
 
+  /// A circle's people coming out of its lid: 30ms apart, the first five
+  /// only; with Reduce Motion a 150ms cross-fade (D43).
+  static const circleStagger = Duration(milliseconds: 30);
+  static const circleStaggered = 5;
+  static const circleFade = Duration(milliseconds: 150);
+
   /// Coming up and Circles cross-fading, as peers (navigation model).
   static const segmentFade = Durations.short4;
 

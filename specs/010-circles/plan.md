@@ -50,7 +50,9 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 | `lib/ui/circles/view_models/circles_view_model.dart` | ui | The circles in order, each with its member count and first four faces |
 | `lib/ui/circles/widgets/circles_stack.dart` | ui | The circles side of home: the deck of circle cards, or the intro card |
 | `lib/ui/circles/view_models/circle_view_model.dart` | ui | One circle's people as person cards, ordered by next date |
-| `lib/ui/circles/widgets/circle_screen.dart` | ui | Inside a circle: the lid and the people's stack |
+| `lib/ui/circles/widgets/circle_screen.dart` | ui | Inside a circle: the lid (as a Hero) and the people's stack |
+| `lib/ui/circles/widgets/circle_transition.dart` | ui | The circle's route: only the tint fades, 150ms under Reduce Motion, and the iOS edge swipe and Android predictive back, which a custom route doesn't get by itself |
+| `lib/ui/core/ui/bar_buttons.dart`, `date_card.dart` | ui | `BarSymbolButton` for the lid's Back and +; the card's header inside a circle (the countdown, the name, a small face) |
 | `lib/ui/circles/view_models/circle_sheet_view_model.dart` | ui | The name, the ticks, Create or Done |
 | `lib/ui/circles/widgets/circle_sheet.dart` | ui | New circle and its edit form: name, suggested names, the people's grid, New card |
 | `lib/ui/circles/widgets/add_to_circle.dart` | ui | Add to circle's list, used by Coming up and the opened card |
@@ -68,7 +70,7 @@ The data layer is already built (spec 003): `CircleRepository` has `watchCircles
 
 ## Decisions
 
-- **The pulled-out card is the opened card.** Story 2.2 says a tapped card "pulls out full size; tapping it again, swiping it down or tapping the pile puts it back". Everywhere else a tapped card opens as the opened card (spec 006), with its Edit, Add to circle, Share and Delete, and Call and Message on the day. A second, smaller pulled-out card would have no way to reach those, or would need a second set. So the pulled-out card is the opened card, springing from its place in the pile, as Wallet's pass comes up with its actions. Close, a swipe down or a tap on the pile's edges puts it back. A tap on the card's own face does not, because that face holds Call, Message and its notes, and a tap there must not close it. This changes story 2.2's "tapping it again"; the owner chose it on 16 December 2026, and story 2.2 says so.
+- **The pulled-out card is the opened card.** Story 2.2 says a tapped card "pulls out full size; tapping it again, swiping it down or tapping the pile puts it back". Everywhere else a tapped card opens as the opened card (spec 006), with its Edit, Add to circle, Share and Delete, and Call and Message on the day. A second, smaller pulled-out card would have no way to reach those, or would need a second set. So the pulled-out card is the opened card, springing from its place in the pile, as Wallet's pass comes up with its actions. Close or a swipe down puts it back. As built, the opened card covers the screen as it does everywhere else, so no pile edge shows to tap; raised with the owner in the second pull request. A tap on the card's own face does not, because that face holds Call, Message and its notes, and a tap there must not close it. This changes story 2.2's "tapping it again"; the owner chose it on 16 December 2026, and story 2.2 says so.
 - **New circle once a circle exists.** The spec says how the first circle is made (the intro card) but not later ones. On the Circles side, the bottom bar's + becomes a pull-down menu with New card and New circle, as Apple's Add pull-down buttons do ([HIG Pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons)), which D51 already cites. On Android it is a Material menu from the same button ([M3 menus](https://m3.material.io/components/menus/guidelines)). On Coming up, + stays New card in one tap. Raised in this spec's pull request; the owner merged the plan with it on 16 December 2026.
 - **Add to circle shows before any circle exists.** D49 says nothing outside Circles mentions circles until the first one exists. Spec 006 FR-004 keeps the hold menu's layout fixed, Add to circle included. Keeping the layout wins, because menu items that come and go are harder to learn, and HIG asks to keep a menu's items stable and dim the unavailable ones rather than remove them ([HIG Menus](https://developer.apple.com/design/human-interface-guidelines/menus)). With no circles, its submenu offers only New circle, which opens the New circle sheet with that person ticked. That is also the shortest way to a first circle from a card. Raised in this spec's pull request; the owner merged the plan with it on 16 December 2026.
 - **A circle's colour is picked for you**, the colour fewest circles have, with `leastUsedColor` as a card's is (D52, spec 007 FR-003). It colours the circle card and the circle mark (D61). There is no colour choice in 010 (C1).
@@ -86,16 +88,16 @@ The data layer is already built (spec 003): `CircleRepository` has `watchCircles
 | Story 1.3 | same | `'S1.3 Create is dimmed without a name'`; also `'a new circle takes the colour fewest circles have'`, `'the people grid fits names at 200% text'` |
 | Story 2.1 | `test/ui/circles/widgets/circle_screen_test.dart` | `'S2.1 the lid and the people, 76pt of each'` |
 | Story 2.2 | same | `'S2.2 a card pulls out as the opened card and goes back'` |
-| Story 2.3 | same | `'S2.3 the lid, Back, the edge swipe and Android back gather them'` |
-| Story 2.4 | same | `'S2.4 an interrupted open reverses'` |
-| Story 3.1 | `circle_sheet_test.dart` | `'Edit circle: renamed, members changed, Done'`, `'D51 New card in the edit form opens the editor in it'`; `'S3.1 + opens the picker with members ticked and New card'` in the second pull request |
+| Story 2.3 | same | `'S2.3 Back and a tap on the lid gather them'`, `'S2.3 the iOS edge swipe gathers them'`, `'S2.3 a short iOS edge swipe stays'`, `"S2.3 Android's predictive back gathers them"`, `'S2.3 Android back gathers them'` |
+| Story 2.4 | same | `'S2.4 an interrupted open reverses from where it is'` |
+| Story 3.1 | `circle_sheet_test.dart` | `'Edit circle: renamed, members changed, Done'`, `'D51 New card in the edit form opens the editor in it'`; `'S3.1 + opens the picker with members ticked and New card'` |
 | Story 3.2 | `test/ui/circles/widgets/add_to_circle_test.dart` | `'S3.2 Add to circle joins in three taps'`, `'S3.2 a circle the person is in is ticked and dimmed'`, `'S3.2 with no circles it offers New circle, person ticked'`, `'D62 Add to circle in the opened card too'` |
 | Story 3.3 | `circles_stack_test.dart` | `'S3.3 deleting a circle keeps its people and cards'` |
-| Story 4.1 | `circle_screen_test.dart` | `'S4.1 New card from inside Family fills Family'` |
+| Story 4.1 | `circle_screen_test.dart` | `'S4.1 New card from inside Family fills Family'`, `'a deleted circle closes its screen'` |
 | FR-001 | `test/ui/core/ui/circle_card_test.dart` | `'FR-001 a folder of up to four faces, the group icon and the count'` |
 | FR-002 | spec 012's import tests | (import is built there) |
 | FR-003 | `circles_stack_test.dart` | `'FR-003 circles page and read as people do'`, `'each side keeps its place across the switch'`; Coming up's own tests run on the shared deck unchanged |
-| D43 | `circle_screen_test.dart` | `'D43 Reduce Motion cross-fades'` |
+| D43 | `circle_screen_test.dart` | `'D43 Reduce Motion cross-fades in 150ms with no flight'` |
 | New circle from + | `circles_stack_test.dart` | `'+ on Circles offers New card and New circle'` |
 
 ## Risks

@@ -41,11 +41,42 @@ class BarCloseButton extends StatelessWidget {
   final Color? fill;
 
   @override
+  Widget build(BuildContext context) => BarSymbolButton(
+    label: label,
+    ios: CupertinoIcons.xmark,
+    android: Icons.close,
+    onPressed: onPressed,
+    color: color,
+    fill: fill,
+  );
+}
+
+/// A bar symbol on a circle, as Close is drawn: Back and Add in a circle's
+/// lid (D96, D97).
+class BarSymbolButton extends StatelessWidget {
+  const BarSymbolButton({
+    required this.label,
+    required this.ios,
+    required this.android,
+    required this.onPressed,
+    this.color,
+    this.fill,
+    super.key,
+  });
+
+  final String label;
+  final IconData ios;
+  final IconData android;
+  final VoidCallback onPressed;
+  final Color? color;
+  final Color? fill;
+
+  @override
   Widget build(BuildContext context) {
-    final ios = _ios(context);
+    final apple = _ios(context);
     return IconButton.filledTonal(
       onPressed: onPressed,
-      tooltip: ios ? null : label,
+      tooltip: apple ? null : label,
       style: IconButton.styleFrom(
         fixedSize: _size,
         minimumSize: _size,
@@ -53,14 +84,11 @@ class BarCloseButton extends StatelessWidget {
         backgroundColor: _fill(context, fill),
         foregroundColor:
             color ??
-            (ios
+            (apple
                 ? CupertinoColors.label.resolveFrom(context)
                 : Theme.of(context).colorScheme.onSurface),
       ),
-      icon: _symbol(
-        ios ? CupertinoIcons.xmark : Icons.close,
-        ios ? label : null,
-      ),
+      icon: _symbol(apple ? ios : android, apple ? label : null),
     );
   }
 }

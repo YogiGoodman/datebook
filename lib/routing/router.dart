@@ -2,7 +2,9 @@ import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/card_detail/widgets/detail_transition.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
+import 'package:datebook/ui/circles/widgets/circle_screen.dart';
 import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
+import 'package:datebook/ui/circles/widgets/circle_transition.dart';
 import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
 import 'package:datebook/ui/core/ui/sheet_transition.dart';
 import 'package:datebook/ui/settings/widgets/settings_screen.dart';
@@ -60,6 +62,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      // After New circle, whose path this pattern would also match.
+      GoRoute(
+        path: Routes.circlePattern,
+        pageBuilder: (context, state) => circlePage(
+          context,
+          key: state.pageKey,
+          child: CircleScreen(circleId: state.pathParameters['circleId']!),
+        ),
       ),
       // Before the detail, whose pattern would also match `new`.
       GoRoute(

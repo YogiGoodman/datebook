@@ -22,6 +22,16 @@ abstract final class AppSizes {
   static const double folderGapRatio = 0.08;
   static const int folderFaces = 4;
 
+  /// Inside a circle: each card's visible edge (D41), the sphere in its
+  /// header, and the lid.
+  static const double pileEdge = 76;
+  static const double pileSphere = 32;
+  static const double lidHeight = 96;
+  static const double lidFolder = 64;
+
+  /// The iOS back swipe starts within this of the leading edge (Derived).
+  static const double iosEdgeZone = 20;
+
   /// The people picker's grid: tile width, sphere and tick (D50).
   static const double pickerTile = 96;
   static const double pickerSphere = 64;

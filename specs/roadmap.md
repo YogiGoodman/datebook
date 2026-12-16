@@ -2,9 +2,9 @@
 
 The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
 
-**Progress: about 55% of v1** (15 December 2026). Specs 001 to 003 are done. Specs 004 to 007 are built and passed the device check on an iPhone; the Android phone check is left. Specs 008 and 009 are built and wait for their device checks. Next: 010 Circles.
+**Progress: about 60% of v1** (16 December 2026). Specs 001 to 003 are done. Specs 004 to 007 are built and passed the device check on an iPhone; the Android phone check is left. Specs 008 to 010 are built and wait for their device checks. Next: 011 Search and jump.
 
-Specs 001 to 009 are complete with plans and tasks, and 010 is planned. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
+Specs 001 to 010 are complete with plans and tasks. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
 
 | Milestone | Spec | What you can do when it's done | Status |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Specs 001 to 009 are complete with plans and tasks, and 010 is planned. Later sp
 | | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Built; iPhone checked, Android check left |
 | | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Built; device check left |
 | | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Built; device check left |
-| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | In progress: the Circles side built; inside a circle next |
+| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Built; device check left |
 | | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Draft |
 | **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Draft |
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Draft |

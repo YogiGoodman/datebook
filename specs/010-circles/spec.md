@@ -1,6 +1,6 @@
 # 010. Circles
 
-**Status:** In progress; the Circles side is built · **Milestone:** M4 · **Depends on:** 003, 005, 007
+**Status:** Built; the device check is left · **Milestone:** M4 · **Depends on:** 003, 005, 007
 
 Optional groups of people (Family, School, Work), shown as a second stack beside Coming up. Nobody has to use them, and the rest of the app doesn't change for someone who never does (D39 to D45, D49 to D51, D60, D61; [journey 5](../../docs/reference/ux-decision-log.md#journeys)).
 
@@ -20,7 +20,7 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 **Acceptance scenarios**
 
 1. **Given** a circle card, **when** tapped, **then** it shrinks into a lid and its people slide out beneath it as one overlapping stack of upright cards, 76pt of each visible (D39 to D41, D43).
-2. **Given** the people stack, **when** a card is tapped, **then** it pulls out full size as the opened card (spec 006); its Close, swiping it down or tapping the pile puts it back (D40; the owner chose the opened card on 16 December 2026, so a tap on its face, which holds Call and Message, does not).
+2. **Given** the people stack, **when** a card is tapped, **then** it pulls out full size as the opened card (spec 006); its Close, swiping it down or tapping the pile puts it back (D40; the owner chose the opened card on 16 December 2026, so a tap on its face, which holds Call and Message, does not). [NEEDS CLARIFICATION: the opened card covers the screen, as everywhere else, so no pile shows to tap; as built, Close and a swipe down put it back. Raised with the owner in the second code pull request.]
 3. **Given** inside a circle, **when** the person taps the lid, its Back button, swipes from the left edge (iOS) or uses Android back, **then** the people gather back into the circle card (D42).
 4. **Given** any open, close or pull-out, **when** interrupted, **then** it reverses from where it is (D44).
 

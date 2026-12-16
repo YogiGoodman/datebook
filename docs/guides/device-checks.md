@@ -103,6 +103,11 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked and dimmed. Do the same from an opened card's actions row.
 6. Hold a circle card: **Edit circle** opens the sheet with its members ticked; rename it, untick someone, tap Done. **New card** first in its grid opens the editor with the circle filled in. **Delete circle**, confirmed, removes the circle and keeps its people and their cards.
 7. With VoiceOver or TalkBack, a circle card reads as "Family, circle of 3 people" with Next card and Previous card; the last circle has no Next card.
+8. Tap the Family card. It flies up into a short lid with Back, the folder, "Family", "Circle · 3 people" and +, and the people's cards rise from under it one after another, 76pt of each showing the countdown, the name and a small face, the soonest first.
+9. Tap a card in the pile: it opens as the opened card with Edit and its actions. Close it, or swipe it down: it goes back into the pile.
+10. Tap Back, then open Family again and tap the lid itself: both gather the cards and the lid flies back into the circle card. On iPhone, swipe from the left edge slowly: the screen follows your finger; let go halfway and it settles back; swipe on and it closes. On Android, start the back gesture: the screen follows it, and cancelling leaves it open.
+11. Inside Family, tap +: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
+12. Turn on Reduce Motion (iOS) or Remove animations (Android) and open a circle: the screen cross-fades in under a fifth of a second with no flight.
 
 ## 7. Keyboard, large text and appearance (all screens)
 

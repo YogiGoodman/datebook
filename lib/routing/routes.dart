@@ -15,6 +15,10 @@ abstract final class Routes {
     queryParameters: personIds.isEmpty ? null : {'people': personIds.join(',')},
   ).toString();
 
+  /// Inside a circle (spec 010 story 2).
+  static String circle(String circleId) =>
+      '/circles/${Uri.encodeComponent(circleId)}';
+
   static String editCircle(String circleId) =>
       '/circles/${Uri.encodeComponent(circleId)}/edit';
 
