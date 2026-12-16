@@ -850,5 +850,115 @@
         "type": "String"
       }
     }
+  },
+  "importRow": "Import",
+  "@importRow": {
+    "description": "Row in Settings that opens the choice of where to import dates from."
+  },
+  "importFromCalendar": "Import from Calendar",
+  "@importFromCalendar": {
+    "description": "Choice in Import: read yearly events from the phone's calendars."
+  },
+  "importFromFile": "Import a file",
+  "@importFromFile": {
+    "description": "Choice in Import: pick a Datebook, vCard, iCalendar or CSV file."
+  },
+  "importTitleContacts": "From Contacts",
+  "@importTitleContacts": {
+    "description": "Title of the import preview when the cards come from Contacts."
+  },
+  "importTitleCalendar": "From Calendar",
+  "@importTitleCalendar": {
+    "description": "Title of the import preview when the cards come from Calendar."
+  },
+  "importTitleFile": "From a file",
+  "@importTitleFile": {
+    "description": "Title of the import preview when the cards come from a file."
+  },
+  "importSelected": "{selected} of {total} selected",
+  "@importSelected": {
+    "description": "The import preview's count of ticked cards.",
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importAdd": "{count, plural, =0{Add} =1{Add 1 card} other{Add {count} cards}}",
+  "@importAdd": {
+    "description": "The import preview's button that saves the ticked cards.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "@selectAll": {
+    "description": "Ticks every card in the import preview."
+  },
+  "selectNone": "Select none",
+  "@selectNone": {
+    "description": "Unticks every card in the import preview."
+  },
+  "importSkipped": "{count, plural, =1{1 entry couldn't be read} other{{count} entries couldn't be read}}",
+  "@importSkipped": {
+    "description": "Under the import preview: entries left out, such as a date that doesn't exist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDuplicate": "Already in Datebook",
+  "@importDuplicate": {
+    "description": "On a preview card that looks like one already kept; it starts unticked."
+  },
+  "importUpdates": "Updates a card",
+  "@importUpdates": {
+    "description": "On a preview card from a Datebook file that replaces a card already kept."
+  },
+  "importEmptyFile": "No birthdays, anniversaries or yearly dates in this file.",
+  "@importEmptyFile": {
+    "description": "The import preview when a file holds nothing to import."
+  },
+  "importUnreadable": "This file couldn't be read. Datebook reads Datebook, vCard, iCalendar and CSV files.",
+  "@importUnreadable": {
+    "description": "When a picked file isn't a format Datebook reads."
+  },
+  "importNewer": "This file is from a newer version of Datebook. Update Datebook to open it.",
+  "@importNewer": {
+    "description": "When a Datebook file needs a newer app."
+  },
+  "importNewerVersion": "This file is from Datebook {version}. Update Datebook to open it.",
+  "@importNewerVersion": {
+    "description": "When a Datebook file needs a newer app and says which version wrote it.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailed": "Couldn't add the cards. Try again.",
+  "@importFailed": {
+    "description": "When saving imported cards fails."
+  },
+  "importTileLabel": "{names}, {meaning}, {date}",
+  "@importTileLabel": {
+    "description": "What a screen reader says for a card in the import preview.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "meaning": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -272,7 +272,7 @@ void main() {
     await pumpSettings(tester);
 
     expect(find.byType(SwitchRow), findsOneWidget);
-    expect(find.byType(NavRow), findsNWidgets(4));
+    expect(find.byType(NavRow), findsNWidgets(5));
     for (final word in ['Theme', 'Appearance', 'Language', 'days before']) {
       expect(find.textContaining(word), findsNothing);
     }

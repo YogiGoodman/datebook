@@ -1,6 +1,6 @@
 # 012. Import
 
-**Status:** Planned · **Milestone:** M5 · **Depends on:** 003, 004, 006
+**Status:** In progress (files done; opening from outside, Contacts, Calendar, Call and Message next) · **Milestone:** M5 · **Depends on:** 003, 004, 006
 
 Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCard, iCalendar and CSV files. Every source opens as a preview where cards can be picked or left out ([v1 plan](../../docs/reference/v1-architecture-plan.md#import-and-export), [journey 1](../../docs/reference/ux-decision-log.md#journeys), [date and time guide](../../docs/guides/date-and-time.md#import-and-export-formats)).
 
@@ -30,7 +30,7 @@ Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCa
 
 **Acceptance scenarios**
 
-1. **Given** Import from Calendar and permission, **when** the preview opens, **then** it lists yearly recurring all-day events from the calendars the person picks, each as an "other" date with the event title as its label.
+1. **Given** Import from Calendar and permission, **when** the preview opens, **then** it lists yearly recurring all-day events from the calendars the person picks, each as one card: a title such as "Mum's birthday" or "Sam & Leah's anniversary" becomes that birthday or anniversary, and any other title an "other" date named and labelled by it (the owner's choice on 16 December 2026).
 
 ### Story 4: Call or message on the day (P2)
 

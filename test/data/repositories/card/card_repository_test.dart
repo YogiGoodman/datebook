@@ -48,6 +48,54 @@ void main() {
         expect((await cards.watchCounts().first).people, 1);
       });
 
+      test('importCards writes everything in one transaction', () async {
+        final sam = aPerson(id: 'p-sam', name: 'Sam');
+        final leah = aPerson(id: 'p-leah', name: 'Leah');
+        final anniversary = OccasionCard(
+          occasion: anOccasion(id: 'o-a', kind: OccasionKind.anniversary),
+          people: [sam, leah],
+        );
+        final birthday = OccasionCard(
+          occasion: anOccasion(id: 'o-b', month: 2, day: 29, year: null),
+          people: [sam],
+        );
+        final family = aCircle(id: 'c-family', name: 'Family');
+
+        expect(
+          await cards.importCards(
+            [anniversary, birthday],
+            circles: [
+              (circle: family, memberIds: ['p-sam']),
+            ],
+          ),
+          isA<Ok<void>>(),
+        );
+
+        expect(
+          await cards.loadCards(),
+          unorderedEquals([anniversary, birthday]),
+        );
+        expect(await repos.circles.watchCircles().first, [family]);
+        expect(await repos.circles.watchMemberIds('c-family').first, ['p-sam']);
+      });
+
+      test('a .datebook import updates by id', () async {
+        final mum = aPerson(id: 'p-mum', name: 'Mum');
+        await cards.saveCard(anOccasion(id: 'o-mum', day: 1), [mum]);
+
+        await cards.importCards([
+          OccasionCard(
+            occasion: anOccasion(id: 'o-mum', day: 2),
+            people: [mum.copyWith(name: 'Mother')],
+          ),
+        ]);
+
+        final saved = await cards.loadCards();
+        expect(saved, hasLength(1));
+        expect(saved.single.occasion.day, 2);
+        expect(saved.single.people.single.name, 'Mother');
+      });
+
       test('S2.1 a shared anniversary is one card, Sam first', () async {
         final sam = aPerson(name: 'Sam');
         final leah = aPerson(name: 'Leah');

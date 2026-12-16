@@ -109,6 +109,9 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `BarSymbolButton`, `BackGestures` | A bar button that is a platform symbol on a 44pt container (Close, Back, Add people), and the iOS edge swipe and Android predictive back for routes that draw their own transition | D96, D97, D101 | 006, 010 |
 | `SearchOverlay`, `PullToSearch` | Search over Coming up: the pull that opens it, the field above the keyboard (a search field with ✕ on iOS, a Material search bar on Android), the results as list rows with a small face, and no match with Add a card | D102 | 011 |
 | `showMonthJump` | Jump to a month: the next 12 months in a three-column grid in a bottom sheet, with each month's number of dates, empty ones dimmed; a month's name shrinks rather than being cut | D102 | 011 |
+| `chooseImportSource` | Import's sources: an action sheet on iOS, a modal bottom sheet on Android; today only Import a file | D103 | 012 |
+| `ImportSheet` | The import preview: ✕, the source, Select all or none, the cards two to a row, left-out entries counted, a one-line message with Done for an unreadable, newer or empty file, and a bottom bar with the count and Add | D103 | 012 |
+| `PreviewTile` | A mini card in the preview: the card's colour, face, names, what it is, the date, an optional note, and a tick in the corner; reads as one checked or unchecked button | D103 | 012 |
 
 The card editor's own parts (`KindField`, `SecondPersonField`, `ColorSwatches`, `CircleField`, the date picker, the photo's action sheet (D86) and the notifications sheet) live in `lib/ui/card_editor/widgets/`, as only the editor uses them.
 

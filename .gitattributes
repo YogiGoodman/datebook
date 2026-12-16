@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# Import fixtures keep the line endings real exports have.
+test/fixtures/import/** -text

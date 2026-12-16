@@ -13,6 +13,9 @@ abstract interface class PhotoRepository {
   /// Picks and stores a photo; its file name, or Ok(null) when cancelled.
   Future<Result<String?>> choose({required double maxSize});
 
+  /// Stores a photo that came with an import; its file name.
+  Future<Result<String>> store(List<int> bytes);
+
   Future<void> delete(String fileName);
 }
 
@@ -35,6 +38,14 @@ final class PhotoRepositoryLocal implements PhotoRepository {
         await File(picked).copy(_join(folder.path, name));
         return name;
       });
+
+  @override
+  Future<Result<String>> store(List<int> bytes) => Result.guard(() async {
+    final folder = await Directory(await directory()).create();
+    final name = '${newId()}.jpg';
+    await File(_join(folder.path, name)).writeAsBytes(bytes);
+    return name;
+  });
 
   @override
   Future<void> delete(String fileName) async {

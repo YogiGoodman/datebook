@@ -1,10 +1,14 @@
 import 'package:datebook/domain/dates/date_validation.dart';
+import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/utils/result.dart';
 
 typedef LibraryCounts = ({int people, int occasions, int circles});
+
+/// A circle an import restores, with the people to add to it.
+typedef CircleImport = ({Circle circle, List<String> memberIds});
 
 /// The [Err] from [CardRepository.saveCard] for a date that fails
 /// `validateYearlyDate`.
@@ -31,6 +35,14 @@ abstract interface class CardRepository {
     Occasion occasion,
     List<Person> people, {
     String? circleId,
+  });
+
+  /// Writes every card, overwriting any with the same occasion id, then
+  /// the [circles] and their members, in one transaction (spec 012 story
+  /// 1.3). The caller has validated the dates.
+  Future<Result<void>> importCards(
+    List<OccasionCard> cards, {
+    List<CircleImport> circles = const [],
   });
 
   Future<Result<void>> savePerson(Person person);

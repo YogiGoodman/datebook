@@ -29,10 +29,14 @@ import 'package:material_ui/material_ui.dart';
 /// Home: every date in the next twelve months as a stack of cards (spec
 /// 005), and the circles beside it (spec 010).
 class ComingUpScreen extends ConsumerStatefulWidget {
-  const ComingUpScreen({super.key, this.focus});
+  const ComingUpScreen({super.key, this.focus, this.imported = false});
 
   /// The card a reminder opened the app on (story 5).
   final ComingUpFocus? focus;
+
+  /// Arrived from an import, which may be followed by the notifications
+  /// explanation once (spec 012 story 1.3).
+  final bool imported;
 
   @override
   ConsumerState<ComingUpScreen> createState() => _ComingUpScreenState();
@@ -58,7 +62,13 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.imported) _explainAfterImport();
   }
+
+  void _explainAfterImport() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(explainNotificationsIfDue(context, ref));
+      });
 
   @override
   void dispose() {
@@ -71,6 +81,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   @override
   void didUpdateWidget(ComingUpScreen old) {
     super.didUpdateWidget(old);
+    if (widget.imported && widget.focus != old.focus) _explainAfterImport();
     final state = ref.read(comingUpViewModelProvider).value;
     final controller = _controller;
     if (widget.focus != old.focus && state != null && controller != null) {

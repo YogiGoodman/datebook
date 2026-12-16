@@ -7,6 +7,8 @@ import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
 import 'package:datebook/ui/circles/widgets/circle_transition.dart';
 import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
 import 'package:datebook/ui/core/ui/sheet_transition.dart';
+import 'package:datebook/ui/import/view_models/import_view_model.dart';
+import 'package:datebook/ui/import/widgets/import_sheet.dart';
 import 'package:datebook/ui/settings/widgets/settings_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +22,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.comingUp,
         builder: (context, state) => ComingUpScreen(
           focus: ComingUpFocus.parse(state.uri.queryParameters),
+          imported: state.uri.queryParameters['from'] == 'import',
+        ),
+      ),
+      GoRoute(
+        path: Routes.importPreview,
+        pageBuilder: (context, state) => sheetPage(
+          context,
+          key: state.pageKey,
+          child: ImportSheet(request: state.extra! as ImportRequest),
         ),
       ),
       GoRoute(

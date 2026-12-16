@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+X-WR-CALNAME:Family
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20160229
+DTEND;VALUE=DATE:20160301
+RRULE:FREQ=YEARLY
+UID:g1@google.com
+SUMMARY:Lily’s leap birthday party with a very long summary line that Google folds a
+ t seventy-five octets
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270310
+RRULE:FREQ=YEARLY;INTERVAL=2
+UID:g2@google.com
+SUMMARY:Every other year
+END:VEVENT
+END:VCALENDAR

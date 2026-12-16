@@ -121,7 +121,19 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N" with "Jump to a month", and a result reads its card.
 7. With Reduce Motion on, the jump lands at once.
 
-## 8. Keyboard, large text and appearance (all screens)
+## 8. Import (spec 012)
+
+Put a vCard from Contacts (share a contact as a card), a `.ics` export from Google Calendar and a CSV saved from Numbers or Excel where the phone can reach them (Files on iPhone, Downloads on Android). Have one person already in Datebook who is also in a file.
+
+1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with **Import a file** and Cancel.
+2. Tap **Import a file** and pick the vCard. The preview rises with ✕ and "From a file": the cards two to a row in their colours, each with a tick, and "N of N selected" with **Add N cards** at the bottom. Contacts saved without a year show no year.
+3. Pick the CSV: the person already in Datebook is unticked with "Already in Datebook". Tap a card: its tick goes and comes back, with a light tap each time. **Select none** dims Add; **Select all** ticks every card.
+4. Tap **Add**: you feel the save tap, the sheet closes and Coming up is on the soonest imported card. The first time, the notifications explanation follows.
+5. Pick the `.ics`: its yearly all-day events are there, "Mum's birthday" as Mum's birthday, and the line under the cards counts the events that aren't yearly.
+6. Pick a photo or a PDF: "This file couldn't be read…" with Done. Cancel the picker: Settings stays as it was.
+7. With VoiceOver or TalkBack, a preview card reads its names, what it is and the date, and whether it is ticked.
+
+## 9. Keyboard, large text and appearance (all screens)
 
 Keyboard: edit a card and tap **Name**. The keyboard rises over the sheet without the layout jumping, and you can scroll to every field above it (D31).
 
@@ -156,7 +168,7 @@ Reduce Motion: iOS Settings > Accessibility > Motion > Reduce Motion; Android Se
 
 Screen reader: on a phone, turn on VoiceOver (iOS) or TalkBack (Android). Swipe through the editor: every field has a name; the photo reads "Choose a photo, button"; a dimmed Save reads as dimmed. On the simulator, Xcode > Open Developer Tool > Accessibility Inspector shows the same labels.
 
-## 9. Smoothness (spec 005, SC-003)
+## 10. Smoothness (spec 005, SC-003)
 
 Profile builds run only on a physical phone, not a simulator:
 

@@ -113,7 +113,7 @@ Schema version 1 is the first release. No migration code exists until version 2.
 The export format is a public contract, treated like an API (C3).
 
 - A `.datebook` file is a zip containing `datebook.json` and a `photos/` folder.
-- Writers always write the newest `formatVersion`. Readers accept every version up to their own, keep fields they don't know, and refuse a newer major version with a message that names the app version needed.
+- Writers always write the newest `formatVersion`. Readers accept every version up to their own, accept fields they don't know (passing over them rather than refusing the file), and refuse a newer major version with a message that names the app version needed.
 - Changes are additive only. A field is never renamed, re-typed or removed.
 
 `formatVersion` 1 (the first release):

@@ -40,6 +40,10 @@ abstract final class AppSizes {
   static const int monthColumns = 3;
   static const int monthsShown = 12;
 
+  /// The import preview: two columns of mini cards (spec 012).
+  static const int previewColumns = 2;
+  static const double previewSphere = 48;
+
   /// The people picker's grid: tile width, sphere and tick (D50).
   static const double pickerTile = 96;
   static const double pickerSphere = 64;

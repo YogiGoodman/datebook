@@ -39,9 +39,15 @@ abstract final class Routes {
   static String card(String occasionId) =>
       '/card/${Uri.encodeComponent(occasionId)}';
 
-  /// Coming up with [occasionId] in front.
-  static String comingUpAt(String occasionId) =>
-      Uri(path: comingUp, queryParameters: {'card': occasionId}).toString();
+  /// Coming up with [occasionId] in front; [imported] cards may be followed
+  /// by the notifications explanation (spec 012 story 1.3).
+  static String comingUpAt(String occasionId, {bool imported = false}) => Uri(
+    path: comingUp,
+    queryParameters: {'card': occasionId, if (imported) 'from': 'import'},
+  ).toString();
+
+  /// The import preview, with its `ImportRequest` as the route's extra.
+  static const importPreview = '/import';
 }
 
 /// Which card Coming up opens on, from a reminder's route (spec 005 story 5).

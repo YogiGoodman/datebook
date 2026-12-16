@@ -9,6 +9,7 @@ import 'package:datebook/data/repositories/photos/photo_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
 import 'package:datebook/data/services/app_info/app_info_service.dart';
+import 'package:datebook/data/services/files/file_pick_service.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
 import 'package:datebook/data/services/photos/photo_picker.dart';
@@ -155,6 +156,10 @@ final reminderSettingsProvider = StreamProvider(
 
 final appInfoServiceProvider = Provider<AppInfoService>(
   (ref) => const AppInfoServiceLocal(),
+);
+
+final filePickServiceProvider = Provider<FilePickService>(
+  (ref) => const FilePickServiceLocal(),
 );
 
 /// Read once: the version can't change while the app runs.
