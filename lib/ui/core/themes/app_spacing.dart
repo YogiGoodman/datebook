@@ -44,11 +44,10 @@ abstract final class AppSizes {
   static const double pullToSearch = 64;
   static const double resultSphere = 40;
 
-  /// A face in All dates: the sphere, then a gap and a ring in the card's
-  /// colour, as in the approved mockup (spec 016, D115).
-  static const double allDatesFace = 44;
-  static const double allDatesGap = 2;
-  static const double allDatesRing = 3;
+  /// All dates as stacks (spec 016, D115): each card's face, and how much of
+  /// a card shows above the next one at 100% text.
+  static const double allDatesSphere = 36;
+  static const double allDatesPeek = 64;
 
   /// From iOS's first accessibility text size (28pt over 17pt) the
   /// countdown moves under the line, so the names keep the row's width.

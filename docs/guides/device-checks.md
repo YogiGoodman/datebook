@@ -134,11 +134,11 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 Have cards in at least three months, a couple's anniversary, and one date today or tomorrow.
 
 1. On Coming up, the calendar button sits between the counter and the magnifying glass. With no cards it isn't there. On Circles it isn't there.
-2. Tap it: All dates rises as Settings does, with ✕ and "All dates". The months run from this one, each under a small heading ("JANUARY 2027" on iPhone, "January 2027" on Android), months with no dates left out.
-3. Under the title, "N dates in the next 12 months". Each row: the card's face with a thin gap and a ring of the card's colour (a couple's both initials on one face), the names in bold, "Turns 61 · 12 Jan · Tue" or "Birthday", "Anniversary", "In memory" or the label, and the countdown in a capsule of the card's colour: "Today", "Tomorrow", "8 days". Check the colours in light and dark.
-4. Tap a row far down: All dates closes and that card is in front. Open it again and close with ✕, and on Android with back: the stack is where it was.
-5. With VoiceOver or TalkBack, a row reads as one sentence, "Mum, Turns 61, Tuesday 12 January, In 8 days", as a button, and each month heading is a heading.
-6. At the largest text size the line under the name wraps and the capsule moves under it; nothing is cut.
+2. Tap it: All dates rises as Settings does, with ✕ and "All dates". The months run from this one, each under its name in large type ("January"; with the year once it turns) and "N dates" on the right; months with no dates are left out.
+3. Each month's cards lie in a stack in their own colours, each overlapping the one before. Every card shows its face, the names, "Turns 61 · 12 Jan" (or "Birthday", "Anniversary", "In memory" or the label) and "In 8 days", "Tomorrow" or "Today". The month's last card shows whole with its date tile, what it means and the weekday. A couple shows one face with both initials. Check the colours in light and dark.
+4. Tap a card far down: All dates closes and that card is in front. Open it again and close with ✕, and on Android with back: the stack is where it was.
+5. With VoiceOver or TalkBack, a card reads as one sentence, "Mum, Turns 61, Tuesday 12 January, In 8 days", as a button, and each month heading is a heading.
+6. At the largest text size the countdown moves under the name; nothing is cut or hidden under the next card.
 7. With 200 cards, All dates opens and scrolls without a stutter.
 
 ## 8. Import (spec 012)

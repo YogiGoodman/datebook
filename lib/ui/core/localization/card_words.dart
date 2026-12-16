@@ -15,7 +15,7 @@ final class CardWords {
       _fullDate = DateFormat.MMMMEEEEd(dateLocale),
       _monthDay = DateFormat.MMMMd(dateLocale),
       _shortMonthDay = DateFormat.MMMd(dateLocale),
-      _shortWeekday = DateFormat.E(dateLocale),
+      _monthName = DateFormat.MMMM(dateLocale),
       dayFirst = _dayBeforeMonth(DateFormat.yMd(dateLocale).pattern ?? ''),
       _yearMonth = DateFormat.yMMMM(dateLocale),
       _yearMonthDay = DateFormat.yMMMMd(dateLocale);
@@ -34,7 +34,7 @@ final class CardWords {
   final DateFormat _fullDate;
   final DateFormat _monthDay;
   final DateFormat _shortMonthDay;
-  final DateFormat _shortWeekday;
+  final DateFormat _monthName;
 
   /// Whether the region writes the day before the month, for reading
   /// numeric dates in CSV files (spec 012).
@@ -84,21 +84,17 @@ final class CardWords {
     _monthDay.format(_utc(card.on)),
   );
 
-  /// "Turns 61 · 12 Jan · Tue", under a name in All dates (spec 016).
+  /// "Turns 61 · 12 Jan", under a name in All dates (spec 016).
   String allDatesLine(CardView card) {
-    final when = _strings.allDatesWhen(
-      _shortMonthDay.format(_utc(card.on)),
-      _shortWeekday.format(_utc(card.on)),
-    );
+    final when = _shortMonthDay.format(_utc(card.on));
     final meaning = this.meaning(card);
     return meaning.isEmpty ? when : _strings.allDatesLine(meaning, when);
   }
 
-  /// "Today", "Tomorrow" or "8 days", in All dates' capsule (spec 016).
-  String shortCountdown(int daysAway) =>
-      daysAway < 2 ? countdown(daysAway) : _strings.allDatesDays(daysAway);
+  /// "January", a month's heading in All dates in the current year.
+  String monthName(LocalDate first) => _monthName.format(_utc(first));
 
-  /// "January 2028", a month's heading in All dates (spec 016).
+  /// "January 2028", a month's heading in All dates in another year.
   String yearMonth(LocalDate first) => _yearMonth.format(_utc(first));
 
   /// Null when the card's people are in no circle (D61).

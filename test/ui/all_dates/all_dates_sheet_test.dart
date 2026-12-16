@@ -21,19 +21,31 @@ void main() {
         await pumpHome(tester, tenCards(), platform: platform);
         await _open(tester);
         expect(find.text('All dates'), findsOneWidget);
-        expect(find.text('10 dates in the next 12 months'), findsOneWidget);
-        expect(find.text(ios ? 'JANUARY 2027' : 'January 2027'), findsOne);
-        expect(find.text(ios ? 'FEBRUARY 2027' : 'February 2027'), findsOne);
+        expect(find.text('January'), findsOne);
+        expect(find.text('February'), findsOne);
+        expect(find.text('1 date'), findsWidgets);
       });
 
-      testWidgets('S1.3 a row shows the line and the countdown', (
+      testWidgets('S1.3 a month stacks its cards; the last shows its date', (
         tester,
       ) async {
-        await pumpHome(tester, tenCards(), platform: platform);
+        final library = FakeLibrary();
+        addCard(library, 'Ann', month: 1, day: 5);
+        addCard(library, 'Ben', month: 1, day: 9);
+        await pumpHome(tester, library, platform: platform);
         await _open(tester);
+        expect(find.text('2 dates'), findsOneWidget);
         expect(find.text('Ann'), findsOneWidget);
-        expect(find.text('Birthday · Jan 5 · Tue'), findsOneWidget);
-        expect(find.text('4 days'), findsOneWidget);
+        expect(find.text('Birthday · Jan 5'), findsOneWidget);
+        expect(find.text('In 4 days'), findsOneWidget);
+        // Ben is last, so his card is whole: the tile, the kind, the weekday.
+        expect(find.text('Birthday · Jan 9'), findsNothing);
+        expect(find.text('JAN'), findsWidgets);
+        expect(find.text('Saturday'), findsWidgets);
+        expect(
+          tester.getTopLeft(find.text('Ben')).dy,
+          greaterThan(tester.getTopLeft(find.text('Ann')).dy),
+        );
       });
 
       testWidgets('S1.4 today says Today, tomorrow Tomorrow', (tester) async {
@@ -51,9 +63,10 @@ void main() {
       ) async {
         final library = FakeLibrary();
         addCard(library, 'Leap', month: 2, day: 29);
+        addCard(library, 'Zed', month: 2, day: 28);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        expect(find.text('Birthday · Feb 28 · Sun'), findsOneWidget);
+        expect(find.text('Birthday · Feb 28'), findsOneWidget);
       });
 
       testWidgets('a couple shows both names', (tester) async {
@@ -71,7 +84,7 @@ void main() {
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
         expect(find.text('Sam & Leah'), findsOneWidget);
-        expect(find.text('Anniversary · Mar 4 · Thu'), findsOneWidget);
+        expect(find.text('SL'), findsWidgets);
       });
 
       testWidgets('no cards, no calendar button', (tester) async {
@@ -92,7 +105,7 @@ void main() {
           isSemantics(isButton: true, hasTapAction: true),
         );
         expect(
-          tester.getSemantics(find.text(ios ? 'JANUARY 2027' : 'January 2027')),
+          tester.getSemantics(find.text('January')),
           isSemantics(isHeader: true),
         );
         semantics.dispose();

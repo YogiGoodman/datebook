@@ -38,17 +38,17 @@ From the year, the person taps someone and lands on their card.
 
 - No cards: the calendar button is hidden, as Search is, because the welcome card is the only thing to see.
 - A person with two dates (a birthday and an "other" day) has two rows, each labelled, as on their cards (D70).
-- A couple's row shows their card's face, both initials on one sphere, and both names, as in the approved mockup (owner's third review).
+- A couple's card shows their card's face, both initials on one sphere, and both names (owner's third review).
 - 29 February in a common year shows on 28 February, as everywhere (C4).
-- Large text: the line under the name wraps. From the first accessibility size the countdown capsule moves under the line, so the names keep the row's width.
+- Large text: from the first accessibility size the countdown moves under the name (owner's third review).
 - A date today shows "Today" and sits first.
 
 ## Requirements
 
 - **FR-001**: Coming up's bottom bar MUST have a calendar button between the counter and Search: the SF Symbol `calendar` on iOS and Material's `calendar_month` on Android, labelled "All dates" for screen readers and as its tooltip (source: owner, 16 December 2026; [HIG Toolbars: "Prefer simple, recognizable symbols"](https://developer.apple.com/design/human-interface-guidelines/toolbars)).
 - **FR-002**: All dates MUST show the same dates as Coming up, in the same order, grouped by calendar month; no new table or query (C1).
-- **FR-003**: The rows MUST use the grouped list style: a section header per month and the month's rows in one inset group (source: [HIG Lists and tables: "Prefer displaying text in a list or table", the grouped style "uses headers… to separate groups"](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables); [M3 lists](https://m3.material.io/components/lists/guidelines)).
-- **FR-004**: The card's colour MUST mark the person (the ring and the countdown capsule), not fill the row (D115).
+- **FR-003**: Each month MUST show its name as a heading with its number of dates, over its cards as a stack, each overlapping the one before, the last whole (owner's third review, amending the grouped list; [HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) for headings that separate groups, D40 for the stack).
+- **FR-004**: Each card MUST be filled with its own colour and ink, as on Coming up (D04, D115).
 - **FR-005**: Each row MUST read as one element: "Mum, turns 61, Tuesday 12 January, in 8 days", with a button trait; each month heading MUST be a header (WCAG 1.3.1).
 - **FR-006**: Every colour, size and string MUST come from the tokens and the ARB file (C7, C9).
 
@@ -73,10 +73,11 @@ From the year, the person taps someone and lands on their card.
 
 ## Decided at the owner's third review of 16 December 2026
 
-On a phone the first build looked cramped next to the approved mockup (all-dates-grouped.png), so it now follows the mockup closely:
+On a phone the grouped list looked plain, and the owner chose the stacks design instead (all-dates-stacks.png, 16 December 2026). It amends stories 1.2 and 1.3, FR-003 and FR-004:
 
-- Under the title, one line says how many dates the list holds: "22 dates in the next 12 months".
-- Rows have the mockup's height: 12pt above and below, a 44pt face with a 2pt gap and a 3pt ring in the card's colour, the names in semibold and the line under them.
-- A couple shows one face with both initials, as on their card, not two small overlapping faces that crowded the row.
+- Each month has its name as a large heading ("January"; "January 2028" once the year turns) with how many dates it holds ("5 dates") on the right.
+- Its cards lie in a stack in their own colours, each overlapping the one before, as the cards inside a circle do (D40). Every card shows its face, the names, what and when ("Turns 61 · 12 Jan") and the countdown ("In 8 days"). The month's last card shows whole: its date tile, what it means and the weekday.
+- A couple shows one face with both initials, as on their card.
+- At the first accessibility text size the countdown moves under the name and the line under it goes, so a card keeps to one face's height.
 - [NEEDS CLARIFICATION: the owner found the calendar symbol unclear ("looks like you can modify the date"). Asked on 16 December 2026 where All dates should live: a third view in the top switch (recommended), the words "All dates" in the bottom bar, or a clearer symbol. FR-001 changes with the answer.]
 

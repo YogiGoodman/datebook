@@ -5,10 +5,12 @@ import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/all_dates/view_models/all_dates_view_model.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +53,8 @@ class AllDatesSheet extends ConsumerWidget {
   }
 }
 
-/// How many dates, then each month's heading over its rows in one group.
+/// Each month's name and count over its cards as a stack: every card shows
+/// its face, name and countdown, and the last shows whole with its date.
 class AllDatesList extends StatelessWidget {
   const AllDatesList({required this.sections, required this.onPick, super.key});
 
@@ -62,53 +65,97 @@ class AllDatesList extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final words = CardWords.of(context);
-    final apple = Theme.of(context).platform == TargetPlatform.iOS;
-    final count = sections.fold(0, (sum, s) => sum + s.cards.length);
+    final theme = Theme.of(context);
+    final firstYear = sections.isEmpty ? 0 : sections.first.month.year;
     return ListView.builder(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.m,
-        0,
+        AppSpacing.s,
         AppSpacing.m,
         AppSpacing.l + MediaQuery.paddingOf(context).bottom,
       ),
-      itemCount: sections.length + 1,
+      itemCount: sections.length,
       itemBuilder: (context, i) {
-        if (i == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.l),
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: apple ? AppSpacing.m + AppSpacing.xs : AppSpacing.m,
-              ),
-              child: Text(
-                strings.allDatesCount(count),
-                style: Theme.of(context).textTheme.bodyMedium!
-                    .copyWith(color: FormColors.secondary(context)),
-              ),
-            ),
-          );
-        }
-        final (:month, :cards) = sections[i - 1];
-        final heading = words.yearMonth(month);
+        final (:month, :cards) = sections[i];
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.l),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s),
-                child: GroupHeader(apple ? heading.toUpperCase() : heading),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s,
+                  vertical: AppSpacing.s,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          month.year == firstYear
+                              ? words.monthName(month)
+                              : words.yearMonth(month),
+                          style: AppText.of(context).screenTitle,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      strings.allDatesMonthCount(cards.length),
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: FormColors.secondary(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              FieldGroup(
-                children: [
-                  for (final card in cards)
-                    _DateRow(card: card, onTap: () => onPick(card)),
-                ],
-              ),
+              _Stack(cards: cards, onPick: onPick),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// A month's cards, each overlapping the one before; later cards lie on top.
+class _Stack extends StatelessWidget {
+  const _Stack({required this.cards, required this.onPick});
+
+  final List<CardView> cards;
+  final ValueChanged<CardView> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    const padding = AppSpacing.s + AppSpacing.xs;
+    final peek =
+        2 * padding + scaler.scale(AppSizes.allDatesPeek - 2 * padding);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, card) in cards.indexed)
+          if (i == cards.length - 1)
+            _StackCard(card: card, whole: true, onTap: () => onPick(card))
+          else
+            SizedBox(
+              height: peek,
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                maxHeight: peek + AppRadii.sheet.y,
+                child: SizedBox(
+                  height: peek + AppRadii.sheet.y,
+                  child: _StackCard(
+                    card: card,
+                    whole: false,
+                    onTap: () => onPick(card),
+                  ),
+                ),
+              ),
+            ),
+      ],
     );
   }
 }
@@ -155,19 +202,24 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The face, the names, what the date means and when, and how far away it
-/// is in a capsule of the card's colour (story 1.3).
-class _DateRow extends StatefulWidget {
-  const _DateRow({required this.card, required this.onTap});
+/// One card in a stack: the face, the names, what and when, and how far
+/// away; the last card adds its date tile, what it means and the weekday.
+class _StackCard extends StatefulWidget {
+  const _StackCard({
+    required this.card,
+    required this.whole,
+    required this.onTap,
+  });
 
   final CardView card;
+  final bool whole;
   final VoidCallback onTap;
 
   @override
-  State<_DateRow> createState() => _DateRowState();
+  State<_StackCard> createState() => _StackCardState();
 }
 
-class _DateRowState extends State<_DateRow> {
+class _StackCardState extends State<_StackCard> {
   var _pressed = false;
 
   @override
@@ -175,44 +227,103 @@ class _DateRowState extends State<_DateRow> {
     final card = widget.card;
     final words = CardWords.of(context);
     final theme = Theme.of(context);
-    final apple = theme.platform == TargetPlatform.iOS;
+    final brightness = theme.brightness;
+    final palette = CardPalette.of(card.color);
+    final fill = palette.fill(brightness);
+    final ink = palette.ink(brightness);
+    final secondary = ink.withValues(alpha: AppColors.secondaryInkAlpha);
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppSizes.allDatesStackScale;
-    final lines = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs / 2,
+    final countdown = Text(
+      words.countdown(card.daysAway),
+      style: theme.textTheme.labelLarge!.copyWith(
+        color: ink,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final header = Row(
+      spacing: AppSpacing.m,
       children: [
-        Text(
-          words.names(card),
-          style: theme.textTheme.bodyLarge!.copyWith(
-            fontWeight: FontWeight.w600,
+        FaceSphere(
+          initials: CardWords.initials(card.names),
+          photo: card.photo,
+          colors: palette.sphere(brightness),
+          size: AppSizes.allDatesSphere,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                words.names(card),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (stacked)
+                countdown
+              else if (!widget.whole)
+                Text(
+                  words.allDatesLine(card),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium!.copyWith(color: secondary),
+                ),
+            ],
           ),
         ),
-        Text(
-          words.allDatesLine(card),
-          style: theme.textTheme.bodyMedium!.copyWith(
-            color: FormColors.secondary(context),
-          ),
-        ),
-        if (stacked)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: _Countdown(card: card),
-          ),
+        if (!stacked) countdown,
       ],
     );
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.m,
-        vertical: AppSpacing.s + AppSpacing.xs,
-      ),
-      child: Row(
+    final body = Padding(
+      padding: const EdgeInsets.all(AppSpacing.s + AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.m,
         children: [
-          _Face(card: card),
-          Expanded(child: lines),
-          if (!stacked) _Countdown(card: card),
+          header,
+          if (widget.whole)
+            Row(
+              spacing: AppSpacing.m,
+              children: [
+                DateTile(
+                  month: words.tileMonth(card.on),
+                  day: words.tileDay(card.on),
+                  fill: Color.lerp(
+                    fill,
+                    theme.scaffoldBackgroundColor,
+                    AppDepth.tile,
+                  )!,
+                  ink: ink,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        words.meaning(card),
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        words.detail(card),
+                        style: theme.textTheme.bodyMedium!.copyWith(
+                          color: secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -222,82 +333,22 @@ class _DateRowState extends State<_DateRow> {
       label: words.sentence(card),
       onTap: widget.onTap,
       excludeSemantics: true,
-      child: apple
-          ? GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (_) => setState(() => _pressed = true),
-              onTapUp: (_) => setState(() => _pressed = false),
-              onTapCancel: () => setState(() => _pressed = false),
-              onTap: widget.onTap,
-              child: ColoredBox(
-                color: _pressed
-                    ? CupertinoColors.systemGrey4.resolveFrom(context)
-                    : Colors.transparent,
-                child: row,
-              ),
-            )
-          : InkWell(onTap: widget.onTap, child: row),
-    );
-  }
-}
-
-/// The card's own face, with a gap and a ring in the card's colour (D115).
-class _Face extends StatelessWidget {
-  const _Face({required this.card});
-
-  final CardView card;
-
-  @override
-  Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final palette = CardPalette.of(card.color);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: palette.fill(brightness),
-          width: AppSizes.allDatesRing,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(
-          AppSizes.allDatesRing + AppSizes.allDatesGap,
-        ),
-        child: FaceSphere(
-          initials: CardWords.initials(card.names),
-          photo: card.photo,
-          colors: palette.sphere(brightness),
-          size: AppSizes.allDatesFace,
-        ),
-      ),
-    );
-  }
-}
-
-class _Countdown extends StatelessWidget {
-  const _Countdown({required this.card});
-
-  final CardView card;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final palette = CardPalette.of(card.color);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: palette.fill(theme.brightness),
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.s + AppSpacing.xs,
-          vertical: AppSpacing.xs + AppSpacing.xs / 2,
-        ),
-        child: Text(
-          CardWords.of(context).shortCountdown(card.daysAway),
-          style: theme.textTheme.labelLarge!.copyWith(
-            color: palette.ink(theme.brightness),
-            fontWeight: FontWeight.w600,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _pressed ? AppMotion.pressedScale : 1,
+          duration: AppMotion.press,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: const BorderRadius.all(AppRadii.sheet),
+              boxShadow: AppShadows.card,
+            ),
+            child: body,
           ),
         ),
       ),

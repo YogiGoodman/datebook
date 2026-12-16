@@ -4,6 +4,8 @@
 
 ## Approach
 
+The owner's third review replaced the grouped list below with month stacks; see the spec's section for it. `AllDatesList` builds each month as a `Column` whose cards show a 64pt peek (scaled with the text) through an `OverflowBox`, later cards lying on top, the last whole.
+
 All dates is a view over the cards Coming up already holds. It adds no data, no query and no package. It is a sheet with one grouped, scrolling list, and a tap leads back to the stack with the same move search uses.
 
 - **The button** (FR-001) goes into `BottomBar` as `onAllDates`, between the counter and Search: `CupertinoIcons.calendar` on iOS and `Icons.calendar_month_outlined` on Android, tooltip "All dates". It hides with no cards, as Search does.

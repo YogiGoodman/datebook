@@ -132,7 +132,7 @@ v1 ships in English and must be ready for every other language from day one (C9)
 | Month name (digest title) | `DateFormat.MMMM(locale)` | December | December |
 | Short weekday | `DateFormat.E(locale)` | Thu | Thu |
 | Short day and month (All dates) | `DateFormat.MMMd(locale)` | 10 Dec | Dec 10 |
-| Month heading (All dates) | `DateFormat.yMMMM(locale)` | December 2026 | December 2026 |
+| Month heading (All dates) | `DateFormat.MMMM(locale)`, or `yMMMM` once the year turns | December, January 2028 | December, January 2028 |
 | Digest time on screen | `MaterialLocalizations.formatTimeOfDay` with `MediaQuery.alwaysUse24HourFormatOf` | 09:00 | 9:00 AM |
 | Counts and ages | ICU plural in the ARB message | 1 year, 10 years | same |
 
