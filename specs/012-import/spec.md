@@ -50,3 +50,9 @@ Moved here from spec 006, because the phone number comes from the contact a card
 - **FR-003**: Packages for Contacts, Calendar and file picking MUST each get a decision entry, and each MUST sit behind a service.
 - **FR-004**: The Datebook file type MUST be registered (iOS UTType, Android intent filter) so `.datebook` files open in the app.
 - **FR-005**: The phone number MUST come from the person's linked contact at the moment of use and never be stored [NEEDS CLARIFICATION: or stored on import from Contacts? Storing it adds a column and a privacy surface; reading live needs Contacts permission on the day]. Either way the person needs a contact link, a new column with a migration (C3).
+
+## Decided at the review of 16 December 2026
+
+The owner reviewed the built screens and approved all twelve recommendations on 16 December 2026, before more Import work.
+
+- **Say what can be imported (D103).** The Import choice says which files Datebook reads, in its message: "Datebook reads contact cards (vCard), calendar files (.ics), spreadsheets (CSV) and Datebook backups." On iOS it is the action sheet's message; on Android a line above the choices. From Contacts joins the choice first when its pull request lands.
