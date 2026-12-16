@@ -10,8 +10,8 @@ typedef AddChoice = ({String label, IconData icon, VoidCallback onPressed});
 /// Settings leading, the dots or counter centred, Add trailing (FR-005, D47).
 /// A null callback shows its button disabled until that screen's spec.
 /// With [addChoices], Add is a pull-down menu instead (spec 010). With
-/// [onSearch], Search sits before Add, and [onJump] opens the month jump
-/// from the counter (spec 011).
+/// [onAllDates] and [onSearch], the calendar button and Search sit before
+/// Add (specs 016 and 011).
 class BottomBar extends StatelessWidget {
   const BottomBar({
     required this.count,
@@ -22,7 +22,7 @@ class BottomBar extends StatelessWidget {
     this.onAdd,
     this.addChoices,
     this.onSearch,
-    this.onJump,
+    this.onAllDates,
     super.key,
   });
 
@@ -35,7 +35,7 @@ class BottomBar extends StatelessWidget {
   final VoidCallback? onAdd;
   final List<AddChoice>? addChoices;
   final VoidCallback? onSearch;
-  final VoidCallback? onJump;
+  final VoidCallback? onAllDates;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +95,18 @@ class BottomBar extends StatelessWidget {
                     index: index,
                     onPrevious: onPrevious,
                     onNext: onNext,
-                    onJump: onJump,
                   ),
           ),
+          if (onAllDates case final allDates?)
+            IconButton(
+              tooltip: strings.allDatesButton,
+              onPressed: allDates,
+              icon: Icon(
+                Theme.of(context).platform == TargetPlatform.iOS
+                    ? CupertinoIcons.calendar
+                    : Icons.calendar_month_outlined,
+              ),
+            ),
           if (onSearch case final search?)
             IconButton(
               tooltip: strings.searchButton,

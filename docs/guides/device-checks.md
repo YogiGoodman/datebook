@@ -125,9 +125,21 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 2. Type "zoe": Zoë's card is listed with its face, what it is, and "In N days · date". Type a few letters of a family name: everyone who has it is listed, soonest first. Tap one: search closes and that card is in front.
 3. Type a name no one has: "No results for “…”", "Check the spelling or try a new search." and **Add a card for “…”** as a tinted button (a tonal one on Android). Tap it: the editor opens with that name filled in.
 4. Open search with the magnifying glass in the bottom bar. Close it with ✕ on iPhone, and with the arrow or the back gesture on Android: the stack is where it was. On Circles there is no magnifying glass.
-5. Tap the "1 of N" counter: "Jump to a month" lists the next 12 months with how many dates each has; months with none are dimmed and do nothing. Tap a month: the stack goes to its first card, quickly even from far away.
-6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N" with "Jump to a month", and a result reads its card.
-7. With Reduce Motion on, the jump lands at once.
+5. Tap the "1 of N" counter: left of its middle goes back a card, right goes forward; it no longer opens a month list (spec 016).
+6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N", and a result reads its card.
+7. With Reduce Motion on, a pick from search lands at once.
+
+## 7a. All dates (spec 016)
+
+Have cards in at least three months, a couple's anniversary, and one date today or tomorrow.
+
+1. On Coming up, the calendar button sits between the counter and the magnifying glass. With no cards it isn't there. On Circles it isn't there.
+2. Tap it: All dates rises as Settings does, with ✕ and "All dates". The months run from this one, each under a small heading ("JANUARY 2027" on iPhone, "January 2027" on Android), months with no dates left out.
+3. Each row: the face in a ring of the card's colour (a couple's two faces overlapping), the names in bold, "Turns 61 · 12 Jan · Tue" or "Birthday", "Anniversary", "In memory" or the label, and the countdown in a capsule of the card's colour: "Today", "Tomorrow", "8 days". Check the colours in light and dark.
+4. Tap a row far down: All dates closes and that card is in front. Open it again and close with ✕, and on Android with back: the stack is where it was.
+5. With VoiceOver or TalkBack, a row reads as one sentence, "Mum, Turns 61, Tuesday 12 January, In 8 days", as a button, and each month heading is a heading.
+6. At the largest text size the line under the name wraps and the capsule moves under it; nothing is cut.
+7. With 200 cards, All dates opens and scrolls without a stutter.
 
 ## 8. Import (spec 012)
 

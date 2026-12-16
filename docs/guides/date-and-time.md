@@ -131,8 +131,9 @@ v1 ships in English and must be ready for every other language from day one (C9)
 | A full date | `DateFormat.yMMMMd(locale)` | 10 December 1966 | December 10, 1966 |
 | Month name (digest title) | `DateFormat.MMMM(locale)` | December | December |
 | Short weekday | `DateFormat.E(locale)` | Thu | Thu |
+| Short day and month (All dates) | `DateFormat.MMMd(locale)` | 10 Dec | Dec 10 |
+| Month heading (All dates) | `DateFormat.yMMMM(locale)` | December 2026 | December 2026 |
 | Digest time on screen | `MaterialLocalizations.formatTimeOfDay` with `MediaQuery.alwaysUse24HourFormatOf` | 09:00 | 9:00 AM |
-| First day of the week (month jump grid) | `MaterialLocalizations.firstDayOfWeekIndex` | Monday | Sunday |
 | Counts and ages | ICU plural in the ARB message | 1 year, 10 years | same |
 
 ### Words around dates

@@ -12,7 +12,7 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 - [x] T004 `moveDeck` springs at most the last eight cards; Reduce Motion jumps
 - [x] T005 Search: the pull, the Search button on Coming up, the field above the keyboard, results, closing (stories 1.1 and 1.2, FR-003)
 - [x] T006 No match with Add a card, the name carried into the editor (story 1.3)
-- [x] T007 [P] The month jump from the counter: the 12 months, dimmed when empty, and the move (story 2)
+- [x] T007 [P] The month jump from the counter: the 12 months, dimmed when empty, and the move (story 2; retired by spec 016)
 
 ## Polish
 

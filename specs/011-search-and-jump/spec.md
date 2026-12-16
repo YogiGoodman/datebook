@@ -16,6 +16,8 @@ Finding someone in a stack of a hundred cards without swiping through them all: 
 
 ### Story 2: Jump to a month (P1)
 
+**Retired by [016 All dates](../016-all-dates/spec.md)**: the owner chose on 16 December 2026 that All dates replaces it. All dates shows every month with its people and leads to their cards, so the counter is a position marker again.
+
 **Acceptance scenarios**
 
 1. **Given** the "3 of 48" counter, **when** tapped, **then** a month grid for the next 12 months opens, with months that have no dates dimmed, laid out from the locale's first day of the week where a calendar is shown.

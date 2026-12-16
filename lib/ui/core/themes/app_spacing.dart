@@ -44,9 +44,16 @@ abstract final class AppSizes {
   /// as pull to refresh (spec 011, Derived).
   static const double pullToSearch = 64;
   static const double resultSphere = 40;
-  static const double monthTile = 72;
-  static const int monthColumns = 3;
-  static const int monthsShown = 12;
+
+  /// A face in All dates, its ring in the card's colour, and a couple's
+  /// two faces, overlapping (spec 016, D115).
+  static const double allDatesFace = 52;
+  static const double allDatesRing = 3;
+  static const double allDatesCoupleFace = 0.68;
+
+  /// From iOS's first accessibility text size (28pt over 17pt) the
+  /// countdown moves under the line, so the names keep the row's width.
+  static const double allDatesStackScale = 1.6;
 
   /// The import preview: two columns of mini cards (spec 012).
   static const int previewColumns = 2;
