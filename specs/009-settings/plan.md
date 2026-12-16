@@ -24,6 +24,8 @@ When notifications aren't allowed, the digest group shows "Monthly digest is off
 | `lib/ui/settings/widgets/settings_screen.dart` | ui | The sheet and its three groups |
 | `lib/ui/settings/widgets/time_field.dart` | ui | The platform time picker |
 | `lib/ui/core/ui/sheet_transition.dart` | ui | `sheetPage`, moved from `card_editor` now that two features rise as sheets |
+| `lib/ui/core/ui/wheel_popup.dart` | ui | iOS's wheels in a bottom popup with Done, taken out of the editor's date field for the time wheels |
+| `lib/ui/core/ui/form_rows.dart` | ui | `NavRow`, `ActionRow`, `InfoRow`, `GroupFooter`, and a line under a `SwitchRow`; titles in iOS rows wrap at large text |
 | `lib/data/services/system_settings/system_settings_service.dart` | services | Opens the app's notification page in the system settings (`app_settings`) |
 | `lib/data/services/app_info/app_info_service.dart` | services | The app's version (`package_info_plus`) |
 | `lib/config/dependencies.dart` | config | Providers for the two services |

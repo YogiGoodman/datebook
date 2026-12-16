@@ -23,6 +23,8 @@ final class ExplainNotifications {
   /// keeps nothing booked before permission. Either answer is final.
   Future<void> answer({required bool turnOn}) async {
     await _settings.writeFlag(SettingsFlag.notificationsExplained, value: true);
-    if (turnOn && await _notifications.requestPermission()) await _rebook();
+    if (!turnOn) return;
+    await _settings.writeFlag(SettingsFlag.notificationsAsked, value: true);
+    if (await _notifications.requestPermission()) await _rebook();
   }
 }

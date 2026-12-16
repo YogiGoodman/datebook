@@ -29,6 +29,7 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  app_settings: ^9.1.0
   cupertino_icons: ^2.0.0
   cupertino_ui: ^1.1.8
   drift: ^2.36.0
@@ -45,6 +46,7 @@ dependencies:
   image_picker: ^1.2.4
   intl: ^0.20.3
   material_ui: ^1.1.0
+  package_info_plus: ^10.2.2
   path_provider: ^2.1.6
   timezone: ^0.11.2
   uuid: ^4.7.0

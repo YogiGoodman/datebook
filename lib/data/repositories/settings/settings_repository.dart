@@ -4,7 +4,10 @@ import 'package:datebook/utils/result.dart';
 /// One-time hints, stored under [key] and false until written.
 enum SettingsFlag {
   pagingSeen('hint.pagingSeen'),
-  notificationsExplained('notifications.explained');
+  notificationsExplained('notifications.explained'),
+
+  /// The system prompt was requested at least once.
+  notificationsAsked('notifications.asked');
 
   const SettingsFlag(this.key);
 

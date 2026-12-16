@@ -2,8 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/domain/dates/date_rules.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
-import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/wheel_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,40 +68,21 @@ Future<DateTime?> _cupertino(
   required bool withYear,
 }) {
   var chosen = initial;
-  return showCupertinoModalPopup<DateTime>(
-    context: context,
-    builder: (context) => Container(
-      height: AppSizes.pickerHeight,
-      color: CupertinoColors.systemBackground.resolveFrom(context),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: CupertinoButton(
-                onPressed: () => Navigator.of(context).pop(chosen),
-                child: Text(AppLocalizations.of(context).doneButton),
-              ),
-            ),
-            Expanded(
-              child: withYear
-                  ? CupertinoDatePicker(
-                      mode: CupertinoDatePickerMode.date,
-                      initialDateTime: initial,
-                      minimumDate: first,
-                      maximumDate: last,
-                      onDateTimeChanged: (value) => chosen = value,
-                    )
-                  : _MonthDayWheels(
-                      initial: initial,
-                      onChanged: (value) => chosen = value,
-                    ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  return showWheelPopup<DateTime>(
+    context,
+    chosen: () => chosen,
+    wheels: withYear
+        ? CupertinoDatePicker(
+            mode: CupertinoDatePickerMode.date,
+            initialDateTime: initial,
+            minimumDate: first,
+            maximumDate: last,
+            onDateTimeChanged: (value) => chosen = value,
+          )
+        : _MonthDayWheels(
+            initial: initial,
+            onChanged: (value) => chosen = value,
+          ),
   );
 }
 

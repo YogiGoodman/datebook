@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Add every platform plugin here when it is added to `pubspec.yaml`.
 const plugins = <String>[
+  'app_settings',
   'drift_flutter',
   'flutter_local_notifications',
   'flutter_timezone',
+  'package_info_plus',
   'path_provider',
 ];
 

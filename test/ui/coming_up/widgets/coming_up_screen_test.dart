@@ -10,6 +10,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
+import 'package:datebook/ui/settings/widgets/settings_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -696,7 +697,7 @@ void main() {
   });
 
   group('FR-005 the bars', () {
-    testWidgets('Settings and Add sit in the bottom bar, Add enabled', (
+    testWidgets('Settings and Add sit in the bottom bar, both enabled', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -707,7 +708,7 @@ void main() {
           matching: find.byType(IconButton),
         ),
       );
-      expect(button('Settings').onPressed, isNull);
+      expect(button('Settings').onPressed, isNotNull);
       expect(button('Add a card').onPressed, isNotNull);
       expect(
         tester.getCenter(find.byTooltip('Settings')).dx,
@@ -900,6 +901,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(library.settings, isEmpty);
+    });
+  });
+
+  group('spec 009', () {
+    testWidgets('009 the Settings button opens Settings', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('009 S1.4 Coming up says nothing when notifications are off', (
+      tester,
+    ) async {
+      addCards(2);
+      await pumpApp(tester, notifications: FakeNotificationService());
+
+      expect(find.textContaining('notifications'), findsNothing);
+      expect(find.text('Monthly digest is off'), findsNothing);
     });
   });
 }

@@ -2,7 +2,8 @@ import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The editor rises from the bottom; with Reduce Motion it fades (D23).
+/// The editor and Settings rise from the bottom; with Reduce Motion they
+/// fade (D23).
 Page<T> sheetPage<T>(
   BuildContext context, {
   required LocalKey key,

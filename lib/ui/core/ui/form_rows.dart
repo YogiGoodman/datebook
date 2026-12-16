@@ -372,10 +372,12 @@ class SwitchRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.icon,
+    this.subtitle,
     super.key,
   });
 
   final String title;
+  final String? subtitle;
   final RowIcon? icon;
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -387,7 +389,8 @@ class SwitchRow extends StatelessWidget {
         child: CupertinoListTile(
           padding: formTilePadding(),
           leading: _leading(context, icon),
-          title: Text(title),
+          title: _Wrapping(Text(title)),
+          subtitle: subtitle == null ? null : _Wrapping(Text(subtitle!)),
           trailing: CupertinoSwitch(value: value, onChanged: onChanged),
         ),
       );
@@ -395,6 +398,7 @@ class SwitchRow extends StatelessWidget {
     return SwitchListTile(
       secondary: _leading(context, icon),
       title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       value: value,
       onChanged: onChanged,
     );
@@ -452,4 +456,184 @@ class LabelRow extends StatelessWidget {
           title: title,
         )
       : ListTile(leading: _leading(context, icon), title: title);
+}
+
+/// A row with its value trailing, such as a time or a version, that opens
+/// something when [onTap] is given; with [chevron], iOS's disclosure arrow.
+/// A null [onTap] with [chevron] is an action whose screen comes later,
+/// drawn disabled.
+class NavRow extends StatelessWidget {
+  const NavRow({
+    required this.title,
+    this.icon,
+    this.value,
+    this.onTap,
+    this.chevron = false,
+    super.key,
+  });
+
+  final RowIcon? icon;
+  final String title;
+  final String? value;
+  final VoidCallback? onTap;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = chevron && onTap == null;
+    final ios = _ios(context);
+    final valueText = value == null
+        ? null
+        : Text(
+            value!,
+            textAlign: TextAlign.end,
+            style: formValueStyle(context),
+          );
+    // The value shares the title's room, so both wrap rather than overflow.
+    final row = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: AppSpacing.s,
+      children: [
+        Flexible(child: Text(title)),
+        if (valueText != null) Flexible(child: valueText),
+      ],
+    );
+    final Widget tile;
+    if (ios) {
+      tile = CupertinoListTile(
+        padding: formTilePadding(),
+        leading: _leading(context, icon),
+        title: _Wrapping(
+          disabled
+              ? DefaultTextStyle.merge(
+                  style: TextStyle(
+                    color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                  ),
+                  child: row,
+                )
+              : row,
+        ),
+        trailing: chevron ? const CupertinoListTileChevron() : null,
+        onTap: onTap,
+      );
+    } else {
+      tile = ListTile(
+        enabled: !disabled,
+        leading: _leading(context, icon),
+        title: row,
+        onTap: onTap,
+      );
+    }
+    return Semantics(
+      button: chevron,
+      enabled: chevron ? !disabled : null,
+      child: tile,
+    );
+  }
+}
+
+/// A row that does one thing, its title in the tint colour, as the
+/// Settings app's action rows. In a group with icons, its title lines up
+/// with theirs.
+class ActionRow extends StatelessWidget {
+  const ActionRow({
+    required this.label,
+    required this.onPressed,
+    this.underIcons = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool underIcons;
+
+  @override
+  Widget build(BuildContext context) {
+    final ios = _ios(context);
+    final tint = ios
+        ? CupertinoTheme.of(context).primaryColor
+        : Theme.of(context).colorScheme.primary;
+    final title = Text(label, style: TextStyle(color: tint));
+    const space = SizedBox.square(dimension: AppSizes.rowIcon);
+    return Semantics(
+      button: true,
+      child: ios
+          ? CupertinoListTile(
+              padding: formTilePadding(),
+              leading: underIcons ? space : null,
+              title: _Wrapping(title),
+              onTap: onPressed,
+            )
+          : ListTile(
+              leading: underIcons ? space : null,
+              title: title,
+              onTap: onPressed,
+            ),
+    );
+  }
+}
+
+/// A title and a line of its own, with no control, such as a state.
+class InfoRow extends StatelessWidget {
+  const InfoRow({
+    required this.title,
+    required this.line,
+    this.icon,
+    super.key,
+  });
+
+  final RowIcon? icon;
+  final String title;
+  final String line;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: _ios(context)
+        ? CupertinoListTile(
+            padding: formTilePadding(),
+            leading: _leading(context, icon),
+            title: _Wrapping(Text(title)),
+            subtitle: _Wrapping(Text(line)),
+          )
+        : ListTile(
+            leading: _leading(context, icon),
+            title: Text(title),
+            subtitle: Text(line),
+          ),
+  );
+}
+
+/// One or two lines under a group, at the second text level, as a grouped
+/// list's footer.
+class GroupFooter extends StatelessWidget {
+  const GroupFooter(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.fromSTEB(
+      _ios(context) ? AppSpacing.m + AppSpacing.xs : AppSpacing.m,
+      AppSpacing.s,
+      AppSpacing.m,
+      0,
+    ),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodySmall!
+          .copyWith(color: FormColors.secondary(context)),
+    ),
+  );
+}
+
+/// Lets text inside a `CupertinoListTile`, which allows one line, wrap at
+/// large text sizes.
+class _Wrapping extends StatelessWidget {
+  const _Wrapping(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      DefaultTextStyle(style: DefaultTextStyle.of(context).style, child: child);
 }

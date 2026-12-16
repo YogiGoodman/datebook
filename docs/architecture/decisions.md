@@ -150,3 +150,16 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** On iOS the editor's rows use Cupertino icons: the pop-up arrows (⌃⌄), the menu's checkmark and the row chevron (D89). `CupertinoIcons` only names glyphs; the font comes from a separate package, and without it each glyph drew as a "?" box at the device check on 15 December 2026.
 - **Decision.** Add [cupertino_icons](https://pub.dev/packages/cupertino_icons) (Flutter team), the font `CupertinoIcons` draws from. Android keeps Material Icons, which `uses-material-design` already bundles.
 - **Consequences.** iOS icons render. A test checks that both icon fonts are in the app's font manifest.
+
+### A23. app_settings to open the system's notification page
+
+- **Context.** When notifications are off, Settings' Turn on notifications opens Datebook's own notification page in the system settings, once Datebook has asked (spec 009 story 1.4). Flutter has no API for it, and the project has no Swift or Kotlin of its own.
+- **Decision.** [app_settings](https://pub.dev/packages/app_settings), with `AppSettingsType.notification`: `UIApplication.openNotificationSettingsURLString` on iOS 16 and later, `Settings.ACTION_APP_NOTIFICATION_SETTINGS` on Android 8 and later. It is wrapped by `SystemSettingsService` in `lib/data/services/system_settings/` and used only by the `TurnOnNotifications` use case.
+- **Consequences.** No native code in the repository. Tests use a fake; opening the page is part of the device check.
+
+### A24. package_info_plus for the app's version
+
+- **Context.** Settings' About shows the version (spec 009 story 3.1). Dart can't read it from the build without a plugin or a value passed at build time, which could drift from the store version.
+- **Decision.** [package_info_plus](https://pub.dev/packages/package_info_plus) (Flutter Community), which reads `CFBundleShortVersionString` and `versionName`, set from `pubspec.yaml`'s `version`. It is wrapped by `AppInfoService` in `lib/data/services/app_info/` and read once through `appVersionProvider`.
+- **Consequences.** The version on screen is always the built one. Tests use a fake.
+

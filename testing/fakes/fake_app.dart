@@ -1,6 +1,7 @@
 import 'package:datebook/config/dependencies.dart';
 import 'package:flutter_riverpod/misc.dart';
 
+import 'fake_app_info_service.dart';
 import 'fake_card_repository.dart';
 import 'fake_circle_repository.dart';
 import 'fake_library.dart';
@@ -8,6 +9,7 @@ import 'fake_notification_service.dart';
 import 'fake_photo_repository.dart';
 import 'fake_reminder_copy.dart';
 import 'fake_settings_repository.dart';
+import 'fake_system_settings_service.dart';
 import 'fixed_clock.dart';
 
 /// Overrides every provider that reaches the device, so the whole app runs
@@ -17,6 +19,7 @@ List<Override> fakeAppOverrides({
   FakeNotificationService? notifications,
   FixedClock? clock,
   FakePhotoRepository? photos,
+  FakeSystemSettingsService? systemSettings,
 }) {
   final store = library ?? FakeLibrary();
   final time = clock ?? FixedClock(DateTime(2026, 12, 14, 12));
@@ -30,5 +33,9 @@ List<Override> fakeAppOverrides({
       notifications ?? FakeNotificationService(),
     ),
     reminderCopyProvider.overrideWithValue(() async => FakeReminderCopy()),
+    systemSettingsServiceProvider.overrideWithValue(
+      systemSettings ?? FakeSystemSettingsService(),
+    ),
+    appInfoServiceProvider.overrideWithValue(const FakeAppInfoService()),
   ];
 }

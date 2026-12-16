@@ -214,6 +214,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   },
                 ),
                 BottomBar(
+                  onSettings: () => unawaited(context.push(Routes.settings)),
                   onAdd: () =>
                       unawaited(_openEditor(Routes.newCard(), isNew: true)),
                   count: cards.length,

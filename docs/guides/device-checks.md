@@ -84,7 +84,17 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 4. Open the detail again: Close is at the top left (a ✕ on iOS) and **Edit** at the top right, both on a soft circle or capsule in the card's colour, with Add to circle, Share and Delete at the bottom. Tap **Edit**. The editor is a grey sheet (dark grey in dark mode) with lighter grouped rows, on both phones. On iOS the Name field shows "Name" as a placeholder inside it; on Android "Name" is a label that floats above the typed name. The Colour label, labels above a value and the values in rows are dimmer than the typed name and the row titles, and no field has a white or black outline. Every row starts with a small icon, Name and an Other date's label included, and the typed text lines up with the row titles. Rows feel roomy, not squeezed (at least 52pt on iOS), with a clear gap between groups. Remind me the day before sits in the date group. Occasion and Circle are rows showing their value, with ⌃⌄ on iOS and ▾ on Android, that open a menu with a check on the current one; Date is a row too. The Circle row shows only on a new card once a circle exists. Delete is a centred red row with no icon. Tap **Delete**: iOS shows an action sheet from the bottom with a red Delete and Cancel; Android shows a dialog. Confirm. The editor closes and the card is gone from Coming up.
 5. Edit any card, change the name, tap **Cancel** (the ✕). "Discard your changes?" appears (an action sheet on iOS, a dialog on Android); **Keep editing** stays, **Discard** leaves without saving.
 
-## 5. Keyboard, large text and appearance (all screens)
+## 5. Settings (spec 009)
+
+1. On Coming up, tap the gear at the bottom left. Settings rises from the bottom with ✕ at the top left and "Settings" in the middle.
+2. With notifications allowed, the first group reads **Monthly digest**, "A week before each month with dates", with the switch on, and **Time** at 9:00 AM (or 09:00 if the phone uses 24-hour time).
+3. Tap **Time**. iOS shows the time wheels with Done; Android shows the Material clock. Pick another time and confirm: the row shows it. Run the reminders check from section 1: every reminder is now at that time.
+4. Turn **Monthly digest** off. The Time row goes. The reminders check shows no digests; day-before nudges stay. Turn it back on: Time returns with the time you chose.
+5. **Export** is dimmed (it arrives with spec 013), with the line about the phone's own backup under it. **Version** shows the app's version, and **Open-source licences** opens the licence list. "Nothing leaves your phone." sits under About.
+6. Turn notifications off for Datebook in the system settings and come back. Settings now reads "Monthly digest is off" and "Notifications are off for Datebook." with **Turn on notifications**. Coming up says nothing about it. Tap **Turn on notifications**: Datebook's notification page in the system settings opens (on a fresh install where you chose Not now on the first card, the system prompt shows instead). Allow notifications there and come back: the switch is back.
+7. Tap ✕: Settings slides away to Coming up.
+
+## 6. Keyboard, large text and appearance (all screens)
 
 Keyboard: edit a card and tap **Name**. The keyboard rises over the sheet without the layout jumping, and you can scroll to every field above it (D31).
 
@@ -119,7 +129,7 @@ Reduce Motion: iOS Settings > Accessibility > Motion > Reduce Motion; Android Se
 
 Screen reader: on a phone, turn on VoiceOver (iOS) or TalkBack (Android). Swipe through the editor: every field has a name; the photo reads "Choose a photo, button"; a dimmed Save reads as dimmed. On the simulator, Xcode > Open Developer Tool > Accessibility Inspector shows the same labels.
 
-## 6. Smoothness (spec 005, SC-003)
+## 7. Smoothness (spec 005, SC-003)
 
 Profile builds run only on a physical phone, not a simulator:
 
