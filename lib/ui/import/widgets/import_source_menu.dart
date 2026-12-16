@@ -82,14 +82,23 @@ Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
 
 /// Picks a file and opens its preview (story 2.1).
 Future<void> importFile(BuildContext context, WidgetRef ref) async {
-  final dayFirst = CardWords.of(context).dayFirst;
   final picked = await ref.read(filePickServiceProvider).pick();
   if (picked == null || !context.mounted) return;
+  await showFilePreview(context, ref, picked);
+}
+
+/// Reads [file] and opens its preview over the screen that's showing.
+Future<void> showFilePreview(
+  BuildContext context,
+  WidgetRef ref,
+  PickedFile file,
+) async {
+  final dayFirst = CardWords.of(context).dayFirst;
   final today = await ref.read(todayProvider.future);
   if (!context.mounted) return;
   final preview = readImportFile(
-    picked.name,
-    picked.bytes,
+    file.name,
+    file.bytes,
     today: today,
     dayFirst: dayFirst,
   );

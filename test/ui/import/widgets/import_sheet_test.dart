@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../testing/fakes/fake_app.dart';
 import '../../../../testing/fakes/fake_file_pick_service.dart';
 import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fake_opened_file_service.dart';
 import '../../../../testing/fakes/fixed_clock.dart';
 import '../../circles/circles_harness.dart' show addCard;
 
@@ -19,8 +20,9 @@ const _csv = 'name,date\nMum,1966-03-10\nPriya,--08-12\nSam,1990-02-30\n';
 Future<FakeFilePickService> _pump(
   WidgetTester tester,
   FakeLibrary library,
-  TargetPlatform platform,
-) async {
+  TargetPlatform platform, {
+  FakeOpenedFileService? openedFiles,
+}) async {
   final files = FakeFilePickService();
   tester.view
     ..physicalSize = const Size(390, 844)
@@ -36,6 +38,7 @@ Future<FakeFilePickService> _pump(
         library: library,
         clock: FixedClock(DateTime(2027, 1, 1, 12)),
         files: files,
+        openedFiles: openedFiles,
       ),
       child: const DatebookApp(),
     ),
@@ -147,6 +150,39 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ImportSheet), findsNothing);
+        expect(find.text('Import'), findsOneWidget);
+      });
+
+      testWidgets('S2.1 a file opened from another app shows its preview', (
+        tester,
+      ) async {
+        final opened = FakeOpenedFileService();
+        await _pump(tester, FakeLibrary(), platform, openedFiles: opened);
+
+        opened.open((name: 'dates.csv', bytes: utf8.encode(_csv)));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ImportSheet), findsOneWidget);
+        expect(find.text('2 of 2 selected'), findsOneWidget);
+      });
+
+      testWidgets('S2.1 an opened file leaves the screen under it as it was', (
+        tester,
+      ) async {
+        final opened = FakeOpenedFileService();
+        await _pump(tester, FakeLibrary(), platform, openedFiles: opened);
+        await tester.tap(find.byTooltip('Settings'));
+        await tester.pumpAndSettle();
+
+        opened.open((name: 'photo.png', bytes: [1, 2, 3]));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining("Datebook couldn't read this file"),
+          findsOne,
+        );
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+
         expect(find.text('Import'), findsOneWidget);
       });
 

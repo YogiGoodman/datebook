@@ -16,7 +16,7 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Second pull request: opening files from outside
 
-- [ ] T008 The `.datebook` type and the accepted types on iOS and Android, and opening them into the preview (story 2.1, FR-004)
+- [x] T008 The `.datebook` type and the accepted types on iOS and Android, and opening them into the preview (story 2.1, FR-004)
 
 ## Third pull request: Contacts
 

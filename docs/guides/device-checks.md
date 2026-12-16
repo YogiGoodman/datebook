@@ -150,8 +150,11 @@ Put a vCard from Contacts (share a contact as a card), a `.ics` export from Goog
 3. Pick the CSV: the person already in Datebook is unticked with "Already in Datebook". Tap a card: its tick goes and comes back, with a light tap each time. **Select none** dims Add; **Select all** ticks every card.
 4. Tap **Add**: you feel the save tap, the sheet closes and Coming up is on the soonest imported card. The first time, the notifications explanation follows.
 5. Pick the `.ics`: its yearly all-day events are there, "Mum's birthday" as Mum's birthday, and the line under the cards counts the events that aren't yearly.
-6. Pick a photo or a PDF: "This file couldn't be read…" with Done. Cancel the picker: Settings stays as it was.
+6. Pick a photo or a PDF: "Datebook couldn't read this file…" with Done. Cancel the picker: Settings stays as it was.
 7. With VoiceOver or TalkBack, a preview card reads its names, what it is and the date, and whether it is ticked.
+8. With Datebook closed, open the vCard from Files (iPhone) or Downloads (Android), choosing Datebook: Datebook opens on Coming up with the file's preview over it.
+9. With Datebook open on Settings, share the `.ics` from Mail or Gmail to Datebook: its preview rises over Settings, and ✕ goes back to Settings. On iPhone, a `.datebook` file in Files shows "Datebook file" as its kind and opens in Datebook when tapped.
+10. Open a zip or a PDF with Datebook from Android's Open with: "Datebook couldn't read this file…" with Done.
 
 ## 9. Keyboard, large text and appearance (all screens)
 
