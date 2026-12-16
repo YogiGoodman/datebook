@@ -1,6 +1,6 @@
 # 010. Circles
 
-**Status:** Draft · **Milestone:** M4 · **Depends on:** 003, 005, 007
+**Status:** Planned · **Milestone:** M4 · **Depends on:** 003, 005, 007
 
 Optional groups of people (Family, School, Work), shown as a second stack beside Coming up. Nobody has to use them, and the rest of the app doesn't change for someone who never does (D39 to D45, D49 to D51, D60, D61; [journey 5](../../docs/reference/ux-decision-log.md#journeys)).
 
@@ -13,13 +13,14 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 1. **Given** no circles, **when** Circles is selected in the segmented control, **then** the screen cross-fades to one intro card that says what circles are for, with New circle (D49).
 2. **Given** New circle, **when** the person taps the suggested name "Family", ticks three people and taps Create, **then** the circle exists with those three, in four taps plus ticks (D50, D53).
 3. **Given** the name field, **when** empty, **then** Create is dimmed.
+4. [NEEDS CLARIFICATION: how later circles are made. The plan proposes + on the Circles side as a menu with New card and New circle.]
 
 ### Story 2: Inside a circle (P1)
 
 **Acceptance scenarios**
 
 1. **Given** a circle card, **when** tapped, **then** it shrinks into a lid and its people slide out beneath it as one overlapping stack of upright cards, 76pt of each visible (D39 to D41, D43).
-2. **Given** the people stack, **when** a card is tapped, **then** it pulls out full size; tapping it again, swiping it down or tapping the pile puts it back (D40).
+2. **Given** the people stack, **when** a card is tapped, **then** it pulls out full size; tapping it again, swiping it down or tapping the pile puts it back (D40). [NEEDS CLARIFICATION: the plan proposes the pulled-out card is the opened card, put back by Close, a swipe down or the pile, not by a tap on its face.]
 3. **Given** inside a circle, **when** the person taps the lid, its Back button, swipes from the left edge (iOS) or uses Android back, **then** the people gather back into the circle card (D42).
 4. **Given** any open, close or pull-out, **when** interrupted, **then** it reverses from where it is (D44).
 
