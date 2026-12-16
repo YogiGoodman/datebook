@@ -1,0 +1,109 @@
+# 012. Import: plan
+
+**Spec:** [spec.md](spec.md)
+
+## Approach
+
+Every source becomes the same thing: a **preview** of cards that the person ticks or leaves out, then saves in one go (journey 1). A source only has to turn its input into preview cards. Everything after that is shared: the duplicate check, the preview screen, the save, the rebook of reminders and the move to the soonest card.
+
+**Readers** (FR-001) are pure functions in `lib/domain/contract/`, from bytes or plain values to an `ImportPreview`:
+
+- `.datebook`: the zip's `datebook.json`, read by version as the [data model](../../docs/architecture/data-model.md#the-datebook-file) says. It keeps fields it doesn't know. A newer major `formatVersion` is refused with the app version it needs (story 2.4, C3). Ids are kept, so a re-import updates cards rather than duplicating them (story 2.2). Circles and photos come with it (story 2.3). It is the only reader that makes circles (D49).
+- **vCard** (`.vcf`): one card per `BDAY` and per `ANNIVERSARY`, named by `FN`, with the people the vCard has. It reads versions 2.1, 3.0 and 4.0, folded lines and quoted-printable names (Outlook). Dates come as `19661210`, `1966-12-10`, `--1210` or `--12-10`. Apple's year 1604 with `X-APPLE-OMIT-YEAR` means no year (story 1.4). Apple's `item1.X-ABDATE` with the label `_$!<Anniversary>!$_` is an anniversary.
+- **iCalendar** (`.ics`): one "other" card per yearly all-day event (`DTSTART;VALUE=DATE` with `RRULE:FREQ=YEARLY`), labelled by its `SUMMARY`. An event on 29 February, or with `BYMONTH=2;BYMONTHDAY=-1`, becomes a 29 February date (story 2.5). Events that aren't yearly or all-day are left out and counted.
+- **CSV**: the columns spec 013 writes (`name, kind, date, label, circles`), found by their header in any order and any case. It reads commas or semicolons (Excel in many European locales writes semicolons), a byte-order mark, and quoted fields. Dates are `YYYY-MM-DD` and `--MM-DD`. Because Excel and Numbers rewrite dates in the region's own order when a file is saved again (`10/12/1966`), numeric dates are also read in the device's day and month order. A file with no recognisable name and date columns says so. The `circles` column is ignored (D49).
+- **Contacts** and **Calendar** come through services as plain values (names, dates, ids), and pure mappers make the same preview cards.
+
+Anything a reader can't use (a date that doesn't exist, a name longer than 100 characters, an empty name) is left out and counted, and the preview says "3 couldn't be read". A reader never throws on a bad file. A file that isn't the format it claims says "This file couldn't be read".
+
+**Duplicates** (story 1.2). A preview card is a likely duplicate when an existing card has the same kind, the same month and day, and the same name folded as search folds it (spec 011's `fold`). It starts unticked with the line "Already in Datebook". A `.datebook` card whose id already exists is an update, not a duplicate, and starts ticked with "Updates a card".
+
+**The preview** is a full-height sheet like the editor's, with ✕ and a title naming the source ("From Contacts", "From a file"):
+
+- a grid of mini cards in two columns, each with the card's colour, its face, the names, what it is and the date, and a tick in the corner, as the New circle sheet's tiles have (D100). Ticking plays the selection haptic;
+- "Select all" or "Select none" in the bar;
+- a bottom bar with "24 of 26 selected" and the prominent button "Add 24 cards" (journey 1), dimmed at none;
+- "3 couldn't be read" under the grid, when there are any.
+
+An empty source says so in one line, such as "No birthdays or anniversaries in Contacts", with a button that closes the sheet.
+
+**Saving** (story 1.3) is one `importCards` transaction in `CardRepository`: new people and occasions get new ids, `.datebook` ones keep theirs and overwrite, and circles and photos come with them. Reminders rebook by themselves, because `RebookReminders` already follows the cards stream. The sheet closes, Coming up moves to the soonest imported card with the spring, and the save haptic plays. The notifications explanation follows once, as after a first card (spec 007).
+
+**Where import starts:**
+
+- **The welcome card's Import from Contacts** (spec 008 story 2, drawn disabled until now) is enabled. If Contacts is declined, its main button becomes Add your first card, with one line on where to turn Contacts on (spec 008 story 2.2).
+- **Settings** gets **Import** above Export, in the same group. It opens a choice of From Contacts, From Calendar and From a file: an action sheet on iOS and a modal bottom sheet on Android (D86, D90).
+- **From a file** opens the system document picker for `.datebook`, `.vcf`, `.ics` and `.csv`.
+- **Opening a file from outside** (story 2.1, FR-004): Datebook registers the `.datebook` type and accepts `.vcf`, `.ics` and `.csv`. On iOS this is a document type and an exported UTType, so a file opens in Datebook from Files, Mail or the share sheet. On Android it is an intent filter for `ACTION_VIEW` and `ACTION_SEND`. The app opens on Coming up with that file's preview over it.
+
+**Contacts** (story 1). The system prompt shows only when Import from Contacts is tapped, with spec 008's purpose string (D32). With access, the service reads each contact's name, birthday, anniversary and partner. Each birthday is a card. An anniversary becomes one shared card when the contact names a spouse or partner who is also being imported with the same anniversary date. Otherwise it is one card per contact (story 1.5) [NEEDS CLARIFICATION: asked of the owner on 16 December 2026; planned on this, the recommended option]. Photos aren't imported (C1; the v1 plan lists only dates for Contacts). iOS's limited access works the same way, with the contacts the person chose.
+
+**Calendar** (story 3). After the prompt, the person picks calendars from a list of the device's calendars, all unticked except any named "Birthdays", which isn't offered because Contacts already covers it. The service lists the next year's events from the chosen calendars. Each yearly all-day event becomes one "other" card with its title as the label, once per event even when it occurs twice in the window.
+
+**Call and Message on the day** (story 4, FR-005). A person imported from Contacts keeps that contact's identifier in a new `people.contact_id` column (schema version 2, with its migration and test, C3). The phone number is read from Contacts when the card shows on the day, and never stored [NEEDS CLARIFICATION: asked of the owner on 16 December 2026; planned on this, the recommended option]. The service picks the mobile number, else the first. With no number, no access, or an "In memory" card, no buttons show (stories 4.3 and 4.4). Call opens `tel:` and Message opens `sms:` in the system apps (story 4.2). On a shared card with two numbers, Call and Message ask which person, in an action sheet on iOS and a menu on Android. `contact_id` stays out of `.datebook` files, because a contact's id means nothing on another device.
+
+## Packages
+
+Each gets a decision entry, and each sits behind a service with a fake for tests (FR-003):
+
+| Package | For | Why this one |
+|---|---|---|
+| [flutter_contacts](https://pub.dev/packages/flutter_contacts) (MIT) | Contacts: events, relations, phones, read by id | Reads birthdays and anniversaries with or without a year, relations, and one contact by id; maintained, iOS and Android |
+| [device_calendar_plus](https://pub.dev/packages/device_calendar_plus) (MIT) | Calendar: calendars and events with their recurrence | Maintained in 2026 and exposes the recurrence rule; `device_calendar` was last released in 2024 |
+| [file_picker](https://pub.dev/packages/file_picker) (MIT) | From a file | The system document picker on both platforms |
+| [receive_sharing_intent](https://pub.dev/packages/receive_sharing_intent) (Apache 2.0) | Files opened in or shared to Datebook | Handles iOS document opening and Android's view and send intents; checked against the device in that pull request before it's added |
+| [archive](https://pub.dev/packages/archive) (MIT) | The `.datebook` zip | Pure Dart; allowed in `lib/domain/contract/` only |
+| [url_launcher](https://pub.dev/packages/url_launcher) (Flutter team) | Call and Message | `tel:` and `sms:` |
+
+The vCard, iCalendar and CSV readers are written here, small and pure, rather than taken from packages, because each needs the date rules in the [date and time guide](../../docs/guides/date-and-time.md#import-and-export-formats) and no package keeps a date without a year.
+
+## Files
+
+| File | Layer | What it holds |
+|---|---|---|
+| `lib/domain/contract/import_preview.dart` | domain | `ImportPreview` and `PreviewCard`: people, kind, date, label, ids when known, circles, photo bytes, and what was left out |
+| `lib/domain/contract/datebook_reader.dart`, `vcard_reader.dart`, `ics_reader.dart`, `csv_reader.dart` | domain | One reader per format (FR-001) |
+| `lib/domain/contract/contact_mapper.dart`, `calendar_mapper.dart` | domain | Contacts and Calendar values to preview cards |
+| `lib/domain/contract/duplicates.dart` | domain | The likely-duplicate check, with `fold` |
+| `lib/data/services/contacts/`, `calendar/`, `files/`, `phone/` | services | The packages, each behind an interface |
+| `lib/data/repositories/card/` | repositories | `importCards`, one transaction |
+| `lib/data/database/` | repositories | `people.contact_id`, schema version 2, its migration |
+| `lib/ui/import/view_models/import_view_model.dart` | ui | Reading a source, the ticks, Add |
+| `lib/ui/import/widgets/import_sheet.dart`, `preview_tile.dart`, `import_source_menu.dart` | ui | The preview, its tiles, and the choice of source |
+| `lib/ui/settings/widgets/settings_screen.dart` | ui | Import above Export |
+| `lib/ui/coming_up/widgets/coming_up_screen.dart` | ui | The welcome card's Import from Contacts, the declined state, opened files |
+| `lib/ui/core/ui/date_card.dart` | ui | Call and Message on the day |
+| `lib/routing/routes.dart`, `router.dart` | routing | `/import/:source` as a sheet |
+| `ios/Runner/Info.plist`, `android/app/src/main/AndroidManifest.xml` | platform | Purpose strings, the document type and UTType, intent filters, `tel` and `sms` queries |
+| `test/fixtures/import/` | test | Apple, Google and Outlook vCards; Apple and Google Calendar `.ics`; Excel, Numbers and Google Sheets CSVs; `.datebook` files of version 1 and a newer one (FR-002) |
+
+## Decisions
+
+- **Five code pull requests**, each one logical change: (1) the readers, the preview and From a file; (2) opening files from outside Datebook; (3) Contacts, the welcome card and the declined state; (4) Calendar; (5) Call and Message with `contact_id`.
+- **Settings gets Import.** The spec names Contacts, Calendar and files as sources but not where each starts after the first launch. Import sits above Export in Settings, as the two halves of moving dates in and out. Raised in this plan's pull request.
+- **Contacts photos aren't imported.** The v1 plan lists dates only for Contacts, and photos would make the first import slow and large (C1). Raised in this plan's pull request.
+- **The Birthdays calendar isn't offered** in Import from Calendar, because it only mirrors Contacts' birthdays and would make every one a duplicate "other" card.
+- **Re-saved CSVs.** Numeric dates in the region's order are read, because Excel and Numbers rewrite ISO dates that way when a CSV is saved again.
+
+## Test plan
+
+| Requirement or scenario | Test file | Test name |
+|---|---|---|
+| FR-001, FR-002 | `test/domain/contract/vcard_reader_test.dart` | `'Apple Contacts: 1604 is no year, X-ABDATE anniversaries'`, `'Google Contacts: --12-10 is no year'`, `'Outlook 2.1: folded, quoted-printable names'` |
+| Story 2.5 | `test/domain/contract/ics_reader_test.dart` | `'S2.5 29 February and BYMONTHDAY=-1 are 29 February'`, `'Apple and Google Calendar exports'`, `'not yearly or not all-day is left out and counted'` |
+| FR-002 | `test/domain/contract/csv_reader_test.dart` | `'Excel, Numbers and Google Sheets CSVs'`, `'semicolons, a BOM and quotes'`, `'re-saved dates in the region order'` |
+| Stories 2.2 to 2.4 | `test/domain/contract/datebook_reader_test.dart` | `'S2.2 ids are kept'`, `'S2.3 circles come with it'`, `'S2.4 a newer major version is refused with the app version'`, `'unknown fields are kept'` |
+| Story 1.2 | `test/domain/contract/duplicates_test.dart` | `'same kind, date and folded name is a likely duplicate'` |
+| Story 1.4, 1.5 | `test/domain/contract/contact_mapper_test.dart` | `'S1.4 no year stays empty'`, `'S1.5 partners with the same anniversary share one card'` |
+| Story 3.1 | `test/domain/contract/calendar_mapper_test.dart` | `'S3.1 yearly all-day events are other cards, once each'` |
+| Story 1.3 | `test/data/repositories/card/card_repository_test.dart` | `'importCards writes everything in one transaction'`, `'a .datebook import updates by id'` |
+| C3 | `test/data/database/migration_test.dart` | `'version 1 to 2 keeps every row and adds contact_id'` |
+| Stories 1.1 to 1.3, 2.1 | `test/ui/import/widgets/import_sheet_test.dart` | `'S1.1 the prompt shows only on tap'`, `'S1.2 duplicates start unticked, the bar counts'`, `'S1.3 Add saves and shows the soonest card'`, `'S2.1 a file opens the same preview'` |
+| Spec 008 story 2 | `test/ui/coming_up/widgets/coming_up_screen_test.dart` | `'008 S2.1 Import from Contacts from the welcome card'`, `'008 S2.2 declined offers Add your first card'` |
+| Story 4 | `test/ui/core/ui/date_card_test.dart` | `'S4.1 Call and Message on the day'`, `'S4.3 no number, no buttons'`, `'S4.4 none for In memory'`; `S4.2` in the screen test with a fake launcher |
+
+## Risks
+
+- Contacts and Calendar differ between iOS and Android and between account types (iCloud, Google, Exchange). The mappers are pure and fixture-tested, and the device check covers an iCloud and a Google account.
+- Opening files from outside Datebook needs native setup on iOS (document types, possibly a share extension). If the package needs a share extension target, the setup steps go in `docs/setup.md` in that pull request.
+- A large Contacts list (thousands) must still preview quickly. The preview grid builds lazily, and reading runs off the UI isolate.

@@ -1,6 +1,6 @@
 # 012. Import
 
-**Status:** Draft · **Milestone:** M5 · **Depends on:** 003, 004, 006
+**Status:** Planned · **Milestone:** M5 · **Depends on:** 003, 004, 006
 
 Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCard, iCalendar and CSV files. Every source opens as a preview where cards can be picked or left out ([v1 plan](../../docs/reference/v1-architecture-plan.md#import-and-export), [journey 1](../../docs/reference/ux-decision-log.md#journeys), [date and time guide](../../docs/guides/date-and-time.md#import-and-export-formats)).
 
