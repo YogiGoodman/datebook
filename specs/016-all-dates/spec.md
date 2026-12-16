@@ -1,6 +1,6 @@
 # 016. All dates
 
-**Status:** Draft · **Milestone:** M4 · **Depends on:** 005, 010, 011
+**Status:** Built; device check left · **Milestone:** M4 · **Depends on:** 005, 010, 011
 
 The whole year at a glance: a calendar button in Coming up's bottom bar opens every coming date, grouped by month, as people rather than cards. Coming up shows one date at a time; this shows them all, so the person can see a busy month coming, or check who's in March, without swiping through the stack. The owner asked for it on 16 December 2026 and chose this design the same day, after six rounds of mockups (D115).
 

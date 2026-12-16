@@ -10,7 +10,6 @@ import 'package:datebook/ui/circles/widgets/circles_stack.dart';
 import 'package:datebook/ui/coming_up/view_models/coming_up_view_model.dart';
 import 'package:datebook/ui/coming_up/widgets/bottom_bar.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
-import 'package:datebook/ui/coming_up/widgets/month_jump_sheet.dart';
 import 'package:datebook/ui/coming_up/widgets/pull_to_search.dart';
 import 'package:datebook/ui/coming_up/widgets/search_overlay.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -170,14 +169,12 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     );
   }
 
-  Future<void> _jumpToMonth(ComingUpState state) async {
-    final first = await showMonthJump(
-      context,
-      today: state.today,
-      cards: state.cards,
-    );
-    if (first == null || !mounted) return;
-    _moveTo(state.pageFor(FocusMonth(first.year, first.month)), state);
+  /// The stack moves to the card picked in All dates (spec 016 story 2).
+  Future<void> _openAllDates() async {
+    final picked = await context.push<String>(Routes.allDates);
+    final state = ref.read(comingUpViewModelProvider).value;
+    if (picked == null || state == null || !mounted) return;
+    _moveTo(state.cards.indexWhere((c) => c.occasionId == picked), state);
   }
 
   void _setCircleIndex(int index, List<CircleView> circles) {
@@ -454,9 +451,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                             unawaited(context.push(Routes.settings)),
                         onAdd: newCard,
                         onSearch: cards.isEmpty ? null : _openSearch,
-                        onJump: state == null
+                        onAllDates: cards.isEmpty
                             ? null
-                            : () => unawaited(_jumpToMonth(state)),
+                            : () => unawaited(_openAllDates()),
                         count: cards.length,
                         index: dotIndex,
                         onPrevious: () => moveDeck(

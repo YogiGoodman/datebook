@@ -908,27 +908,39 @@
   "@closeSearch": {
     "description": "Spoken name of the button that closes search."
   },
-  "jumpToMonth": "Jump to a month",
-  "@jumpToMonth": {
-    "description": "Title of the month grid, and the hint on the card counter that opens it."
+  "allDatesButton": "All dates",
+  "@allDatesButton": {
+    "description": "The bottom bar's calendar button on Coming up, its spoken name and tooltip, and the title of the sheet it opens: every coming date, grouped by month."
   },
-  "monthDates": "{count, plural, =0{No dates} =1{1 date} other{{count} dates}}",
-  "@monthDates": {
-    "description": "Under a month in the month grid: how many dates fall in it.",
+  "allDatesDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@allDatesDays": {
+    "description": "In the coloured capsule at the end of a row in All dates: how many days until the date. 'Today' and 'Tomorrow' use the card's countdown words.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "monthTileLabel": "{month}, {dates}",
-  "@monthTileLabel": {
-    "description": "What a screen reader says for a month in the month grid, such as 'January 2028, 3 dates'.",
+  "allDatesWhen": "{date} · {weekday}",
+  "@allDatesWhen": {
+    "description": "Under a name in All dates: the short day and month, then the short weekday, such as '12 Jan · Tue'.",
     "placeholders": {
-      "month": {
+      "date": {
         "type": "String"
       },
-      "dates": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "allDatesLine": "{meaning} · {when}",
+  "@allDatesLine": {
+    "description": "Under a name in All dates: what the date means, such as 'Turns 61' or 'In memory', then when it is, such as '12 Jan · Tue'.",
+    "placeholders": {
+      "meaning": {
+        "type": "String"
+      },
+      "when": {
         "type": "String"
       }
     }
