@@ -912,30 +912,18 @@
   "@allDatesButton": {
     "description": "The bottom bar's calendar button on Coming up, its spoken name and tooltip, and the title of the sheet it opens: every coming date, grouped by month."
   },
-  "allDatesDays": "{count, plural, =1{1 day} other{{count} days}}",
-  "@allDatesDays": {
-    "description": "In the coloured capsule at the end of a row in All dates: how many days until the date. 'Today' and 'Tomorrow' use the card's countdown words.",
+  "allDatesMonthCount": "{count, plural, =1{1 date} other{{count} dates}}",
+  "@allDatesMonthCount": {
+    "description": "Beside a month's name in All dates: how many dates fall in it.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "allDatesWhen": "{date} · {weekday}",
-  "@allDatesWhen": {
-    "description": "Under a name in All dates: the short day and month, then the short weekday, such as '12 Jan · Tue'.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "allDatesLine": "{meaning} · {when}",
   "@allDatesLine": {
-    "description": "Under a name in All dates: what the date means, such as 'Turns 61' or 'In memory', then when it is, such as '12 Jan · Tue'.",
+    "description": "Under a name in All dates: what the date means, such as 'Turns 61' or 'In memory', then the short day and month, such as '12 Jan'.",
     "placeholders": {
       "meaning": {
         "type": "String"

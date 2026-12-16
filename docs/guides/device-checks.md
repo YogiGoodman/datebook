@@ -103,17 +103,17 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked. Do the same from an opened card's actions row.
 6. Hold a circle card: **Edit circle** opens the sheet with its members ticked; rename it, untick someone, tap Done. **New card** first in its grid opens the editor with the circle filled in. **Delete circle**, confirmed, removes the circle and keeps its people and their cards.
 7. With VoiceOver or TalkBack, a circle card reads as "Family, circle of 3 people" with Next card and Previous card; the last circle has no Next card.
-8. Tap the Family card. It flies up into a short lid with Back, the folder, "Family", "Circle · 3 people" and +, and the people's cards rise from under it one after another, 76pt of each showing the countdown, the name and a small face, the soonest first.
+8. Tap the Family card. It flies up into a short lid with Back, "Family", "Circle · 3 people" and **Edit**, no faces and no +, and the people's cards rise from under it one after another, 76pt of each showing the countdown, the name and a small face, the soonest first.
 9. Tap a card in the pile: it opens as the opened card with Edit and its actions. Close it, or swipe it down: it goes back into the pile.
 10. Tap Back, then open Family again and tap the lid itself: both gather the cards and the lid flies back into the circle card. On iPhone, swipe from the left edge slowly: the screen follows your finger; let go halfway and it settles back; swipe on and it closes. On Android, start the back gesture: the screen follows it, and cancelling leaves it open.
-11. Inside Family, tap +: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
+11. Inside Family, tap **Edit**: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
 12. Turn on Reduce Motion (iOS) or Remove animations (Android) and open a circle: the screen cross-fades in under a fifth of a second with no flight.
 13. On Coming up, the selected half of Coming up | Circles is clearly lighter (white with a shadow on iPhone in light mode, grey in dark).
 14. Swipe past the last circle: "That's all your circles" with **Back to the first circle** only.
 15. On Coming up, tap the circle capsule at the top of a card in Family: Family opens. For a card in two circles, the capsule says "Family +1" and a tap asks which.
 16. Inside Family, hold a card: the same menu as on Coming up. Tap Edit, change something and save: you're back on the pile, and Back goes home.
 17. Edit any card: the **Circles** row shows "Family" or "None"; tick and untick circles in its menu, save, and the card's capsule follows.
-18. Hold a card in Family and tap Add to circle: Family is ticked. Tap it: the card leaves Family and its capsule goes; the card stays on Coming up.
+18. Hold a card in Family and tap Add to circle: Family is ticked. Tap it: it unticks and the list stays open; tick Work too, then tap **Done**. The card leaves Family and joins Work, and its capsule follows; the card stays on Coming up.
 19. In Add to circle tap New circle: only a name prompt appears, with Create dimmed until you type. Type "Book club" and tap Create: you're still on the same card, now with a Book club capsule.
 20. Make a circle with no one in it and tap its dashed folder: Edit circle opens to add people.
 
@@ -124,7 +124,7 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 1. On Coming up, pull the front card down slowly: a magnifying glass fades in at the top, and past about a finger's width you feel one light tap. Let go: the search field rises above the keyboard, the stack dimmed behind. A short pull springs back and does nothing.
 2. Type "zoe": Zoë's card is listed with its face, what it is, and "In N days · date". Type a few letters of a family name: everyone who has it is listed, soonest first. Tap one: search closes and that card is in front.
 3. Type a name no one has: "No results for “…”", "Check the spelling or try a new search." and **Add a card for “…”** as a tinted button (a tonal one on Android). Tap it: the editor opens with that name filled in.
-4. Open search with the magnifying glass in the bottom bar. Close it with ✕ on iPhone, and with the arrow or the back gesture on Android: the stack is where it was. On Circles there is no magnifying glass.
+4. Open search with the magnifying glass in the bottom bar: the keyboard rises at once, the first time too. Close it with ✕ on iPhone, and with the arrow or the back gesture on Android: the stack is where it was. On Circles there is no magnifying glass.
 5. Tap the "1 of N" counter: left of its middle goes back a card, right goes forward; it no longer opens a month list (spec 016).
 6. With VoiceOver or TalkBack, the magnifying glass reads "Search", the counter reads "Card 1 of N", and a result reads its card.
 7. With Reduce Motion on, a pick from search lands at once.
@@ -134,11 +134,11 @@ Have more than seven cards, including one whose name has an accent (Zoë).
 Have cards in at least three months, a couple's anniversary, and one date today or tomorrow.
 
 1. On Coming up, the calendar button sits between the counter and the magnifying glass. With no cards it isn't there. On Circles it isn't there.
-2. Tap it: All dates rises as Settings does, with ✕ and "All dates". The months run from this one, each under a small heading ("JANUARY 2027" on iPhone, "January 2027" on Android), months with no dates left out.
-3. Each row: the face in a ring of the card's colour (a couple's two faces overlapping), the names in bold, "Turns 61 · 12 Jan · Tue" or "Birthday", "Anniversary", "In memory" or the label, and the countdown in a capsule of the card's colour: "Today", "Tomorrow", "8 days". Check the colours in light and dark.
-4. Tap a row far down: All dates closes and that card is in front. Open it again and close with ✕, and on Android with back: the stack is where it was.
-5. With VoiceOver or TalkBack, a row reads as one sentence, "Mum, Turns 61, Tuesday 12 January, In 8 days", as a button, and each month heading is a heading.
-6. At the largest text size the line under the name wraps and the capsule moves under it; nothing is cut.
+2. Tap it: All dates rises as Settings does, with ✕ and "All dates". The months run from this one, each under its name in large type ("January"; with the year once it turns) and "N dates" on the right; months with no dates are left out.
+3. Each month's cards lie in a stack in their own colours, each overlapping the one before. Every card shows its face, the names, "Turns 61 · 12 Jan" (or "Birthday", "Anniversary", "In memory" or the label) and "In 8 days", "Tomorrow" or "Today". The month's last card shows whole with its date tile, what it means and the weekday. A couple shows one face with both initials. Check the colours in light and dark.
+4. Tap a card far down: All dates closes and that card is in front. Open it again and close with ✕, and on Android with back: the stack is where it was.
+5. With VoiceOver or TalkBack, a card reads as one sentence, "Mum, Turns 61, Tuesday 12 January, In 8 days", as a button, and each month heading is a heading.
+6. At the largest text size the countdown moves under the name; nothing is cut or hidden under the next card.
 7. With 200 cards, All dates opens and scrolls without a stutter.
 
 ## 8. Import (spec 012)

@@ -26,7 +26,7 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 **Inside a circle** (story 2) is a route of its own, `/circles/:circleId`. The system back actions then work as they do everywhere, and the screen reader hears a new screen.
 
 - **Opening.** The circle card flies into a lid at the top as a `Hero` with `transitionOnUserGestures` (D39). The people's cards slide out beneath it with 30ms of stagger for the first five (D43).
-- **The lid** shows the circle's name and its folder of faces. It has Back on the leading side and + on the trailing side, as the bar buttons are drawn (D97).
+- **The lid** shows the circle's name and count. It has Back on the leading side and Edit on the trailing side, as the bar buttons are drawn (D97, D118).
 - **The people** are one overlapping vertical stack of upright person cards, 76pt of each visible (D41). It scrolls when it is taller than the screen.
 - **Back.** Back, a tap on the lid, the iOS edge swipe and Android's predictive back all pop the route (D42). A route's animation reverses from wherever it is, so an interrupted open or close turns round without waiting (D44).
 - **Reduce Motion** turns the open and the close into a 150ms cross-fade (D43).
@@ -35,7 +35,7 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 
 **Changing who is in a circle** (story 3):
 
-- **The picker.** + in the lid opens the New circle sheet in its edit form. It is titled "Edit circle" and its name can be changed. Current members are ticked, there is Done for Create, and there is a New card tile at the start of the grid (story 3.1, D51). New card closes the picker and opens the editor with the circle filled in (story 4.1). The editor already writes the person, the date and the membership in one `saveCard` (spec 007).
+- **The picker.** Edit in the lid opens the New circle sheet in its edit form. It is titled "Edit circle" and its name can be changed. Current members are ticked, there is Done for Create, and there is a New card tile at the start of the grid (story 3.1, D51). New card closes the picker and opens the editor with the circle filled in (story 4.1). The editor already writes the person, the date and the membership in one `saveCard` (spec 007).
 - **Add to circle** is enabled in the hold menu and the opened card's actions (spec 006 FR-004). It lists the circles, the person's own ones ticked, and adding is the third tap (story 3.2); tapping a ticked one takes the person out, and New circle asks only for a name (D112). The list is an action sheet on iOS, because Flutter's system context menu has no submenus, and a simple dialog on Android ([M3 dialogs](https://m3.material.io/components/dialogs/guidelines)), from the hold menu and the opened card alike. A couple's card adds both people.
 - **Deleting a circle** is in the circle card's hold menu (Edit circle, Delete circle, Delete last and red). Delete asks with the platform confirmation (`confirm`, D90) and then calls `deleteCircle`, which keeps the people and their cards (story 3.3).
 
@@ -46,13 +46,13 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 | `lib/ui/core/ui/deck/` (`deck.dart` from `coming_up/widgets/card_stack.dart`, with `stack_layout.dart`, `deck_physics.dart`, `riffle.dart` moved) | ui | The shared stack: paging, piles, riffle, screen reader actions, over any card; `CardStack` stays as Coming up's cards on it |
 | `lib/ui/core/ui/circle_card.dart`, `circle_view.dart` | ui | The circle card (FR-001) and its facts |
 | `lib/ui/core/ui/hold_menu.dart` | ui | The hold menu over any items, taken out of `card_actions.dart` for circle cards |
-| `lib/ui/core/ui/face_folder.dart` | ui | Up to four spheres in a 2 × 2 tile, used by the circle card and the lid |
+| `lib/ui/core/ui/face_folder.dart` | ui | Up to four spheres in a 2 × 2 tile, used by the circle card |
 | `lib/ui/circles/view_models/circles_view_model.dart` | ui | The circles in order, each with its member count and first four faces |
 | `lib/ui/circles/widgets/circles_stack.dart` | ui | The circles side of home: the deck of circle cards, or the intro card |
 | `lib/ui/circles/view_models/circle_view_model.dart` | ui | One circle's people as person cards, ordered by next date |
 | `lib/ui/circles/widgets/circle_screen.dart` | ui | Inside a circle: the lid (as a Hero) and the people's stack |
 | `lib/ui/circles/widgets/circle_transition.dart` | ui | The circle's route: only the tint fades, 150ms under Reduce Motion, and the iOS edge swipe and Android predictive back, which a custom route doesn't get by itself |
-| `lib/ui/core/ui/bar_buttons.dart`, `date_card.dart` | ui | `BarSymbolButton` for the lid's Back and +; the card's header inside a circle (the countdown, the name, a small face) |
+| `lib/ui/core/ui/bar_buttons.dart`, `date_card.dart` | ui | `BarSymbolButton` for the lid's Back and `BarEditButton` for its Edit; the card's header inside a circle (the countdown, the name, a small face) |
 | `lib/ui/circles/view_models/circle_sheet_view_model.dart` | ui | The name, the ticks, Create or Done |
 | `lib/ui/circles/widgets/circle_sheet.dart` | ui | New circle and its edit form: name, suggested names, the people's grid, New card |
 | `lib/ui/circles/widgets/add_to_circle.dart` | ui | Add to circle's list, used by Coming up and the opened card |

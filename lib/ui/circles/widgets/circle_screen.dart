@@ -19,7 +19,6 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
-import 'package:datebook/ui/core/ui/face_folder.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -111,7 +110,7 @@ class CircleScreen extends ConsumerWidget {
                           child: Lid(
                             circle: state.circle,
                             onBack: back,
-                            onAdd: () => unawaited(
+                            onEdit: () => unawaited(
                               context.push<String>(Routes.editCircle(circleId)),
                             ),
                           ),
@@ -185,26 +184,25 @@ class CircleHero extends StatelessWidget {
   );
 }
 
-/// The circle card at the top of the screen: Back, its faces and name, and
-/// + to change who is in it (D39, D42, D51). A tap on it goes back.
+/// The circle card at the top of the screen: Back, its name and count, and
+/// Edit (D39, D42, D118). A tap on it goes back.
 class Lid extends StatelessWidget {
   const Lid({
     required this.circle,
     required this.onBack,
-    required this.onAdd,
+    required this.onEdit,
     super.key,
   });
 
   final CircleView circle;
   final VoidCallback onBack;
-  final VoidCallback onAdd;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final brightness = theme.brightness;
-    final page = theme.scaffoldBackgroundColor;
     final swatch = CardPalette.of(circle.color);
     final fill = swatch.fill(brightness);
     final ink = swatch.ink(brightness);
@@ -236,12 +234,6 @@ class Lid extends StatelessWidget {
                     color: ink,
                     fill: buttonFill,
                   ),
-                  FaceFolder(
-                    faces: circle.faces,
-                    fill: Color.lerp(fill, page, AppDepth.tile)!,
-                    ink: ink,
-                    size: AppSizes.lidFolder,
-                  ),
                   Expanded(
                     child: ExcludeSemantics(
                       child: Column(
@@ -264,11 +256,10 @@ class Lid extends StatelessWidget {
                       ),
                     ),
                   ),
-                  BarSymbolButton(
-                    label: strings.circleAddPeople,
-                    ios: CupertinoIcons.add,
-                    android: Icons.person_add_alt,
-                    onPressed: onAdd,
+                  BarEditButton(
+                    label: strings.cardActionEdit,
+                    icon: CardAction.edit.icon,
+                    onPressed: onEdit,
                     color: ink,
                     fill: buttonFill,
                   ),

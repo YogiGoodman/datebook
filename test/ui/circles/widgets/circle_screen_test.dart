@@ -6,6 +6,7 @@ import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
+import 'package:datebook/ui/core/ui/face_folder.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,10 @@ Finder get pileCards => find.descendant(
 Finder symbol(String label) => find.byWidgetPredicate(
   (widget) => widget is BarSymbolButton && widget.label == label,
 );
+
+/// The lid's Edit (D118).
+Finder get lidEdit =>
+    find.descendant(of: find.byType(Lid), matching: find.byType(BarEditButton));
 
 Future<void> openFamily(WidgetTester tester) async {
   await showCircles(tester);
@@ -157,27 +162,44 @@ void main() {
         expect(find.byType(CircleScreen), findsNothing);
       });
 
-      testWidgets('S3.1 + opens the picker with members ticked and New card', (
+      testWidgets('D118 the lid has Back, the name and count, and Edit only', (
         tester,
       ) async {
-        final semantics = tester.ensureSemantics();
         await pumpHome(tester, library, platform: platform);
         await openFamily(tester);
-
-        await tester.tap(symbol('Add people'));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(CircleSheet), findsOneWidget);
-        expect(find.text('Edit circle'), findsOneWidget);
+        expect(lidEdit, findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(CircleSheet),
-            matching: find.bySemanticsLabel('New card'),
+            of: find.byType(Lid),
+            matching: find.byType(FaceFolder),
           ),
-          findsOneWidget,
+          findsNothing,
         );
-        semantics.dispose();
+        expect(symbol('Add people'), findsNothing);
       });
+
+      testWidgets(
+        'S3.1 Edit opens the picker with members ticked and New card',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          await pumpHome(tester, library, platform: platform);
+          await openFamily(tester);
+
+          await tester.tap(lidEdit);
+          await tester.pumpAndSettle();
+
+          expect(find.byType(CircleSheet), findsOneWidget);
+          expect(find.text('Edit circle'), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(CircleSheet),
+              matching: find.bySemanticsLabel('New card'),
+            ),
+            findsOneWidget,
+          );
+          semantics.dispose();
+        },
+      );
 
       testWidgets('S4.1 New card from inside Family fills Family', (
         tester,
@@ -185,7 +207,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await pumpHome(tester, library, platform: platform);
         await openFamily(tester);
-        await tester.tap(symbol('Add people'));
+        await tester.tap(lidEdit);
         await tester.pumpAndSettle();
 
         await tester.tap(
