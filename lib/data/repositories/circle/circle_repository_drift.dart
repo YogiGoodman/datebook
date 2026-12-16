@@ -98,6 +98,17 @@ final class CircleRepositoryDrift implements CircleRepository {
       );
 
   @override
+  Future<Result<void>> removeFromCircle(String personId, String circleId) =>
+      Result.guard(
+        () =>
+            (_db.delete(_db.circleMembers)..where(
+                  (m) =>
+                      m.circleId.equals(circleId) & m.personId.equals(personId),
+                ))
+                .go(),
+      );
+
+  @override
   Future<Result<void>> updateCircle(
     String circleId, {
     required String name,

@@ -100,7 +100,7 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 2. Tap **New circle**. The sheet rises with ✕, "New circle" and Create dimmed. Tap **Family**: the name fills and Create lights. Pick a colour, tick three people and tap Create. The Family card is in that colour and shows the group icon, "Circle · 3 people", their three faces in a triangle, "Family" and "…'s birthday is in N days". Edit a circle down to one person and to two: one large face, then two overlapping. Untick everyone: a dashed folder, "No one in this circle yet" and **Add people**, which opens Edit circle.
 3. Tap + at the bottom right: a menu offers **New card** and **New circle**. Make a second circle; it comes to the front. Swipe between the two circles as on Coming up, and tap the left edge to go back.
 4. Tap **Coming up** and back to **Circles**: each side is where you left it.
-5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked and dimmed. Do the same from an opened card's actions row.
+5. On Coming up, hold a card, choose **Add to circle** and pick a circle: the card shows the circle's dot and name at the top right. Open the menu again: that circle is ticked. Do the same from an opened card's actions row.
 6. Hold a circle card: **Edit circle** opens the sheet with its members ticked; rename it, untick someone, tap Done. **New card** first in its grid opens the editor with the circle filled in. **Delete circle**, confirmed, removes the circle and keeps its people and their cards.
 7. With VoiceOver or TalkBack, a circle card reads as "Family, circle of 3 people" with Next card and Previous card; the last circle has no Next card.
 8. Tap the Family card. It flies up into a short lid with Back, the folder, "Family", "Circle · 3 people" and +, and the people's cards rise from under it one after another, 76pt of each showing the countdown, the name and a small face, the soonest first.
@@ -109,10 +109,13 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 11. Inside Family, tap +: Edit circle opens with the members ticked and New card first. Tap New card: the editor opens with Family filled in; save, and the new person joins the pile.
 12. Turn on Reduce Motion (iOS) or Remove animations (Android) and open a circle: the screen cross-fades in under a fifth of a second with no flight.
 13. On Coming up, the selected half of Coming up | Circles is clearly lighter (white with a shadow on iPhone in light mode, grey in dark).
-14. Swipe past the last circle: "That's all your circles" with **Back to the first circle** and **New circle**.
+14. Swipe past the last circle: "That's all your circles" with **Back to the first circle** only.
 15. On Coming up, tap the circle capsule at the top of a card in Family: Family opens. For a card in two circles, the capsule says "Family +1" and a tap asks which.
 16. Inside Family, hold a card: the same menu as on Coming up. Tap Edit, change something and save: you're back on the pile, and Back goes home.
 17. Edit any card: the **Circles** row shows "Family" or "None"; tick and untick circles in its menu, save, and the card's capsule follows.
+18. Hold a card in Family and tap Add to circle: Family is ticked. Tap it: the card leaves Family and its capsule goes; the card stays on Coming up.
+19. In Add to circle tap New circle: only a name prompt appears, with Create dimmed until you type. Type "Book club" and tap Create: you're still on the same card, now with a Book club capsule.
+20. Make a circle with no one in it and tap its dashed folder: Edit circle opens to add people.
 
 ## 7. Search and jump (spec 011)
 

@@ -21,6 +21,9 @@ abstract interface class CircleRepository {
   /// Does nothing if the person is already a member.
   Future<Result<void>> addToCircle(String personId, String circleId);
 
+  /// Does nothing if the person isn't a member; keeps the person and cards.
+  Future<Result<void>> removeFromCircle(String personId, String circleId);
+
   /// Renames and recolours the circle and replaces its members with
   /// [personIds], in one write; the circle keeps its place.
   Future<Result<void>> updateCircle(

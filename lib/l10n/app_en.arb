@@ -807,6 +807,10 @@
   "@newCircle": {
     "description": "Button and sheet title that make a new circle."
   },
+  "newCirclePrompt": "Enter a name for this circle.",
+  "@newCirclePrompt": {
+    "description": "Message in the New circle name prompt opened from Add to circle (D112)."
+  },
   "createButton": "Create",
   "@createButton": {
     "description": "Saves a new circle."

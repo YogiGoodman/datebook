@@ -55,3 +55,12 @@ The owner reviewed the built screens and approved all twelve recommendations on 
 - **The end of the circles stack (D108).** Like Coming up's closing card, the last circle card is followed by one that says "That's all your circles" with **New circle** and **Back to the first**.
 - **The circle mark opens the circle (D109).** On a person's card the mark is a small tinted capsule with the circle's dot and name, at least a 44pt target, and a tap opens that circle. A card in more circles keeps D61's "+1" inside the capsule, and a tap then asks which circle to open (an action sheet on iOS, a menu on Android). Amends D61.
 - **Editing from inside a circle (D110).** A card in the pile has the same hold menu as on Coming up, with Edit, so editing takes two steps as it does on Coming up. Saving from that menu returns to the pile, where Back or the edge swipe goes home. Close, swipe down and Android back stay as they are. Amends story 2.2, which stays the tap's behaviour.
+
+## Decided at the owner's second review of 16 December 2026
+
+The owner asked for these on the evening of 16 December 2026.
+
+- **Add to circle can take a card out (D112).** A ticked circle is no longer dimmed: tapping it takes the card's people out of that circle, as a ticked menu item toggles. Their cards stay. This amends the plan's "ticked and dimmed".
+- **New circle from Add to circle asks only for a name (D112).** It opens an alert with one name field, as Photos asks for a new album's name, and creates the circle with the card's people and the colour fewest circles have. You stay on the card. The full New circle sheet stays for + and the intro.
+- **The empty folder adds people (D113).** On a circle with no one in it, tapping the dashed folder with the person and plus opens Edit circle, as **Add people** does.
+- **The closing card has no New circle (D114).** + already makes a circle, so a second way on the closing card was a repeat. It keeps "That's all your circles" and **Back to the first circle**. Amends D108.

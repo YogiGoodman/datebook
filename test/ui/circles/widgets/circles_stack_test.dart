@@ -4,6 +4,7 @@ import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
+import 'package:datebook/ui/core/ui/face_folder.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -207,6 +208,17 @@ void main() {
         expect(find.text('Edit circle'), findsOneWidget);
       });
 
+      testWidgets('D113 the empty folder opens Add people too', (tester) async {
+        library.circles['family'] = aCircle(id: 'family');
+        await pumpHome(tester, library, platform: platform);
+        await showCircles(tester);
+
+        await tester.tap(find.byType(FaceFolder).hitTestable());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit circle'), findsOneWidget);
+      });
+
       testWidgets('D108 after the last circle, Back to the first', (
         tester,
       ) async {
@@ -226,6 +238,11 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('2 circles').hitTestable(), findsOneWidget);
+        // + already makes a circle, so the closing card doesn't (D114).
+        expect(
+          find.widgetWithText(TextButton, 'New circle').hitTestable(),
+          findsNothing,
+        );
         await tester.tap(find.text('Back to the first circle').hitTestable());
         await tester.pumpAndSettle();
         expect(
