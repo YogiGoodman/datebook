@@ -1,6 +1,6 @@
 # 010. Circles
 
-**Status:** Planned · **Milestone:** M4 · **Depends on:** 003, 005, 007
+**Status:** In progress; the Circles side is built · **Milestone:** M4 · **Depends on:** 003, 005, 007
 
 Optional groups of people (Family, School, Work), shown as a second stack beside Coming up. Nobody has to use them, and the rest of the app doesn't change for someone who never does (D39 to D45, D49 to D51, D60, D61; [journey 5](../../docs/reference/ux-decision-log.md#journeys)).
 
@@ -13,7 +13,7 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 1. **Given** no circles, **when** Circles is selected in the segmented control, **then** the screen cross-fades to one intro card that says what circles are for, with New circle (D49).
 2. **Given** New circle, **when** the person taps the suggested name "Family", ticks three people and taps Create, **then** the circle exists with those three, in four taps plus ticks (D50, D53).
 3. **Given** the name field, **when** empty, **then** Create is dimmed.
-4. [NEEDS CLARIFICATION: how later circles are made. The plan proposes + on the Circles side as a menu with New card and New circle.]
+4. **Given** at least one circle, **when** + is tapped on the Circles side, **then** a menu offers New card and New circle (D100).
 
 ### Story 2: Inside a circle (P1)
 

@@ -16,6 +16,16 @@ abstract final class AppSizes {
   static const double cardMargin = 28;
   static const double sphere = 196;
   static const double sphereMin = 96;
+
+  /// A circle's folder: iOS's app-folder corner, gaps and four faces (D60).
+  static const double folderRadiusRatio = 0.225;
+  static const double folderGapRatio = 0.08;
+  static const int folderFaces = 4;
+
+  /// The people picker's grid: tile width, sphere and tick (D50).
+  static const double pickerTile = 96;
+  static const double pickerSphere = 64;
+  static const double pickerTick = 22;
   static const double stackEdgeNear = 16;
   static const double stackEdgeFar = 30;
   static const double leftPileVisible = 18;

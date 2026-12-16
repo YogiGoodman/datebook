@@ -2,6 +2,7 @@ import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/card_detail/widgets/detail_transition.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
+import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
 import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
 import 'package:datebook/ui/core/ui/sheet_transition.dart';
 import 'package:datebook/ui/settings/widgets/settings_screen.dart';
@@ -26,6 +27,39 @@ final routerProvider = Provider<GoRouter>((ref) {
           key: state.pageKey,
           child: const SettingsScreen(),
         ),
+      ),
+      GoRoute(
+        path: Routes.newCirclePath,
+        pageBuilder: (context, state) => sheetPage(
+          context,
+          key: state.pageKey,
+          child: CircleSheet(
+            target: (
+              circleId: null,
+              personIds: [
+                ...?state.uri.queryParameters['people']
+                    ?.split(',')
+                    .where((id) => id.isNotEmpty),
+              ],
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.editCirclePattern,
+        pageBuilder: (context, state) {
+          final circleId = state.pathParameters['circleId']!;
+          return sheetPage(
+            context,
+            key: state.pageKey,
+            child: CircleSheet(
+              target: (circleId: circleId, personIds: const []),
+              // The editor takes the sheet's place, the circle filled in.
+              onNewCard: () =>
+                  context.pushReplacement(Routes.newCard(circleId: circleId)),
+            ),
+          );
+        },
       ),
       // Before the detail, whose pattern would also match `new`.
       GoRoute(

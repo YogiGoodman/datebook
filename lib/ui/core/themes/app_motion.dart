@@ -22,6 +22,9 @@ abstract final class AppMotion {
   static const fade = Durations.short3;
   static const tint = Durations.short4;
 
+  /// Coming up and Circles cross-fading, as peers (navigation model).
+  static const segmentFade = Durations.short4;
+
   /// The editor sheet rising or falling.
   static const sheetDuration = Durations.medium2;
   static const pressedScale = 0.98;

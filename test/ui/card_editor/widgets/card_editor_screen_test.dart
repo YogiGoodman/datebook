@@ -95,7 +95,7 @@ Future<void> openNew(WidgetTester tester) async {
 Future<void> editFront(WidgetTester tester, String name) async {
   final node = tester.getSemantics(cardLabelled('$name,'));
   tester
-      .renderObject(find.byType(PageView))
+      .renderObject(find.byType(PageView).first)
       .owner!
       .semanticsOwner!
       .performAction(

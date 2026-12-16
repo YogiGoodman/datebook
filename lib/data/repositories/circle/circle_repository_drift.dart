@@ -97,6 +97,23 @@ final class CircleRepositoryDrift implements CircleRepository {
       );
 
   @override
+  Future<Result<void>> updateCircle(
+    String circleId, {
+    required String name,
+    required List<String> personIds,
+  }) => Result.guard(
+    () => _db.transaction(() async {
+      await (_db.update(_db.circles)
+            ..where((circle) => circle.id.equals(circleId)))
+          .write(CirclesCompanion(name: Value(name)));
+      await (_db.delete(
+        _db.circleMembers,
+      )..where((member) => member.circleId.equals(circleId))).go();
+      await _insertMembers(circleId, personIds);
+    }),
+  );
+
+  @override
   Future<Result<void>> deleteCircle(String circleId) => Result.guard(
     () => (_db.delete(
       _db.circles,

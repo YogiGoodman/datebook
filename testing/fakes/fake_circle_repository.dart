@@ -57,6 +57,23 @@ final class FakeCircleRepository implements CircleRepository {
       _write(() => _library.join(circleId, personId));
 
   @override
+  Future<Result<void>> updateCircle(
+    String circleId, {
+    required String name,
+    required List<String> personIds,
+  }) => _write(() {
+    personIds.forEach(_library.requirePerson);
+    final circle = _library.circles[circleId];
+    if (circle != null) {
+      _library.circles[circleId] = circle.copyWith(name: name);
+    }
+    _library.circleMembers[circleId] = [];
+    for (final id in personIds) {
+      _library.join(circleId, id);
+    }
+  });
+
+  @override
   Future<Result<void>> deleteCircle(String circleId) => _write(() {
     _library.circles.remove(circleId);
     _library.circleMembers.remove(circleId);

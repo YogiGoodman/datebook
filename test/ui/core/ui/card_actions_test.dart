@@ -54,7 +54,7 @@ void main() {
       expect([for (final item in items) (item.child! as Text).data], labels);
       expect(
         [for (final item in items) item.onPressed != null],
-        [true, false, false, true],
+        [true, true, false, true],
       );
       final error = Theme.of(tester.element(find.text('Card')))
           .colorScheme
@@ -99,7 +99,7 @@ void main() {
       expect(actions, hasLength(4));
       expect(
         [for (final a in actions) a.onPressed != null],
-        [true, false, false, true],
+        [true, true, false, true],
       );
       expect(actions.last.isDestructiveAction, isTrue);
       for (final label in labels) {
@@ -114,7 +114,7 @@ void main() {
   });
 
   testWidgets(
-    'S2.2 the opened card has the same four, Edit and Delete enabled',
+    'S2.2 the opened card has the same four, Share disabled until 013',
     (tester) async {
       await pumpComponent(
         tester,
@@ -127,7 +127,7 @@ void main() {
       expect([for (final b in buttons) b.tooltip], labels);
       expect(
         [for (final b in buttons) b.onPressed != null],
-        [true, false, false, true],
+        [true, true, false, true],
       );
 
       await tester.tap(find.byTooltip('Delete'));

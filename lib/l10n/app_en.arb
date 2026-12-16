@@ -706,5 +706,83 @@
   "dayField": "Day",
   "@dayField": {
     "description": "Spoken name of the wheel of days when picking a date without a year on Android."
+  },
+  "circleCount": "Circle · {count, plural, =1{1 person} other{{count} people}}",
+  "@circleCount": {
+    "description": "Top of a circle card: how many people the circle holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "circleSentence": "{name}, circle of {count, plural, =1{1 person} other{{count} people}}",
+  "@circleSentence": {
+    "description": "What a screen reader says for a circle card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "circlesIntroTitle": "Group the people you think of together",
+  "@circlesIntroTitle": {
+    "description": "Title of the card Circles shows before any circle exists."
+  },
+  "circlesIntroLine": "Family, school or work. Circles are optional; Coming up always shows everyone.",
+  "@circlesIntroLine": {
+    "description": "Line on the Circles intro card: what circles are for."
+  },
+  "newCircle": "New circle",
+  "@newCircle": {
+    "description": "Button and sheet title that make a new circle."
+  },
+  "createButton": "Create",
+  "@createButton": {
+    "description": "Saves a new circle."
+  },
+  "editCircle": "Edit circle",
+  "@editCircle": {
+    "description": "Title of a circle's edit form, and the hold-menu action that opens it."
+  },
+  "deleteCircle": "Delete circle",
+  "@deleteCircle": {
+    "description": "Hold-menu action on a circle card."
+  },
+  "circlePeople": "People",
+  "@circlePeople": {
+    "description": "Heading over the people to tick in a circle."
+  },
+  "circleSuggestFamily": "Family",
+  "@circleSuggestFamily": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "circleSuggestSchool": "School",
+  "@circleSuggestSchool": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "circleSuggestUniversity": "University",
+  "@circleSuggestUniversity": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "circleSuggestWork": "Work",
+  "@circleSuggestWork": {
+    "description": "A suggested circle name, filled in with one tap."
+  },
+  "deleteCircleBody": "The people in it and their cards stay.",
+  "@deleteCircleBody": {
+    "description": "Under the question when deleting a circle."
+  },
+  "deleteCircleTitle": "Delete {name}?",
+  "@deleteCircleTitle": {
+    "description": "Question before deleting a circle.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

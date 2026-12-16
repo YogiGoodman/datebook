@@ -1,4 +1,4 @@
-import 'package:datebook/ui/coming_up/widgets/riffle.dart';
+import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ms = Duration(milliseconds: 1);

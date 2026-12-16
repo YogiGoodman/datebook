@@ -92,6 +92,42 @@ void main() {
         ));
       });
 
+      test('010 updating renames and replaces members in place', () async {
+        final family = aCircle();
+        await circles.createCircle(family, [a.id]);
+
+        expect(
+          await circles.updateCircle(
+            family.id,
+            name: 'Cousins',
+            personIds: [b.id, c.id],
+          ),
+          isA<Ok<void>>(),
+        );
+
+        expect(await circles.watchCircles().first, [
+          family.copyWith(name: 'Cousins'),
+        ]);
+        expect(await circles.watchMemberIds(family.id).first, [b.id, c.id]);
+      });
+
+      test('010 a failed update changes nothing', () async {
+        final family = aCircle();
+        await circles.createCircle(family, [a.id]);
+
+        expect(
+          await circles.updateCircle(
+            family.id,
+            name: 'Cousins',
+            personIds: ['missing'],
+          ),
+          isA<Err<void>>(),
+        );
+
+        expect(await circles.watchCircles().first, [family]);
+        expect(await circles.watchMemberIds(family.id).first, [a.id]);
+      });
+
       test('circles are ordered by position', () async {
         final friends = aCircle(name: 'Friends', position: 1);
         final family = aCircle(position: 0);

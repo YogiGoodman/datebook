@@ -69,6 +69,7 @@ lib/
     │   ├── datebook_app.dart         MaterialApp.router: themes, localisations, router
     │   ├── themes/                   Tokens: app_colors.dart, app_typography.dart, app_spacing.dart, app_motion.dart; app_theme.dart
     │   ├── ui/                       Shared components: date_card.dart, face_sphere.dart, date_tile.dart ...
+    │   │   └── deck/                 The stack Coming up and Circles share: deck.dart, stack_layout.dart, riffle.dart
     │   └── localization/             Locale-aware formatting helpers on top of intl
     └── coming_up/                    One folder per feature
         ├── view_models/

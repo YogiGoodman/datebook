@@ -6,6 +6,7 @@ import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,10 +42,7 @@ abstract final class EditorIcons {
     ios: CupertinoIcons.paintbrush,
     android: Icons.palette_outlined,
   );
-  static const RowIcon circle = (
-    ios: CupertinoIcons.person_3,
-    android: Icons.group_outlined,
-  );
+  static const RowIcon circle = circleIcon;
 }
 
 /// Birthday, Anniversary, In memory or Other.
