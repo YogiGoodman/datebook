@@ -41,6 +41,13 @@ abstract final class AppSizes {
   static const double pickerHeight = 300;
   static const double wheelItem = 32;
 
+  /// Android's month and day wheels, as its NumberPicker: five rows of a
+  /// touch target each, nearly flat, in a dialog of a fixed width so
+  /// nothing moves as the month changes (D99).
+  static const int materialWheelRows = 5;
+  static const double materialWheelDiameter = 8;
+  static const double materialWheelDialogWidth = 280;
+
   /// Bar buttons on their container and the symbol inside, and a form
   /// row's icon and least height on iOS (D97).
   static const double barButton = 44;
