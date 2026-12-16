@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
+import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/all_dates/view_models/all_dates_view_model.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
@@ -9,15 +10,17 @@ import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
+import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every coming date by month, as people (spec 016, D115). Pops with the
-/// occasion id of the row tapped.
+/// Every coming date by month (spec 016, D115). A card opens over it, and
+/// its Close comes back here (D119).
 class AllDatesSheet extends ConsumerWidget {
   const AllDatesSheet({super.key});
 
@@ -41,7 +44,7 @@ class AllDatesSheet extends ConsumerWidget {
                   child: AllDatesList(
                     sections: sections,
                     onPick: (card) =>
-                        Navigator.of(context).pop(card.occasionId),
+                        unawaited(context.push(Routes.card(card.occasionId))),
                   ),
                 ),
               ],
@@ -342,13 +345,16 @@ class _StackCardState extends State<_StackCard> {
         child: AnimatedScale(
           scale: _pressed ? AppMotion.pressedScale : 1,
           duration: AppMotion.press,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: const BorderRadius.all(AppRadii.sheet),
-              boxShadow: AppShadows.card,
+          child: CardHero(
+            occasionId: card.occasionId,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: const BorderRadius.all(AppRadii.sheet),
+                boxShadow: AppShadows.card,
+              ),
+              child: body,
             ),
-            child: body,
           ),
         ),
       ),

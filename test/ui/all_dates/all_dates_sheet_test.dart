@@ -1,5 +1,6 @@
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_sheet.dart';
+import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -111,7 +112,9 @@ void main() {
         semantics.dispose();
       });
 
-      testWidgets('S2.1 a row moves the stack to its card', (tester) async {
+      testWidgets('D119 a card opens over All dates, and Close comes back', (
+        tester,
+      ) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await _open(tester);
         await tester.scrollUntilVisible(
@@ -125,8 +128,29 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Gus'));
         await tester.pumpAndSettle();
-        expect(find.byType(AllDatesSheet), findsNothing);
-        expect(find.text('7 of 10'), findsOneWidget);
+        expect(find.byType(CardDetailScreen), findsOneWidget);
+
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(CardDetailScreen),
+                matching: ios
+                    ? find.bySemanticsLabel('Close')
+                    : find.byTooltip('Close'),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(CardDetailScreen), findsNothing);
+        expect(find.byType(AllDatesSheet), findsOneWidget);
+        expect(find.text('Gus').hitTestable(), findsOneWidget);
+
+        // Closing All dates leaves the stack where it was.
+        await tester.tap(
+          ios ? find.bySemanticsLabel('Close') : find.byTooltip('Close'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1 of 10'), findsOneWidget);
       });
 
       testWidgets('S2.2 Close leaves the stack where it was', (tester) async {

@@ -21,18 +21,18 @@ The person taps the calendar button and sees everyone's next date for the coming
 3. **Given** a month, **when** it shows, **then** its dates sit in one rounded group, one row each: the face with a thin gap and a ring in the card's colour, the name or the couple's names, one line such as "Turns 61 · 12 Jan · Tue" ("Birthday" when the year is unknown, "Anniversary", "In memory" or the label), and the countdown ("Tomorrow", "8 days") in a capsule in the card's colour.
 4. **Given** today's date, **when** All dates shows, **then** its row says "Today".
 
-### Story 2: Go to a date (P1)
+### Story 2: Look at a date (P1)
 
-From the year, the person taps someone and lands on their card.
+From the year, the person taps someone and their card opens over All dates; closing it goes back to the year (D119).
 
-**Why P1:** the overview is only useful if it leads somewhere.
+**Why P1:** All dates is a quick look ahead, so a tap should show the card and come back, not leave the year.
 
-**Independent test:** tap a row in May and check that Coming up shows that card in front.
+**Independent test:** tap a card in May, close it, and check that All dates is still there at May.
 
 **Acceptance scenarios**
 
-1. **Given** All dates, **when** a row is tapped, **then** the sheet closes and the Coming up stack moves to that card, as a search result does (spec 011).
-2. **Given** All dates, **when** Close or Android back is used, **then** it closes and the stack stays where it was. It closes as Settings does, which has no swipe down.
+1. **Given** All dates, **when** a card is tapped, **then** it grows into the opened card (spec 006) over All dates, with Close, Edit and its actions; Close or a swipe down shrinks it back into its place in the stack (owner, 16 December 2026, replacing "the sheet closes and the stack moves to that card").
+2. **Given** All dates, **when** Close or Android back is used, **then** it closes and Coming up's stack stays where it was. It closes as Settings does, which has no swipe down.
 
 ## Edge cases
 
@@ -58,7 +58,7 @@ From the year, the person taps someone and lands on their card.
 
 ## Success criteria
 
-- **SC-001**: From Coming up, any date in the next 12 months is two taps away: the calendar button, then its row.
+- **SC-001**: From Coming up, any date in the next 12 months is two taps away: the calendar button, then its card.
 - **SC-002**: All dates with 200 cards opens and scrolls without a dropped frame on the reference phones (spec 015).
 
 ## Out of scope
