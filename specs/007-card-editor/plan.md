@@ -115,7 +115,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | `dateField`, `yearKnown`, `doneButton` | Date, Include the year, Done |
 | `kindOther` | Other |
 | `occasionField`, `kindOther` | Occasion, Other |
-| `labelField`, `labelHint` | What is the date?, For example, Name day |
+| `labelField`, `labelHint` | Name of the occasion, For example, Name day |
 | `secondPerson`, `secondPersonHint` | With, Choose or type a name |
 | `colorField`, `colorName` | Colour, the seven colour names (a select on the colour) |
 | `circleField`, `noCircle` | Circle, No circle |

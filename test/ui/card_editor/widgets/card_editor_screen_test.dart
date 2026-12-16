@@ -662,7 +662,7 @@ void main() {
       expect(name.labelText, isNull);
       expect(name.hintText, 'Name');
       await chooseKind(tester, 'Other');
-      expect(decorationOf(tester, 'What is the date?').labelText, isNull);
+      expect(decorationOf(tester, 'Name of the occasion').labelText, isNull);
     });
 
     testWidgets('Android: a text field keeps its floating label', (
@@ -1033,7 +1033,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'What is the date?'),
+        find.widgetWithText(TextField, 'Name of the occasion'),
         'Name day',
       );
       await tester.pump();

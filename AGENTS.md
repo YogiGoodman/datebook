@@ -12,7 +12,7 @@ Datebook is a Flutter app for iPhone, iPad, Mac (as the iPad app) and Android th
 2. The spec you're working on: `specs/NNN-name/spec.md`, then its `plan.md` and `tasks.md`.
 3. [`docs/architecture/overview.md`](docs/architecture/overview.md) and [`docs/architecture/folder-structure.md`](docs/architecture/folder-structure.md) for where code goes.
 4. [`docs/guides/date-and-time.md`](docs/guides/date-and-time.md) before touching anything with a date, time, zone or locale format.
-5. [`docs/standards/coding.md`](docs/standards/coding.md) and [`docs/standards/testing.md`](docs/standards/testing.md).
+5. [`docs/standards/coding.md`](docs/standards/coding.md), [`docs/standards/testing.md`](docs/standards/testing.md) and [`docs/standards/writing.md`](docs/standards/writing.md) before adding or changing any text a person reads.
 
 ## Commands
 

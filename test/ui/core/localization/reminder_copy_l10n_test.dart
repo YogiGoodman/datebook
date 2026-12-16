@@ -38,8 +38,8 @@ void main() {
     expect(copy.digestTitle(2027, 1), 'January');
     expect(
       body,
-      'Mum turns 60 on 10 January, Arjun & Priya 10 years on 14 January, '
-      'and 2 more.',
+      "Mum turns 60 on 10 January, Arjun & Priya's anniversary on 14 January "
+      '(10 years) and 2 more.',
     );
   });
 
@@ -90,9 +90,9 @@ void main() {
         line('Sam+Leah', kind: OccasionKind.anniversary),
         line('Ana', kind: OccasionKind.other, label: 'Name day'),
       ], isLastDigest: false),
-      'Sam & Leah 1 year on 10 January, '
+      "Sam & Leah's anniversary on 10 January (1 year), "
       "Sam & Leah's anniversary on 10 January and "
-      'Ana: Name day on 10 January.',
+      "Ana's Name day on 10 January.",
     );
   });
 
@@ -104,7 +104,7 @@ void main() {
       copy.nudgeBody(
         line('Sam+Leah', kind: OccasionKind.anniversary, count: 10),
       ),
-      'Sam & Leah: 10 years tomorrow.',
+      "Sam & Leah's anniversary is tomorrow (10 years).",
     );
     expect(
       copy.nudgeBody(line('Sam+Leah', kind: OccasionKind.anniversary)),
@@ -116,7 +116,7 @@ void main() {
     );
     expect(
       copy.nudgeBody(line('Ana', kind: OccasionKind.other, label: 'Name day')),
-      'Ana: Name day tomorrow.',
+      "Ana's Name day is tomorrow.",
     );
   });
 

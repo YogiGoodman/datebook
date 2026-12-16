@@ -8,7 +8,7 @@ How Datebook is built and why. Specs (what to build) live in [`../specs/`](../sp
 2. [Architecture overview](architecture/overview.md): layers, data flow, state, errors.
 3. [Folder structure](architecture/folder-structure.md): where every file goes, and naming.
 4. [Date and time guide](guides/date-and-time.md): required reading before touching any date, time, zone or format.
-5. [Coding standards](standards/coding.md) and [testing standards](standards/testing.md).
+5. [Coding standards](standards/coding.md), [testing standards](standards/testing.md) and [writing standards](standards/writing.md).
 6. [UX guidelines](design/ux-guidelines.md) and the [design system](design/design-system.md), before touching any screen.
 7. [Setup](setup.md), to run the app.
 
@@ -19,7 +19,7 @@ How Datebook is built and why. Specs (what to build) live in [`../specs/`](../sp
 | [`constitution.md`](constitution.md) | The rules (C1 to C13) and how to change them |
 | [`setup.md`](setup.md) | From a fresh clone to the app on a phone |
 | [`architecture/`](architecture/) | [Overview](architecture/overview.md), [folder structure](architecture/folder-structure.md), [data model](architecture/data-model.md), [decisions](architecture/decisions.md) (A1 onwards) |
-| [`standards/`](standards/) | [Coding](standards/coding.md) and [testing](standards/testing.md) |
+| [`standards/`](standards/) | [Coding](standards/coding.md), [testing](standards/testing.md) and [writing](standards/writing.md) |
 | [`guides/`](guides/) | [Date and time](guides/date-and-time.md) |
 | [`design/`](design/) | [UX guidelines](design/ux-guidelines.md) and [design system](design/design-system.md) |
 | [`reference/`](reference/) | The pre-build documents the specs cite: [v1 architecture plan](reference/v1-architecture-plan.md), [pre-build review](reference/pre-build-review.md), [UX decision log](reference/ux-decision-log.md) (D01 to D79) |

@@ -1,3 +1,4 @@
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
@@ -119,7 +120,10 @@ void main() {
         await tester.tap(find.text('Delete circle'));
         await tester.pumpAndSettle();
         expect(find.text('Delete Family?'), findsOneWidget);
-        expect(find.text('The people in it and their cards stay.'), findsOne);
+        expect(
+          find.text("The people in it and their cards won't be deleted."),
+          findsOne,
+        );
         await tester.tap(find.text('Delete circle').last);
         await tester.pumpAndSettle();
 
@@ -169,7 +173,23 @@ void main() {
         await showCircles(tester);
 
         // 1 January 2027: Ann on 5 January is the soonest.
-        expect(find.text('Next: Ann, in 4 days').hitTestable(), findsOneWidget);
+        expect(
+          find.text("Ann's birthday is in 4 days").hitTestable(),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('D107 a day in memory reads respectfully', (tester) async {
+        addFamily();
+        library.occasions['Ann-birthday'] = library.occasions['Ann-birthday']!
+            .copyWith(kind: OccasionKind.memorial);
+        await pumpHome(tester, library, platform: platform);
+        await showCircles(tester);
+
+        expect(
+          find.text('Remembering Ann in 4 days').hitTestable(),
+          findsOneWidget,
+        );
       });
 
       testWidgets('D107 an empty circle offers Add people', (tester) async {
@@ -177,7 +197,10 @@ void main() {
         await pumpHome(tester, library, platform: platform);
         await showCircles(tester);
 
-        expect(find.text('No one yet').hitTestable(), findsOneWidget);
+        expect(
+          find.text('No one in this circle yet').hitTestable(),
+          findsOneWidget,
+        );
         await tester.tap(find.text('Add people').hitTestable());
         await tester.pumpAndSettle();
         expect(find.byType(CircleSheet), findsOneWidget);
@@ -203,7 +226,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('2 circles').hitTestable(), findsOneWidget);
-        await tester.tap(find.text('Back to the first').hitTestable());
+        await tester.tap(find.text('Back to the first circle').hitTestable());
         await tester.pumpAndSettle();
         expect(
           find.text("That's all your circles").hitTestable(),
