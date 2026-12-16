@@ -28,7 +28,7 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 
 **Acceptance scenarios**
 
-1. **Given** inside a circle, **when** + in the lid is tapped, **then** the people picker opens with current members ticked, plus New card (D51).
+1. **Given** inside a circle, **when** Edit in the lid is tapped, **then** the people picker opens with current members ticked, plus New card (D51, D118).
 2. **Given** a card's hold menu, **when** Add to circle is chosen and a circle picked, **then** the person joins it in three taps (D51).
 3. **Given** a circle, **when** deleted and confirmed, **then** its people and cards remain (spec 003 story 4).
 
@@ -64,3 +64,9 @@ The owner asked for these on the evening of 16 December 2026.
 - **New circle from Add to circle asks only for a name (D112).** It opens an alert with one name field, as Photos asks for a new album's name, and creates the circle with the card's people and the colour fewest circles have. You stay on the card. The full New circle sheet stays for + and the intro.
 - **The empty folder adds people (D113).** On a circle with no one in it, tapping the dashed folder with the person and plus opens Edit circle, as **Add people** does.
 - **The closing card has no New circle (D114).** + already makes a circle, so a second way on the closing card was a repeat. It keeps "That's all your circles" and **Back to the first circle**. Amends D108.
+
+## Decided at the owner's third review of 16 December 2026
+
+- **The lid is Back, the name and Edit (D118).** Inside a circle the lid shows Back, the circle's name with "Circle · N people", and **Edit**, the word as on the opened card (D96), which opens Edit circle. The folder of faces and + go: + read as "add" but opened the circle's editor, and the faces repeated the pile just below. Amends story 3.1 and D101.
+- **Add to circle stays open (D117).** Each tap ticks or unticks a circle at once and the list stays up for the next, until Done, as the editor's Circles menu does. New circle still closes it and asks for a name. Amends D112.
+

@@ -18,7 +18,7 @@ The person taps the calendar button and sees everyone's next date for the coming
 
 1. **Given** Coming up with cards, **when** the calendar button in the bottom bar is tapped, **then** All dates opens as a sheet with "All dates" and Close (✕, as in Settings; D96), starting at the current month.
 2. **Given** All dates, **when** it shows, **then** the dates are grouped by month for the next 12 months, soonest first, each month under a small heading such as "JANUARY 2027"; months with no dates are left out.
-3. **Given** a month, **when** it shows, **then** its dates sit in one rounded group, one row each: the face ringed in the card's colour, the name or the couple's names, one line such as "Turns 61 · 12 Jan · Tue" ("Birthday" when the year is unknown, "Anniversary", "In memory" or the label), and the countdown ("Tomorrow", "8 days") in a capsule in the card's colour.
+3. **Given** a month, **when** it shows, **then** its dates sit in one rounded group, one row each: the face with a thin gap and a ring in the card's colour, the name or the couple's names, one line such as "Turns 61 · 12 Jan · Tue" ("Birthday" when the year is unknown, "Anniversary", "In memory" or the label), and the countdown ("Tomorrow", "8 days") in a capsule in the card's colour.
 4. **Given** today's date, **when** All dates shows, **then** its row says "Today".
 
 ### Story 2: Go to a date (P1)
@@ -38,7 +38,7 @@ From the year, the person taps someone and lands on their card.
 
 - No cards: the calendar button is hidden, as Search is, because the welcome card is the only thing to see.
 - A person with two dates (a birthday and an "other" day) has two rows, each labelled, as on their cards (D70).
-- A couple's row shows both faces overlapping, as on the circle card with two people (D107), and both names.
+- A couple's row shows their card's face, both initials on one sphere, and both names, as in the approved mockup (owner's third review).
 - 29 February in a common year shows on 28 February, as everywhere (C4).
 - Large text: the line under the name wraps. From the first accessibility size the countdown capsule moves under the line, so the names keep the row's width.
 - A date today shows "Today" and sits first.
@@ -70,3 +70,13 @@ From the year, the person taps someone and lands on their card.
 ## Decided with the owner
 
 - **All dates replaces Jump to a month** (owner, 16 December 2026). The counter becomes a position marker only, and the month jump sheet (spec 011 story 2) retires, because All dates shows every month and leads to its cards.
+
+## Decided at the owner's third review of 16 December 2026
+
+On a phone the first build looked cramped next to the approved mockup (all-dates-grouped.png), so it now follows the mockup closely:
+
+- Under the title, one line says how many dates the list holds: "22 dates in the next 12 months".
+- Rows have the mockup's height: 12pt above and below, a 44pt face with a 2pt gap and a 3pt ring in the card's colour, the names in semibold and the line under them.
+- A couple shows one face with both initials, as on their card, not two small overlapping faces that crowded the row.
+- [NEEDS CLARIFICATION: the owner found the calendar symbol unclear ("looks like you can modify the date"). Asked on 16 December 2026 where All dates should live: a third view in the top switch (recommended), the words "All dates" in the bottom bar, or a clearer symbol. FR-001 changes with the answer.]
+

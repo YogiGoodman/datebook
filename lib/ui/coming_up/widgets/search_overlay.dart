@@ -84,13 +84,37 @@ class SearchOverlay extends ConsumerWidget {
   }
 }
 
-class _SearchField extends ConsumerWidget {
+class _SearchField extends ConsumerStatefulWidget {
   const _SearchField({required this.onClose});
 
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends ConsumerState<_SearchField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Autofocus gives way to a node that already has focus; search always
+    // takes it, so the keyboard rises on the first tap.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onClose = widget.onClose;
     final strings = AppLocalizations.of(context);
     final viewModel = ref.read(searchViewModelProvider.notifier);
     if (Theme.of(context).platform == TargetPlatform.iOS) {
@@ -99,7 +123,7 @@ class _SearchField extends ConsumerWidget {
         children: [
           Expanded(
             child: CupertinoSearchTextField(
-              autofocus: true,
+              focusNode: _focus,
               placeholder: strings.searchPlaceholder,
               onChanged: viewModel.type,
               onSubmitted: (_) => FocusScope.of(context).unfocus(),
@@ -115,7 +139,7 @@ class _SearchField extends ConsumerWidget {
       );
     }
     return SearchBar(
-      autoFocus: true,
+      focusNode: _focus,
       elevation: const WidgetStatePropertyAll(0),
       backgroundColor: WidgetStatePropertyAll(
         Theme.of(context).colorScheme.surfaceContainerHighest,

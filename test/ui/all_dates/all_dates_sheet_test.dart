@@ -21,6 +21,7 @@ void main() {
         await pumpHome(tester, tenCards(), platform: platform);
         await _open(tester);
         expect(find.text('All dates'), findsOneWidget);
+        expect(find.text('10 dates in the next 12 months'), findsOneWidget);
         expect(find.text(ios ? 'JANUARY 2027' : 'January 2027'), findsOne);
         expect(find.text(ios ? 'FEBRUARY 2027' : 'February 2027'), findsOne);
       });

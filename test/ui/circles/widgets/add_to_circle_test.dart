@@ -65,6 +65,35 @@ void main() {
         semantics.dispose();
       });
 
+      testWidgets('D117 the list stays open for several ticks until Done', (
+        tester,
+      ) async {
+        library
+          ..circles['family'] = aCircle(id: 'family')
+          ..circles['work'] = aCircle(id: 'work', name: 'Work', position: 1);
+        await pumpHome(tester, library, platform: platform);
+
+        await hold(tester, shownDeck);
+        await tester.tap(find.text('Add to circle'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Family').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Work').last);
+        await tester.pumpAndSettle();
+        expect(library.circleMembers['family'], ['Ann']);
+        expect(library.circleMembers['work'], ['Ann']);
+        expect(
+          platform == TargetPlatform.iOS
+              ? find.byIcon(CupertinoIcons.checkmark)
+              : find.byIcon(Icons.check),
+          findsNWidgets(2),
+        );
+
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+        expect(find.text('Done'), findsNothing);
+      });
+
       testWidgets('D112 New circle asks only for a name and stays put', (
         tester,
       ) async {

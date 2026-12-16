@@ -51,6 +51,17 @@ void main() {
         expect(tester.testTextInput.isVisible, isTrue);
       });
 
+      testWidgets('the magnifying glass brings the keyboard up even when '
+          'something else has focus', (tester) async {
+        await pumpHome(tester, tenCards(), platform: platform);
+        Focus.of(tester.element(find.text('Ann').first)).requestFocus();
+        await tester.pump();
+        expect(FocusManager.instance.primaryFocus, isNotNull);
+        await tester.tap(find.byTooltip('Search'));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+      });
+
       testWidgets('a short pull does nothing', (tester) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await pull(tester, 40);

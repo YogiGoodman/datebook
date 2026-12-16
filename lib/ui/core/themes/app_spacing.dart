@@ -35,7 +35,6 @@ abstract final class AppSizes {
   static const double pileEdge = 76;
   static const double pileSphere = 32;
   static const double lidHeight = 96;
-  static const double lidFolder = 64;
 
   /// The iOS back swipe starts within this of the leading edge (Derived).
   static const double iosEdgeZone = 20;
@@ -45,11 +44,11 @@ abstract final class AppSizes {
   static const double pullToSearch = 64;
   static const double resultSphere = 40;
 
-  /// A face in All dates, its ring in the card's colour, and a couple's
-  /// two faces, overlapping (spec 016, D115).
-  static const double allDatesFace = 52;
+  /// A face in All dates: the sphere, then a gap and a ring in the card's
+  /// colour, as in the approved mockup (spec 016, D115).
+  static const double allDatesFace = 44;
+  static const double allDatesGap = 2;
   static const double allDatesRing = 3;
-  static const double allDatesCoupleFace = 0.68;
 
   /// From iOS's first accessibility text size (28pt over 17pt) the
   /// countdown moves under the line, so the names keep the row's width.

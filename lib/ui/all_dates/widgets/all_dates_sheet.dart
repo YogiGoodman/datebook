@@ -22,8 +22,6 @@ class AllDatesSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sections = ref.watch(allDatesViewModelProvider) ?? const [];
-    final words = CardWords.of(context);
-    final apple = Theme.of(context).platform == TargetPlatform.iOS;
     return CupertinoUserInterfaceLevel(
       data: CupertinoUserInterfaceLevelData.elevated,
       child: Builder(
@@ -38,45 +36,10 @@ class AllDatesSheet extends ConsumerWidget {
                   onClose: () => unawaited(Navigator.of(context).maybePop()),
                 ),
                 Expanded(
-                  child: ListView.builder(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.m,
-                      AppSpacing.s,
-                      AppSpacing.m,
-                      AppSpacing.l + MediaQuery.paddingOf(context).bottom,
-                    ),
-                    itemCount: sections.length,
-                    itemBuilder: (context, i) {
-                      final (:month, :cards) = sections[i];
-                      final heading = words.yearMonth(month);
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.l),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.s,
-                              ),
-                              child: GroupHeader(
-                                apple ? heading.toUpperCase() : heading,
-                              ),
-                            ),
-                            FieldGroup(
-                              children: [
-                                for (final card in cards)
-                                  _DateRow(
-                                    card: card,
-                                    onTap: () =>
-                                        Navigator.of(context)
-                                            .pop(card.occasionId),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                  child: AllDatesList(
+                    sections: sections,
+                    onPick: (card) =>
+                        Navigator.of(context).pop(card.occasionId),
                   ),
                 ),
               ],
@@ -84,6 +47,68 @@ class AllDatesSheet extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// How many dates, then each month's heading over its rows in one group.
+class AllDatesList extends StatelessWidget {
+  const AllDatesList({required this.sections, required this.onPick, super.key});
+
+  final List<MonthSection> sections;
+  final ValueChanged<CardView> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final words = CardWords.of(context);
+    final apple = Theme.of(context).platform == TargetPlatform.iOS;
+    final count = sections.fold(0, (sum, s) => sum + s.cards.length);
+    return ListView.builder(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.m,
+        0,
+        AppSpacing.m,
+        AppSpacing.l + MediaQuery.paddingOf(context).bottom,
+      ),
+      itemCount: sections.length + 1,
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.l),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: apple ? AppSpacing.m + AppSpacing.xs : AppSpacing.m,
+              ),
+              child: Text(
+                strings.allDatesCount(count),
+                style: Theme.of(context).textTheme.bodyMedium!
+                    .copyWith(color: FormColors.secondary(context)),
+              ),
+            ),
+          );
+        }
+        final (:month, :cards) = sections[i - 1];
+        final heading = words.yearMonth(month);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s),
+                child: GroupHeader(apple ? heading.toUpperCase() : heading),
+              ),
+              FieldGroup(
+                children: [
+                  for (final card in cards)
+                    _DateRow(card: card, onTap: () => onPick(card)),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -130,72 +155,95 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// A person, what the date means and when, and how far away it is in a
-/// capsule of the card's colour (story 1.3).
-class _DateRow extends StatelessWidget {
+/// The face, the names, what the date means and when, and how far away it
+/// is in a capsule of the card's colour (story 1.3).
+class _DateRow extends StatefulWidget {
   const _DateRow({required this.card, required this.onTap});
 
   final CardView card;
   final VoidCallback onTap;
 
   @override
+  State<_DateRow> createState() => _DateRowState();
+}
+
+class _DateRowState extends State<_DateRow> {
+  var _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final card = widget.card;
     final words = CardWords.of(context);
     final theme = Theme.of(context);
     final apple = theme.platform == TargetPlatform.iOS;
-    final title = Text(
-      words.names(card),
-      style: theme.textTheme.bodyLarge!.copyWith(fontWeight: FontWeight.w600),
-    );
-    final subtitle = Text(
-      words.allDatesLine(card),
-      style: theme.textTheme.bodyMedium!.copyWith(
-        color: FormColors.secondary(context),
-      ),
-    );
-    final faces = _Faces(card: card);
-    final Widget capsule = _Countdown(card: card);
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppSizes.allDatesStackScale;
-    final Widget lines = stacked
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [subtitle, capsule],
-          )
-        : subtitle;
-    final trailing = stacked ? null : capsule;
+    final lines = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.xs / 2,
+      children: [
+        Text(
+          words.names(card),
+          style: theme.textTheme.bodyLarge!.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          words.allDatesLine(card),
+          style: theme.textTheme.bodyMedium!.copyWith(
+            color: FormColors.secondary(context),
+          ),
+        ),
+        if (stacked)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: _Countdown(card: card),
+          ),
+      ],
+    );
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.m,
+        vertical: AppSpacing.s + AppSpacing.xs,
+      ),
+      child: Row(
+        spacing: AppSpacing.m,
+        children: [
+          _Face(card: card),
+          Expanded(child: lines),
+          if (!stacked) _Countdown(card: card),
+        ],
+      ),
+    );
     return Semantics(
       container: true,
       button: true,
       label: words.sentence(card),
-      onTap: onTap,
+      onTap: widget.onTap,
       excludeSemantics: true,
       child: apple
-          ? CupertinoListTile(
-              leading: faces,
-              leadingSize: AppSizes.allDatesFace,
-              title: _Wrapping(title),
-              subtitle: _Wrapping(lines),
-              trailing: trailing,
-              onTap: onTap,
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => setState(() => _pressed = true),
+              onTapUp: (_) => setState(() => _pressed = false),
+              onTapCancel: () => setState(() => _pressed = false),
+              onTap: widget.onTap,
+              child: ColoredBox(
+                color: _pressed
+                    ? CupertinoColors.systemGrey4.resolveFrom(context)
+                    : Colors.transparent,
+                child: row,
+              ),
             )
-          : ListTile(
-              leading: faces,
-              title: title,
-              subtitle: lines,
-              trailing: trailing,
-              onTap: onTap,
-            ),
+          : InkWell(onTap: widget.onTap, child: row),
     );
   }
 }
 
-/// The face ringed in the card's colour; a couple's two faces overlap, as
-/// in a circle's folder (D107).
-class _Faces extends StatelessWidget {
-  const _Faces({required this.card});
+/// The card's own face, with a gap and a ring in the card's colour (D115).
+class _Face extends StatelessWidget {
+  const _Face({required this.card});
 
   final CardView card;
 
@@ -203,51 +251,23 @@ class _Faces extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final palette = CardPalette.of(card.color);
-    final sphere = palette.sphere(brightness);
-    // The sphere's stronger end, so the ring stands off the group in both themes.
-    final ring = brightness == Brightness.dark ? sphere.first : sphere.last;
-    Widget face(List<String> names, double size, {String? photo}) =>
-        DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: ring,
-              width: AppSizes.allDatesRing,
-              strokeAlign: BorderSide.strokeAlignOutside,
-            ),
-          ),
-          child: FaceSphere(
-            initials: CardWords.initials(names),
-            photo: photo,
-            colors: sphere,
-            size: size,
-          ),
-        );
-    const box = AppSizes.allDatesFace - 2 * AppSizes.allDatesRing;
-    if (card.names.length < 2) {
-      return SizedBox.square(
-        dimension: AppSizes.allDatesFace,
-        child: Center(child: face(card.names, box, photo: card.photo)),
-      );
-    }
-    const small = box * AppSizes.allDatesCoupleFace;
-    return SizedBox.square(
-      dimension: AppSizes.allDatesFace,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: palette.fill(brightness),
+          width: AppSizes.allDatesRing,
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSizes.allDatesRing),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              top: 0,
-              start: 0,
-              child: face([card.names.first], small),
-            ),
-            PositionedDirectional(
-              bottom: 0,
-              end: 0,
-              child: face([card.names[1]], small),
-            ),
-          ],
+        padding: const EdgeInsets.all(
+          AppSizes.allDatesRing + AppSizes.allDatesGap,
+        ),
+        child: FaceSphere(
+          initials: CardWords.initials(card.names),
+          photo: card.photo,
+          colors: palette.sphere(brightness),
+          size: AppSizes.allDatesFace,
         ),
       ),
     );
@@ -271,7 +291,7 @@ class _Countdown extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s + AppSpacing.xs,
-          vertical: AppSpacing.xs,
+          vertical: AppSpacing.xs + AppSpacing.xs / 2,
         ),
         child: Text(
           CardWords.of(context).shortCountdown(card.daysAway),
@@ -283,15 +303,4 @@ class _Countdown extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Lets a `CupertinoListTile`'s one-line text wrap at large sizes.
-class _Wrapping extends StatelessWidget {
-  const _Wrapping(this.child);
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      DefaultTextStyle(style: DefaultTextStyle.of(context).style, child: child);
 }

@@ -912,6 +912,15 @@
   "@allDatesButton": {
     "description": "The bottom bar's calendar button on Coming up, its spoken name and tooltip, and the title of the sheet it opens: every coming date, grouped by month."
   },
+  "allDatesCount": "{count, plural, =1{1 date in the next 12 months} other{{count} dates in the next 12 months}}",
+  "@allDatesCount": {
+    "description": "Under the All dates title: how many dates the list holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "allDatesDays": "{count, plural, =1{1 day} other{{count} days}}",
   "@allDatesDays": {
     "description": "In the coloured capsule at the end of a row in All dates: how many days until the date. 'Today' and 'Tomorrow' use the card's countdown words.",
