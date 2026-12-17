@@ -5,7 +5,6 @@ import 'package:datebook/ui/circles/widgets/circle_sheet.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
-import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/face_folder.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,10 +16,9 @@ import '../circles_harness.dart';
 
 late FakeLibrary library;
 
-Finder get pileCards => find.descendant(
-  of: find.byType(CircleScreen),
-  matching: find.byType(DateCard),
-);
+/// A person's name in the pile.
+Finder inPile(String name) =>
+    find.descendant(of: find.byType(CircleScreen), matching: find.text(name));
 
 Finder symbol(String label) => find.byWidgetPredicate(
   (widget) => widget is BarSymbolButton && widget.label == label,
@@ -60,40 +58,43 @@ void main() {
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     group('on ${platform.name}', () {
-      testWidgets('S2.1 the lid and the people, 76pt of each', (tester) async {
+      testWidgets('S2.1 the lid and the people as a stack, soonest open', (
+        tester,
+      ) async {
         final semantics = tester.ensureSemantics();
         await pumpHome(tester, library, platform: platform);
         await openFamily(tester);
 
         expect(find.byType(Lid), findsOneWidget);
         expect(find.text('Family'), findsWidgets);
-        expect(pileCards, findsNWidgets(3));
-        final tops = [
-          for (final card in tester.widgetList(pileCards))
-            tester.getTopLeft(find.byWidget(card)).dy,
-        ];
-        expect(tops[1] - tops[0], AppSizes.pileEdge);
-        expect(tops[2] - tops[1], AppSizes.pileEdge);
-        // Soonest first; each edge names its person (D41).
+        // Soonest first: Ann is open with her weekday; Ben and Cal show lines.
+        final ann = tester.getTopLeft(inPile('Ann')).dy;
+        final ben = tester.getTopLeft(inPile('Ben')).dy;
+        final cal = tester.getTopLeft(inPile('Cal')).dy;
+        expect(ann, lessThan(ben));
+        expect(ben, lessThan(cal));
+        expect(inPile('Tuesday'), findsOneWidget);
+        expect(inPile('Birthday · Feb 9'), findsOneWidget);
+        expect(inPile('Birthday · Mar 1'), findsOneWidget);
+        expect(cal - ben, AppSizes.stackPeek);
         expect(labelled('Ann,'), findsOneWidget);
-        expect(
-          find.descendant(of: pileCards.first, matching: find.text('Ann')),
-          findsWidgets,
-        );
         expect(find.text('Dee'), findsNothing);
         semantics.dispose();
       });
 
-      testWidgets('S2.2 a card pulls out as the opened card and goes back', (
+      testWidgets('S2.2 a tap opens a card in place, a second opens it', (
         tester,
       ) async {
         await pumpHome(tester, library, platform: platform);
         await openFamily(tester);
 
-        // The top edge of the second card.
-        await tester.tapAt(
-          tester.getTopLeft(pileCards.at(1)) + const Offset(40, 30),
-        );
+        await tester.tap(inPile('Ben'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CardDetailScreen), findsNothing);
+        expect(inPile('Birthday · Feb 9'), findsNothing);
+        expect(inPile('Birthday · Jan 5'), findsOneWidget);
+
+        await tester.tap(inPile('Ben'));
         await tester.pumpAndSettle();
         expect(find.byType(CardDetailScreen), findsOneWidget);
         expect(find.text('Ben'), findsWidgets);
@@ -110,7 +111,7 @@ void main() {
         await pumpHome(tester, library, platform: platform);
         await openFamily(tester);
 
-        await hold(tester, pileCards.first);
+        await hold(tester, inPile('Ann'));
         await tester.tap(find.text('Edit').last);
         await tester.pumpAndSettle();
         expect(find.byType(CardEditorScreen), findsOneWidget);
@@ -176,6 +177,21 @@ void main() {
           findsNothing,
         );
         expect(symbol('Add people'), findsNothing);
+        // As tall as its content, with no room left from the old folder.
+        expect(
+          tester.getSize(find.byType(Lid)).height,
+          tester
+                  .getSize(
+                    find
+                        .descendant(
+                          of: find.byType(Lid),
+                          matching: find.byType(Row),
+                        )
+                        .first,
+                  )
+                  .height +
+              2 * AppSpacing.m,
+        );
       });
 
       testWidgets(

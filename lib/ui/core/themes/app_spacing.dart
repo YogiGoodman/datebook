@@ -30,12 +30,6 @@ abstract final class AppSizes {
   /// An empty circle's dashed folder edge (D107).
   static const double folderDash = 4;
 
-  /// Inside a circle: each card's visible edge (D41), the sphere in its
-  /// header, and the lid.
-  static const double pileEdge = 76;
-  static const double pileSphere = 32;
-  static const double lidHeight = 96;
-
   /// The iOS back swipe starts within this of the leading edge (Derived).
   static const double iosEdgeZone = 20;
 
@@ -44,14 +38,14 @@ abstract final class AppSizes {
   static const double pullToSearch = 64;
   static const double resultSphere = 40;
 
-  /// All dates as stacks (spec 016, D115): each card's face, and how much of
+  /// A stack of date cards, in All dates and circles (D115, D40): each face, and how much of
   /// a card shows above the next one at 100% text.
-  static const double allDatesSphere = 36;
-  static const double allDatesPeek = 64;
+  static const double stackSphere = 36;
+  static const double stackPeek = 64;
 
   /// From iOS's first accessibility text size (28pt over 17pt) the
   /// countdown moves under the line, so the names keep the row's width.
-  static const double allDatesStackScale = 1.6;
+  static const double stackScale = 1.6;
 
   /// The import preview: two columns of mini cards (spec 012).
   static const int previewColumns = 2;

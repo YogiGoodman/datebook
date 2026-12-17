@@ -23,15 +23,15 @@ The person taps the calendar button and sees everyone's next date for the coming
 
 ### Story 2: Look at a date (P1)
 
-Each month shows one card whole, at first its last. The person taps another and it opens in place while the open one folds, as passes do in Wallet (D119).
+Each month shows one card whole, at first its soonest. The person taps another and it opens in place while the open one folds, as passes do in Wallet (D119).
 
 **Why P1:** All dates is a quick look ahead, so a tap should show the whole card without leaving the month.
 
-**Independent test:** in a month of three, tap the first card, check that it shows whole where it was and the last card folded, then tap the middle one and check that the first folded.
+**Independent test:** in a month of three, tap the last card, check that it shows whole and the first card folded, then tap the middle one and check that the last folded.
 
 **Acceptance scenarios**
 
-1. **Given** All dates, **when** it opens, **then** each month shows one card whole, its last; the others show their top edge.
+1. **Given** All dates, **when** it opens, **then** each month shows one card whole, its soonest; the others show their top edge. [NEEDS CLARIFICATION: the owner is choosing between the soonest and the last card; built as the soonest on 17 December 2026, after the last until then.]
 2. **Given** a month, **when** a folded card is tapped, **then** it opens in place to show whole, with its date tile, meaning and weekday, and the month's open card folds, both in one spring; no screen opens over the list. Tapping the open card does nothing. The next card sits over the open card's bottom edge, as everywhere in the stack, with no gap. Edit, Delete and the card's actions stay on Coming up (owner, 16 and 17 December 2026, replacing "the sheet closes and the stack moves to that card", then "it grows into the opened card over All dates", then "a second tap folds it back").
 3. With Reduce Motion, the cards swap without the spring.
 4. Other months keep their open card.
@@ -50,7 +50,7 @@ Each month shows one card whole, at first its last. The person taps another and 
 
 - **FR-001**: Coming up's bottom bar MUST have a calendar button between the counter and Search: the SF Symbol `calendar` on iOS and Material's `calendar_month` on Android, labelled "All dates" for screen readers and as its tooltip (source: owner, 16 December 2026; [HIG Toolbars: "Prefer simple, recognizable symbols"](https://developer.apple.com/design/human-interface-guidelines/toolbars)).
 - **FR-002**: All dates MUST show the same dates as Coming up, in the same order, grouped by calendar month; no new table or query (C1).
-- **FR-003**: Each month MUST show its name as a heading with its number of dates, over its cards as a stack, each overlapping the one before, one card whole, at first the last (owner's third review, amending the grouped list; [HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) for headings that separate groups, D40 for the stack).
+- **FR-003**: Each month MUST show its name as a heading with its number of dates, over its cards as a stack, each overlapping the one before, one card whole, at first the soonest (owner's third review, amending the grouped list; [HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) for headings that separate groups, D40 for the stack).
 - **FR-004**: Each card MUST be filled with its own colour and ink, as on Coming up (D04, D115).
 - **FR-005**: Each row MUST read as one element: "Mum, turns 61, Tuesday 12 January, in 8 days", with a button trait; each month heading MUST be a header (WCAG 1.3.1).
 - **FR-006**: Every colour, size and string MUST come from the tokens and the ARB file (C7, C9).
@@ -79,7 +79,7 @@ Each month shows one card whole, at first its last. The person taps another and 
 On a phone the grouped list looked plain, and the owner chose the stacks design instead (all-dates-stacks.png, 16 December 2026). It amends stories 1.2 and 1.3, FR-003 and FR-004:
 
 - Each month has its name as a large heading ("January"; "January 2028" once the year turns) with how many dates it holds ("5 dates") on the right.
-- Its cards lie in a stack in their own colours, each overlapping the one before, as the cards inside a circle do (D40). Every card shows its face, the names, what and when ("Turns 61 · 12 Jan") and the countdown ("In 8 days"). One card, at first the month's last, shows whole: its date tile, what it means and the weekday (D119).
+- Its cards lie in a stack in their own colours, each overlapping the one before, as the cards inside a circle do (D40). Every card shows its face, the names, what and when ("Turns 61 · 12 Jan") and the countdown ("In 8 days"). One card, at first the month's soonest, shows whole: its date tile, what it means and the weekday (D119).
 - A couple shows one face with both initials, as on their card.
 - At the first accessibility text size the countdown moves under the name and the line under it goes, so a card keeps to one face's height.
 - [NEEDS CLARIFICATION: the owner found the calendar symbol unclear ("looks like you can modify the date"). Asked on 16 December 2026 where All dates should live: a third view in the top switch (recommended), the words "All dates" in the bottom bar, or a clearer symbol. FR-001 changes with the answer.]

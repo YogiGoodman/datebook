@@ -88,7 +88,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 
 | Component | What it is | Decisions | Since |
 |---|---|---|---|
-| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions. Inside a circle (`inPile`) its header shows the countdown, the name and a small face, so each card's 76pt says who it is | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70, D101 | 005, 010 |
+| `DateCard` | The person card: header, sphere, name, footer, and on-the-day actions | [The card](../reference/ux-decision-log.md#the-card), D24, D61, D70, D101 | 005, 010 |
 | `CardSurface` | The shape every card shares: fill, radius, one shadow, pressed and focused states | D24 | 005 |
 | `FaceSphere` | Photo, or initials on a two-tone fill of the card's hue; photos since 007 | D05, D82 | 005 |
 | `DateTile` | Month over day | D02 | 005 |
@@ -109,6 +109,7 @@ Shared components live in `lib/ui/core/ui/`. Each card and control has a golden 
 | `BarSymbolButton`, `BackGestures` | A bar button that is a platform symbol on a 44pt container (Close, Back, Add people), and the iOS edge swipe and Android predictive back for routes that draw their own transition | D96, D97, D101 | 006, 010 |
 | `SearchOverlay`, `PullToSearch` | Search over Coming up: the pull that opens it, the field above the keyboard (a search field with ✕ on iOS, a Material search bar on Android), the results as list rows with a small face, and no match as "No results for …" with a hint and Add a card for "…" as a tinted or tonal button | D102, D104 | 011 |
 | `AllDatesSheet`, `AllDatesList` | All dates: Settings' bar, then each month's name as a large heading with its number of dates, over its cards as a stack in their own colours, each showing its face, names, "Turns 61 · 12 Jan" and the countdown, and one whole with its date tile, meaning and weekday, at first the last; a tap swaps the open card in place | D115, D119 | 016 |
+| `DateStack` | Date cards each over the one before, one open whole and the rest showing face, name, line and countdown; a tap swaps the open card in one spring. All dates and a circle's people use it | D119, D120 | 016, 010 |
 | `chooseImportSource` | Import's sources: an action sheet on iOS, a modal bottom sheet on Android, with a line saying which files Datebook reads; today only Import a file | D103 | 012 |
 | `ImportSheet` | The import preview: ✕, the source, Select all or none, the cards two to a row, left-out entries counted, a one-line message with Done for an unreadable, newer or empty file, and a bottom bar with the count and Add | D103 | 012 |
 | `PreviewTile` | A mini card in the preview: the card's colour, face, names, what it is, the date, an optional note, and a tick in the corner; reads as one checked or unchecked button | D103 | 012 |

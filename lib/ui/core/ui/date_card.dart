@@ -23,7 +23,6 @@ class DateCard extends StatelessWidget {
     this.sideBySide = false,
     this.scrollController,
     this.physics,
-    this.inPile = false,
     this.onCircle,
     super.key,
   });
@@ -39,11 +38,6 @@ class DateCard extends StatelessWidget {
   final bool sideBySide;
   final ScrollController? scrollController;
   final ScrollPhysics? physics;
-
-  /// In a circle's pile, where only the top edge may show: the header
-  /// names the person with a small sphere in place of the circle mark,
-  /// which the circle already says (D41).
-  final bool inPile;
 
   /// A tap on the circle mark (D109).
   final VoidCallback? onCircle;
@@ -66,7 +60,7 @@ class DateCard extends StatelessWidget {
       AppSizes.sphere,
     );
 
-    final circleLabel = inPile ? null : words.circleLabel(card);
+    final circleLabel = words.circleLabel(card);
     final header = Row(
       children: [
         Expanded(
@@ -75,25 +69,6 @@ class DateCard extends StatelessWidget {
             style: AppText.of(context).cardDetail.copyWith(color: ink),
           ),
         ),
-        if (inPile) ...[
-          Flexible(
-            flex: 2,
-            child: Text(
-              words.names(card),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: AppText.of(context).cardMeaning.copyWith(color: ink),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s),
-          FaceSphere(
-            initials: CardWords.initials(card.names),
-            photo: card.photo,
-            colors: swatch.sphere(brightness),
-            size: AppSizes.pileSphere,
-          ),
-        ],
         if (circleLabel != null)
           Flexible(
             child: CircleMarkLabel(
