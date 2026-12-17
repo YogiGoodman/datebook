@@ -19,7 +19,7 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 
 **Acceptance scenarios**
 
-1. **Given** a circle card, **when** tapped, **then** it shrinks into a lid and its people slide out beneath it as a stack of date cards, soonest first, as in All dates: one card shows whole with its date tile and the others their face, name, "Birthday · 9 Jun" and countdown (D39, D40, D43, D120).
+1. **Given** a circle card, **when** tapped, **then** it shrinks into a lid and its people slide out beneath it as a stack of date cards, soonest first, as in All dates: one card, at first the last, shows whole with its date tile and the others their face, name, "Birthday · 9 Jun" and countdown (D39, D40, D43, D120).
 2. **Given** the people stack, **when** a folded card is tapped, **then** it opens in place and the open one folds, as in All dates (D119, D120); **when** the open card is tapped, **then** it pulls out full size as the opened card (spec 006); its Close or swiping it down puts it back (D40; the owner chose the opened card on 16 December 2026, so a tap on its face, which holds Call and Message, does not). The opened card covers the screen as everywhere else, so no pile shows to tap; the owner chose Close and swipe down only on 16 December 2026.
 3. **Given** inside a circle, **when** the person taps the lid, its Back button, swipes from the left edge (iOS) or uses Android back, **then** the people gather back into the circle card (D42).
 4. **Given** any open, close or pull-out, **when** interrupted, **then** it reverses from where it is (D44).
@@ -74,4 +74,4 @@ The owner asked for these on the evening of 16 December 2026.
 
 - **The people are a stack like All dates (D120).** Each card showed only a 76pt strip over the next, and the last was the whole opened card with its large face, which was hard to read. The circle now uses All dates' stack: compact cards with a readable line, one open, the next card tucked over its edge with no gap. A tap on a folded card opens it in place; a tap on the open card opens the opened card. The hold menu stays. Amends stories 2.1 and 2.2, D40 and D41.
 - **The lid fits its content (D120).** Its 96pt height was kept for the folder of faces, which D118 removed, so it held empty space. It is now as tall as Back, the name and the count with the usual margin.
-- **The stack opens its soonest card.** In circles and All dates a stack opens its soonest card first, as Coming up leads with the next date. The owner chose this over the last card on 17 December 2026.
+- **The stack opens its last card.** In circles and All dates a stack opens its last card first, which nothing covers, as Wallet shows its front pass whole. The owner chose the last card on 17 December 2026, after trying the soonest: opening the first card looked odd, as nothing in a stack shows it whole first. It amends the soonest, chosen earlier the same day.

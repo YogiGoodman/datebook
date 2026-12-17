@@ -46,6 +46,9 @@ class CardStackState extends State<CardStack> {
   /// Gathers the deck back to the first card (spec 005 story 3).
   void backToToday() => _deck.currentState?.backToToday();
 
+  /// Leafs through the deck onto [index], as coming back from All dates.
+  void riffleOnto(int index) => _deck.currentState?.riffleOnto(index);
+
   /// A touch during the riffle puts the first card in front at once.
   void interrupt() => _deck.currentState?.interrupt();
 

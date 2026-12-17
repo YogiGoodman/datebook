@@ -109,17 +109,12 @@ class BottomBar extends StatelessWidget {
           if (onAllDates case final toggle?)
             IconButton(
               tooltip: allDates ? strings.cardsButton : strings.allDatesButton,
-              isSelected: allDates,
               onPressed: toggle,
-              style: allDates
-                  ? IconButton.styleFrom(
-                      backgroundColor: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                    )
-                  : null,
-              icon: const Icon(Icons.event_note_outlined),
-              selectedIcon: const Icon(Icons.view_day_outlined),
+              icon: Icon(
+                allDates
+                    ? CupertinoIcons.rectangle_stack
+                    : CupertinoIcons.calendar,
+              ),
             ),
           if (onSearch case final search?)
             IconButton(

@@ -2,6 +2,7 @@ import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,12 +45,12 @@ void main() {
         await _open(tester);
         expect(inView('2 dates'), findsOneWidget);
         expect(inView('Ann'), findsOneWidget);
-        expect(inView('Birthday · Jan 9'), findsOneWidget);
+        expect(inView('Birthday · Jan 5'), findsOneWidget);
         expect(inView('In 4 days'), findsOneWidget);
-        // Ann is soonest, so her card is whole: the tile, the kind, the weekday.
-        expect(inView('Birthday · Jan 5'), findsNothing);
+        // Ben is last, so nothing covers him: his card is whole.
+        expect(inView('Birthday · Jan 9'), findsNothing);
         expect(inView('JAN'), findsWidgets);
-        expect(inView('Tuesday'), findsWidgets);
+        expect(inView('Saturday'), findsWidgets);
         expect(
           tester.getTopLeft(inView('Ben')).dy,
           greaterThan(tester.getTopLeft(inView('Ann')).dy),
@@ -111,7 +112,7 @@ void main() {
         await _open(tester);
         final row = find.descendant(
           of: find.byType(AllDatesView),
-          matching: labelled('Ben, Birthday, '),
+          matching: labelled('Ann, Birthday, '),
         );
         expect(row, findsOneWidget);
         expect(
@@ -122,7 +123,7 @@ void main() {
           tester.getSemantics(
             find.descendant(
               of: find.byType(AllDatesView),
-              matching: labelled('Ann, Birthday, '),
+              matching: labelled('Ben, Birthday, '),
             ),
           ),
           isSemantics(isButton: false, hasTapAction: false, isExpanded: true),
@@ -143,11 +144,16 @@ void main() {
         addCard(library, 'Cal', month: 1, day: 12);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        final benTop = tester.getTopLeft(inView('Ben')).dy;
-        final calTop = tester.getTopLeft(inView('Cal')).dy;
-        // Ann, the soonest, is open; Ben and Cal show their lines.
+        // Cal, the last, is open; Ann and Ben show their lines.
+        expect(inView('Birthday · Jan 5'), findsOneWidget);
+        expect(inView('Birthday · Jan 12'), findsNothing);
+
+        await tester.tap(inView('Ann'));
+        await tester.pumpAndSettle();
         expect(inView('Birthday · Jan 5'), findsNothing);
         expect(inView('Birthday · Jan 12'), findsOneWidget);
+        final benTop = tester.getTopLeft(inView('Ben')).dy;
+        final calTop = tester.getTopLeft(inView('Cal')).dy;
 
         await tester.tap(inView('Ben'));
         await tester.pumpAndSettle();
@@ -184,6 +190,8 @@ void main() {
         addCard(library, 'Ben', month: 1, day: 9);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
+        await tester.tap(inView('Ann'));
+        await tester.pumpAndSettle();
         // Ben's card meets Ann's with no gap, and leaves her date tile whole.
         final tileBottom = tester.getBottomLeft(inView('5')).dy;
         final benCardTop =
@@ -214,12 +222,12 @@ void main() {
         await pumpHome(tester, tenCards(), platform: platform);
         expect(
           tester.getSemantics(find.byTooltip('All dates')),
-          isSemantics(isButton: true, isSelected: false),
+          isSemantics(isButton: true),
         );
         await _open(tester);
         expect(
           tester.getSemantics(find.byTooltip('Cards')),
-          isSemantics(isButton: true, isSelected: true),
+          isSemantics(isButton: true),
         );
         await tester.tap(find.byTooltip('Cards'));
         await tester.pumpAndSettle();
@@ -227,6 +235,51 @@ void main() {
         expect(find.text('1 of 10'), findsOneWidget);
         expect(find.byTooltip('All dates'), findsOneWidget);
         semantics.dispose();
+      });
+
+      Future<void> atPriya(WidgetTester tester) async {
+        await tester.tap(find.byTooltip('Search'));
+        await tester.pumpAndSettle();
+        await tester.enterText(inSearch(find.byType(EditableText)), 'pri');
+        await tester.pumpAndSettle();
+        await tester.tap(inSearch(find.text('Priya')));
+        await tester.pumpAndSettle();
+        expect(find.text('8 of 10'), findsOneWidget);
+      }
+
+      testWidgets('D122 Cards riffles back onto the card that was open', (
+        tester,
+      ) async {
+        await pumpHome(tester, tenCards(), platform: platform);
+        await atPriya(tester);
+        await _open(tester);
+        await tester.tap(find.byTooltip('Cards'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1));
+        final overlay = tester.widget<RiffleOverlay>(
+          find.byType(RiffleOverlay),
+        );
+        expect(overlay.cards, hasLength(8));
+        await tester.pumpAndSettle();
+        expect(find.byType(RiffleOverlay), findsNothing);
+        expect(find.text('8 of 10'), findsOneWidget);
+      });
+
+      testWidgets('D122 with Reduce Motion, Cards goes straight back', (
+        tester,
+      ) async {
+        await pumpHome(tester, tenCards(), platform: platform);
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await atPriya(tester);
+        await _open(tester);
+        await tester.tap(find.byTooltip('Cards'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(find.byType(RiffleOverlay), findsNothing);
+        await tester.pumpAndSettle();
+        expect(find.text('8 of 10'), findsOneWidget);
       });
     });
   }

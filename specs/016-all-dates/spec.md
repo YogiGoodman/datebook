@@ -16,14 +16,14 @@ The person taps the All dates toggle and sees everyone's next date for the comin
 
 **Acceptance scenarios**
 
-1. **Given** Coming up with cards, **when** the All dates toggle in the bottom bar is tapped, **then** Coming up shows every date by month in place of the cards, starting at the current month; the switch and the bar stay, the toggle shows the card-stack symbol on a tint, and the counter says how many dates there are (D121).
+1. **Given** Coming up with cards, **when** the All dates toggle in the bottom bar is tapped, **then** Coming up shows every date by month in place of the cards, starting at the current month; the switch and the bar stay, the toggle shows the card-stack symbol, and the counter says how many dates there are (D121).
 2. **Given** All dates, **when** it shows, **then** the dates are grouped by month for the next 12 months, soonest first, each month under a small heading such as "JANUARY 2027"; months with no dates are left out.
 3. **Given** a month, **when** it shows, **then** its dates sit in one rounded group, one row each: the face with a thin gap and a ring in the card's colour, the name or the couple's names, one line such as "Turns 61 · 12 Jan · Tue" ("Birthday" when the year is unknown, "Anniversary", "In memory" or the label), and the countdown ("Tomorrow", "8 days") in a capsule in the card's colour.
 4. **Given** today's date, **when** All dates shows, **then** its row says "Today".
 
 ### Story 2: Look at a date (P1)
 
-Each month shows one card whole, at first its soonest. The person taps another and it opens in place while the open one folds, as passes do in Wallet (D119).
+Each month shows one card whole, at first its last, which nothing covers. The person taps another and it opens in place while the open one folds, as passes do in Wallet (D119).
 
 **Why P1:** All dates is a quick look ahead, so a tap should show the whole card without leaving the month.
 
@@ -31,7 +31,7 @@ Each month shows one card whole, at first its soonest. The person taps another a
 
 **Acceptance scenarios**
 
-1. **Given** All dates, **when** it opens, **then** each month shows one card whole, its soonest; the others show their top edge. The owner chose the soonest over the last on 17 December 2026.
+1. **Given** All dates, **when** it opens, **then** each month shows one card whole, its last; the others show their top edge. The owner chose the last card on 17 December 2026, after trying the soonest: opening the first card looked odd, as nothing in a stack shows it whole first.
 2. **Given** a month, **when** a folded card is tapped, **then** it opens in place to show whole, with its date tile, meaning and weekday, and the month's open card folds, both in one spring; no screen opens over the list. Tapping the open card does nothing. The next card sits over the open card's bottom edge, as everywhere in the stack, with no gap. Edit, Delete and the card's actions stay on Coming up (owner, 16 and 17 December 2026, replacing "the sheet closes and the stack moves to that card", then "it grows into the opened card over All dates", then "a second tap folds it back").
 3. With Reduce Motion, the cards swap without the spring.
 4. Other months keep their open card.
@@ -48,9 +48,9 @@ Each month shows one card whole, at first its soonest. The person taps another a
 
 ## Requirements
 
-- **FR-001**: Coming up's bottom bar MUST have an All dates toggle between the counter and Search that switches Coming up in place between the cards and All dates: a calendar page with rows (Material's `event_note`) while the cards show, named "All dates", and a stack of cards (Material's `view_day`) on a tint while All dates shows, named "Cards"; each name is its tooltip and is spoken with its selected state (owner, 17 December 2026; [HIG Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars), [M3 icon buttons (toggle)](https://m3.material.io/components/icon-buttons/guidelines), D121).
+- **FR-001**: Coming up's bottom bar MUST have an All dates toggle between the counter and Search that switches Coming up in place between the cards and All dates: a calendar month grid (`CupertinoIcons.calendar`, SF Symbols' `calendar`) while the cards show, named "All dates", and a stack of cards (`CupertinoIcons.rectangle_stack`, SF Symbols' `rectangle.stack`, on both platforms) while All dates shows, named "Cards", each a plain button with no tint, as Files' view switch is; going back flips the cards like a book onto the card that was in front (D122); each name is its tooltip and its spoken label (owner, 17 December 2026; [HIG Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars), [M3 icon buttons](https://m3.material.io/components/icon-buttons/guidelines), D121).
 - **FR-002**: All dates MUST show the same dates as Coming up, in the same order, grouped by calendar month; no new table or query (C1).
-- **FR-003**: Each month MUST show its name as a heading with its number of dates, over its cards as a stack, each overlapping the one before, one card whole, at first the soonest (owner's third review, amending the grouped list; [HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) for headings that separate groups, D40 for the stack).
+- **FR-003**: Each month MUST show its name as a heading with its number of dates, over its cards as a stack, each overlapping the one before, one card whole, at first the last (owner's third review, amending the grouped list; [HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) for headings that separate groups, D40 for the stack).
 - **FR-004**: Each card MUST be filled with its own colour and ink, as on Coming up (D04, D115).
 - **FR-005**: Each row MUST read as one element: "Mum, turns 61, Tuesday 12 January, in 8 days", with a button trait; each month heading MUST be a header (WCAG 1.3.1).
 - **FR-006**: Every colour, size and string MUST come from the tokens and the ARB file (C7, C9).
@@ -79,8 +79,8 @@ Each month shows one card whole, at first its soonest. The person taps another a
 On a phone the grouped list looked plain, and the owner chose the stacks design instead (all-dates-stacks.png, 16 December 2026). It amends stories 1.2 and 1.3, FR-003 and FR-004:
 
 - Each month has its name as a large heading ("January"; "January 2028" once the year turns) with how many dates it holds ("5 dates") on the right.
-- Its cards lie in a stack in their own colours, each overlapping the one before, as the cards inside a circle do (D40). Every card shows its face, the names, what and when ("Turns 61 · 12 Jan") and the countdown ("In 8 days"). One card, at first the month's soonest, shows whole: its date tile, what it means and the weekday (D119).
+- Its cards lie in a stack in their own colours, each overlapping the one before, as the cards inside a circle do (D40). Every card shows its face, the names, what and when ("Turns 61 · 12 Jan") and the countdown ("In 8 days"). One card, at first the month's last, shows whole: its date tile, what it means and the weekday (D119).
 - A couple shows one face with both initials, as on their card.
 - At the first accessibility text size the countdown moves under the name and the line under it goes, so a card keeps to one face's height.
-- **All dates is a view of Coming up, switched in place (D121).** The owner found the calendar symbol unclear ("looks like you can modify the date") and, on 17 December 2026, after mockups of a third view in the top switch, words in the bar and an in-place switch, chose a toggle in the bar with a calendar page with rows, paired with a card-stack symbol to go back. All dates is another view of the same dates, so it changes Coming up in place, as Files switches icons and list, rather than opening a sheet with ✕. Amends story 1.1, story 2.5 and FR-001.
+- **All dates is a view of Coming up, switched in place (D121).** The owner found the calendar symbol unclear ("looks like you can modify the date") and, on 17 December 2026, after mockups of a third view in the top switch, words in the bar and an in-place switch, chose a toggle in the bar with a calendar page with rows, paired with a card-stack symbol to go back. All dates is another view of the same dates, so it changes Coming up in place, as Files switches icons and list, rather than opening a sheet with ✕. Amends story 1.1, story 2.5 and FR-001. Later that day the owner swapped the rows for a month grid ("the rows one is not looking good") and asked for a card-stack symbol and a flip back to the card in front (D122). The tint went too: the symbol already names where a tap goes, so a highlight that said "on" was a second, competing signal.
 
