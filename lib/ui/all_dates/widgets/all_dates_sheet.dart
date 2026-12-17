@@ -165,6 +165,7 @@ class _Stack extends StatelessWidget {
               child: _StackCard(
                 card: card,
                 reveal: t,
+                tucked: i < cards.length - 1,
                 onTap: card.occasionId == open ? null : () => onTap(card),
               ),
             ),
@@ -232,7 +233,7 @@ class _RenderSlot extends RenderProxyBox {
   @override
   void performLayout() {
     final child = this.child!;
-    final folded = _peek + _corner.y;
+    final folded = _peek + (_tucked ? _corner.y : 0);
     child.layout(
       BoxConstraints(
         minWidth: constraints.maxWidth,
@@ -316,12 +317,20 @@ class _TopBar extends StatelessWidget {
 /// One card in a stack: the face, the names, what and when, and how far
 /// away; opened, its date tile, what it means and the weekday.
 class _StackCard extends StatefulWidget {
-  const _StackCard({required this.card, required this.reveal, this.onTap});
+  const _StackCard({
+    required this.card,
+    required this.reveal,
+    required this.tucked,
+    this.onTap,
+  });
 
   final CardView card;
 
   /// 0 shows the line under the name, 1 the date tile and what it means.
   final double reveal;
+
+  /// Lies under the next card, so its content keeps clear of that card's edge.
+  final bool tucked;
 
   /// Null for the card open in its month.
   final VoidCallback? onTap;
@@ -347,6 +356,9 @@ class _StackCardState extends State<_StackCard> {
         MediaQuery.textScalerOf(context).scale(1) >=
         AppSizes.allDatesStackScale;
     final line = (1 - widget.reveal).clamp(0.0, 1.0);
+    final under = widget.tucked
+        ? AppRadii.sheet.y * widget.reveal.clamp(0.0, 1.0)
+        : 0.0;
     final countdown = Text(
       words.countdown(card.daysAway),
       style: theme.textTheme.labelLarge!.copyWith(
@@ -404,7 +416,8 @@ class _StackCardState extends State<_StackCard> {
       ],
     );
     final body = Padding(
-      padding: const EdgeInsets.all(AppSpacing.s + AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.s + AppSpacing.xs)
+          .copyWith(bottom: AppSpacing.s + AppSpacing.xs + under),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

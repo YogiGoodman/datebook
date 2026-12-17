@@ -1,6 +1,7 @@
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_sheet.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -167,10 +168,14 @@ void main() {
         await _open(tester);
         await tester.tap(find.text('Ann'));
         await tester.pumpAndSettle();
-        // Ben's card starts above the bottom of Ann's tile row, tucked over it.
-        final annBottom = tester.getBottomLeft(find.text('Tuesday')).dy;
-        final benTop = tester.getTopLeft(find.text('Ben')).dy;
-        expect(benTop - annBottom, lessThan(60));
+        // Ben's card meets Ann's with no gap, and leaves her date tile whole.
+        final tileBottom = tester.getBottomLeft(find.text('5')).dy;
+        final benCardTop =
+            tester.getTopLeft(find.text('Ben')).dy -
+            AppSpacing.s -
+            AppSpacing.xs;
+        expect(benCardTop, greaterThan(tileBottom));
+        expect(benCardTop - tileBottom, lessThan(AppSpacing.l));
       });
 
       testWidgets('S2.2 Close leaves the stack where it was', (tester) async {
