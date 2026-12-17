@@ -418,7 +418,7 @@ Every value in the app appears here. **Specified** means a guide gives the value
 | D09 | Theme | No wallpaper-based dynamic colour | Fixed palette | Rule | [Android colour guidance](https://developer.android.com/design/ui/mobile/guides/styles/color) |
 | D10 | Shape | Radius family | Card 32, tile 16, sheet 24, controls round | Derived | — |
 | D11 | Depth | No glass or gloss on cards | Solid fill | Specified | [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials.md) |
-| D12 | Depth | Card shadow | 24 blur, 12% opacity | Derived | — |
+| D12 | Depth | Card shadow | 24 blur, 12% opacity. In a stack each card's shadow falls on the card above it, so two cards of one colour stay apart (the owner's report, 17 December 2026) | Derived | Wallet's stacked passes; [M3 elevation](https://m3.material.io/styles/elevation/overview) (shadows show how surfaces sit relative to each other) |
 | D13 | Layout | Respect safe areas | System insets on every edge | Specified | [Apple layout](https://developer-rno.apple.com/design/human-interface-guidelines/foundations/layout) |
 | D14 | Layout | Edge-to-edge on Android | Draw behind bars, inset content | Specified | [Android edge-to-edge](https://developer.android.com/training/system-ui/status) |
 | D15 | Layout | Breakpoints | Under 600, 600–840, 840 and above (dp) | Specified | [Window size classes](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes) |

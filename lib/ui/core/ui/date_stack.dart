@@ -177,6 +177,14 @@ class _RenderSlot extends RenderProxyBox {
       Offset.zero & Size(size.width, _shown),
       _corner,
     );
+    // Outside the clip, so it falls on the card above and keeps two cards of
+    // one colour apart (D12).
+    for (final shadow in AppShadows.card) {
+      context.canvas.drawRRect(
+        shape.shift(offset + shadow.offset).inflate(shadow.spreadRadius),
+        shadow.toPaint(),
+      );
+    }
     _clip.layer = context.pushClipRRect(
       needsCompositing,
       offset,
