@@ -37,6 +37,9 @@ abstract final class AppMotion {
 
   /// The editor sheet rising or falling.
   static const sheetDuration = Durations.medium2;
+
+  /// How long a note's pill stays: Material's shortest snackbar (D123).
+  static const noteShown = Duration(seconds: 4);
   static const pressedScale = 0.98;
 
   /// How much the detail shrinks when dragged down its full height.

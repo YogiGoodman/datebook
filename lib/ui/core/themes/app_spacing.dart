@@ -65,6 +65,10 @@ abstract final class AppSizes {
   static const double dot = 8;
   static const double circleDot = 10;
   static const double hairline = 1;
+
+  /// A note's pill sits this far above the safe area, clear of the bottom
+  /// bar's buttons (D123).
+  static const double noteBottom = 96;
   static const double patternDot = 1.5;
   static const double patternGrid = 12;
   static const int maxDots = 7;

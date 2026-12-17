@@ -13,6 +13,7 @@ import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:datebook/ui/core/ui/deck/deck.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/hold_menu.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,16 +59,12 @@ class CirclesStack extends ConsumerWidget {
           destructive: true,
         );
         if (!sure || !context.mounted) return;
-        final messenger = ScaffoldMessenger.of(context);
+        final note = Note.of(context);
         final deleted = await ref
             .read(circlesViewModelProvider.notifier)
             .delete(circle.id);
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              deleted is Err ? strings.deleteFailed : strings.circleDeleted,
-            ),
-          ),
+        note.show(
+          deleted is Err ? strings.deleteFailed : strings.circleDeleted,
         );
     }
   }
