@@ -58,13 +58,17 @@ class CirclesStack extends ConsumerWidget {
           destructive: true,
         );
         if (!sure || !context.mounted) return;
+        final messenger = ScaffoldMessenger.of(context);
         final deleted = await ref
             .read(circlesViewModelProvider.notifier)
             .delete(circle.id);
-        if (deleted is Err && context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(strings.deleteFailed)));
-        }
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              deleted is Err ? strings.deleteFailed : strings.circleDeleted,
+            ),
+          ),
+        );
     }
   }
 
