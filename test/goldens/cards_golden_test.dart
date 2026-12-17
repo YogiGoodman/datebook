@@ -55,7 +55,7 @@ void main() {
             title: 'Keep the dates that matter',
             line: 'Add a birthday, an anniversary or a day to remember.',
             primaryLabel: 'Start with an empty card',
-            secondaryLabel: 'Import from Contacts',
+            secondaryLabel: 'Import',
           ),
         ),
         brightness: variant.brightness,

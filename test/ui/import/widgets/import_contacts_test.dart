@@ -66,6 +66,14 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+/// The welcome card's Import, then Contacts in the choice it opens.
+Future<void> _fromWelcome(WidgetTester tester) async {
+  await tester.tap(find.text('Import'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Import from Contacts'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _fromSettings(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Settings'));
   await tester.pumpAndSettle();
@@ -84,8 +92,7 @@ void main() {
         await _pump(tester, platform, contacts);
         expect(contacts.prompts, 0);
 
-        await tester.tap(find.text('Import from Contacts'));
-        await tester.pumpAndSettle();
+        await _fromWelcome(tester);
 
         expect(contacts.prompts, 1);
         expect(find.byType(ImportSheet), findsOneWidget);
@@ -99,8 +106,7 @@ void main() {
       ) async {
         final contacts = FakeContactsService(contacts: _contacts);
         await _pump(tester, platform, contacts);
-        await tester.tap(find.text('Import from Contacts'));
-        await tester.pumpAndSettle();
+        await _fromWelcome(tester);
         await tester.tap(find.text('Add 3 cards'));
         await tester.pumpAndSettle();
         expect(find.byType(ImportSheet), findsNothing);
@@ -137,23 +143,15 @@ void main() {
       });
 
       testWidgets('008 S2.2 declining at the prompt does nothing more, and '
-          'the welcome offers a first card', (tester) async {
+          'the welcome still offers both ways in', (tester) async {
         final contacts = FakeContactsService(answer: DeviceAccess.declined);
         await _pump(tester, platform, contacts);
-        await tester.tap(find.text('Import from Contacts'));
-        await tester.pumpAndSettle();
+        await _fromWelcome(tester);
 
         expect(find.byType(ImportSheet), findsNothing);
         expect(find.text('Contacts is off for Datebook'), findsNothing);
-        expect(find.text('Add your first card'), findsOneWidget);
-        expect(
-          find.text(
-            'To import from Contacts, turn on Contacts for Datebook in '
-            'Settings.',
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('Import from Contacts'), findsNothing);
+        expect(find.text('Start with an empty card'), findsOneWidget);
+        expect(find.text('Import'), findsOneWidget);
       });
 
       testWidgets('012 once declined, Import from Contacts says where to '

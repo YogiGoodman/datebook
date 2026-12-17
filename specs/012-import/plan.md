@@ -31,7 +31,7 @@ An empty source says so in one line, such as "No birthdays or anniversaries in C
 
 **Where import starts:**
 
-- **The welcome card's Import from Contacts** (spec 008 story 2, drawn disabled until now) is enabled. If Contacts is declined, its main button becomes Add your first card, with one line on where to turn Contacts on (spec 008 story 2.2).
+- **The welcome card's Import from Contacts** (spec 008 story 2, drawn disabled until now) is enabled. Since 17 December 2026 it reads Import and opens the same choice of sources as Settings, and the card no longer changes when Contacts is declined (spec 008).
 - **Settings** gets **Import** above Export, in the same group. It opens a choice of From a file, From Calendar and From Contacts, in that order (the owner's choice on 17 December 2026): an action sheet on iOS and a modal bottom sheet on Android (D86, D90). Each source joins the choice in its own pull request, because an action sheet has no dimmed action.
 - **From a file** opens the system document picker for `.datebook`, `.vcf`, `.ics` and `.csv`.
 - **Opening a file from outside** (story 2.1, FR-004): Datebook registers the `.datebook` type and accepts `.vcf`, `.ics` and `.csv`. On iOS these are document types and the exported `com.yogigoodman.datebook.file` type, so a file opens in Datebook from Files, Mail or the share sheet. On Android they are intent filters for `ACTION_VIEW` (with zip and octet-stream too, since `.datebook` has no registered type) and `ACTION_SEND` (only the readable types). A small bridge in `SceneDelegate.swift` and `MainActivity.kt` hands the file to `OpenedFileService`, in place of receive_sharing_intent (A29) The owner chose the bridge over the package on 16 December 2026 (A29). The file's preview opens over the screen that's showing, which is Coming up on a cold start, so an open editor keeps its draft.
@@ -102,7 +102,7 @@ The vCard, iCalendar and CSV readers are written here, small and pure, rather th
 | Story 1.3 | `test/data/repositories/card/card_repository_test.dart` | `'importCards writes everything in one transaction'`, `'a .datebook import updates by id'` |
 | C3 | `test/data/database/migration_test.dart` | `'version 1 to 2 keeps every row and adds contact_id'` |
 | Stories 1.1 to 1.3, 2.1 | `test/ui/import/widgets/import_sheet_test.dart` | `'012 a file opens its preview with every card ticked'`, `'012 a likely duplicate starts unticked'`, `'012 a tile toggles its tick'`, `'012 Add saves and shows the soonest card'`, `'012 an unreadable file says what Datebook reads'`, `'012 a cancelled pick stays in Settings'`; `'S1.1 the prompt shows only on tap'` with Contacts |
-| Spec 008 story 2 | `test/ui/coming_up/widgets/coming_up_screen_test.dart` | `'008 S2.1 Import from Contacts from the welcome card'`, `'008 S2.2 declined offers Add your first card'` |
+| Spec 008 story 2 | `test/ui/coming_up/widgets/coming_up_screen_test.dart` | `test/ui/import/widgets/import_contacts_test.dart`: `'008 S2.1 the welcome asks for Contacts only now, then shows the preview'`, `'008 S2.2 declining at the prompt does nothing more, and the welcome still offers both ways in'` |
 | Story 4 | `test/ui/core/ui/date_card_test.dart` | `'S4.1 Call and Message on the day'`, `'S4.3 no number, no buttons'`, `'S4.4 none for In memory'`; `S4.2` in the screen test with a fake launcher |
 
 ## Risks
