@@ -14,6 +14,7 @@ import 'package:datebook/data/services/files/opened_file_service.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
 import 'package:datebook/data/services/photos/photo_picker.dart';
+import 'package:datebook/data/services/share/share_service.dart';
 import 'package:datebook/data/services/system_settings/system_settings_service.dart';
 import 'package:datebook/data/services/system_settings/system_settings_service_local.dart';
 import 'package:datebook/data/services/time_zone/time_zone_service.dart';
@@ -161,6 +162,10 @@ final appInfoServiceProvider = Provider<AppInfoService>(
 
 final filePickServiceProvider = Provider<FilePickService>(
   (ref) => const FilePickServiceLocal(),
+);
+
+final shareServiceProvider = Provider<ShareService>(
+  (ref) => const ShareServiceLocal(),
 );
 
 final openedFileServiceProvider = Provider<OpenedFileService>(

@@ -28,6 +28,12 @@ final class FakePhotoRepository implements PhotoRepository {
     return Result.ok(name);
   }
 
+  /// Bytes [read] returns, by file name.
+  final files = <String, List<int>>{};
+
+  @override
+  Future<List<int>?> read(String fileName) async => files[fileName];
+
   @override
   Future<void> delete(String fileName) async => deleted.add(fileName);
 }

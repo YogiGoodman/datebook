@@ -90,7 +90,7 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 2. With notifications allowed, the first group reads **Monthly digest**, "A week before each month with dates", with the switch on, and **Time** at 9:00 AM (or 09:00 if the phone uses 24-hour time).
 3. Tap **Time**. iOS shows the time wheels with Done; Android shows the Material clock. Pick another time and confirm: the row shows it. Run the reminders check from section 1: every reminder is now at that time.
 4. Turn **Monthly digest** off. The Time row goes. The reminders check shows no digests; day-before nudges stay. Turn it back on: Time returns with the time you chose.
-5. **Export** is dimmed (it arrives with spec 013), with the line about the phone's own backup under it. **Version** shows the app's version, and **Open-source licences** opens the licence list. "Nothing leaves your phone." sits under About.
+5. **Export** has a chevron and opens the export formats (section 8a), with the line about the phone's own backup under it. **Version** shows the app's version, and **Open-source licences** opens the licence list. "Nothing leaves your phone." sits under About.
 6. Turn notifications off for Datebook in the system settings and come back. Settings now reads "Monthly digest is off" and "Notifications are off for Datebook." with **Turn on notifications**. Coming up says nothing about it. Tap **Turn on notifications**: Datebook's notification page in the system settings opens (on a fresh install where you chose Not now on the first card, the system prompt shows instead). Allow notifications there and come back: the switch is back.
 7. Tap ✕: Settings slides away to Coming up.
 
@@ -155,6 +155,20 @@ Put a vCard from Contacts (share a contact as a card), a `.ics` export from Goog
 8. With Datebook closed, open the vCard from Files (iPhone) or Downloads (Android), choosing Datebook: Datebook opens on Coming up with the file's preview over it.
 9. With Datebook open on Settings, share the `.ics` from Mail or Gmail to Datebook: its preview rises over Settings, and ✕ goes back to Settings. On iPhone, a `.datebook` file in Files shows "Datebook file" as its kind and opens in Datebook when tapped.
 10. Open a zip or a PDF with Datebook from Android's Open with: "Datebook couldn't read this file…" with Done.
+
+## 8a. Export (spec 013)
+
+Have cards in a circle, one person with a photo, an "In memory" day, and Contacts, Calendar and Numbers or Sheets on the phone.
+
+1. Open Settings and tap **Export**: an action sheet on iPhone, a bottom sheet on Android, with "Choose how to export your dates.", **Datebook backup**, **Contact cards (vCard)**, **Calendar file (.ics)** and **Spreadsheet (CSV)**, each with its line, and Cancel.
+2. Tap **Datebook backup**: the sheet rises with ✕, every card ticked in two columns, "N of N selected" and **Export N cards**. **Include photos** is off with "Photos go wherever you send this file."
+3. With circles, the chips **All** and each circle sit above the cards. Tap a circle: only its cards stay ticked. Tap a card: its tick goes and comes back with a light tap. **All** ticks every card again. **Select none** dims Export.
+4. Tap **Export**: the share sheet opens with `datebook-YYYY-MM-DD.datebook`. On iPad it points at the Export button. Save it to Files, close the share sheet: the export sheet is still there. Close it with ✕.
+5. Import that file on another phone or after deleting a card: everything comes back with no duplicates, and no photos. Export again with **Include photos** on and import it: the photo comes back. The switch is off again the next time.
+6. Export **Contact cards (vCard)**: the line under the cards says how many In memory or other days aren't in vCard files. Open the file in Contacts: each person's birthday and anniversary are there, with no year where Datebook has none.
+7. Export **Calendar file (.ics)** and add it to Calendar: each date repeats every year as an all-day event, named "Mum's birthday", and a 29 February date shows on 28 February in common years.
+8. Export **Spreadsheet (CSV)** and open it in Numbers or Sheets: one row per date with name, kind, date, label and circles; accented names read correctly.
+9. With VoiceOver or TalkBack, the formats, the chips, each card's tick and the switch read their names and states.
 
 ## 9. Keyboard, large text and appearance (all screens)
 

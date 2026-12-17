@@ -1050,5 +1050,79 @@
         "type": "String"
       }
     }
+  },
+  "exportFormatsLine": "Choose how to export your dates.",
+  "@exportFormatsLine": {
+    "description": "Above the export formats in Settings, Export."
+  },
+  "exportDatebook": "Datebook backup",
+  "@exportDatebook": {
+    "description": "An export format: the full Datebook file."
+  },
+  "exportDatebookLine": "Everything, to restore on another device",
+  "@exportDatebookLine": {
+    "description": "Under the Datebook export format."
+  },
+  "exportVCard": "Contact cards (vCard)",
+  "@exportVCard": {
+    "description": "An export format: vCard."
+  },
+  "exportVCardLine": "Birthdays and anniversaries for Contacts",
+  "@exportVCardLine": {
+    "description": "Under the vCard export format."
+  },
+  "exportICalendar": "Calendar file (.ics)",
+  "@exportICalendar": {
+    "description": "An export format: iCalendar."
+  },
+  "exportICalendarLine": "Every date as a yearly event for Calendar",
+  "@exportICalendarLine": {
+    "description": "Under the iCalendar export format."
+  },
+  "exportCsv": "Spreadsheet (CSV)",
+  "@exportCsv": {
+    "description": "An export format: CSV."
+  },
+  "exportCsvLine": "A table for Numbers, Excel or Sheets",
+  "@exportCsvLine": {
+    "description": "Under the CSV export format."
+  },
+  "exportAllFilter": "All",
+  "@exportAllFilter": {
+    "description": "The circle filter in the export sheet that ticks every card."
+  },
+  "exportButton": "{count, plural, =0{Export} =1{Export 1 card} other{Export {count} cards}}",
+  "@exportButton": {
+    "description": "The export sheet's button that makes the file and opens the share sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportLeftOut": "{count, plural, =1{1 In memory or other day isn't in vCard files} other{{count} In memory or other days aren't in vCard files}}",
+  "@exportLeftOut": {
+    "description": "Under the vCard export grid: ticked days vCard can't carry.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPhotos": "Include photos",
+  "@exportPhotos": {
+    "description": "The switch in the Datebook export sheet that adds people's photos to the file."
+  },
+  "exportPhotosLine": "Photos go wherever you send this file.",
+  "@exportPhotosLine": {
+    "description": "Under the Include photos switch."
+  },
+  "exportFailed": "Couldn't make the file. Try again.",
+  "@exportFailed": {
+    "description": "When an export file couldn't be written or shared."
+  },
+  "exportEmpty": "No cards to export yet.",
+  "@exportEmpty": {
+    "description": "The export sheet when there are no cards."
   }
 }
