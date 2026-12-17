@@ -11,16 +11,16 @@ The card looks the same on every platform. Everything the operating system owns 
 | Name | Light card | Light ink | Dark card | Dark ink |
 |---|---|---|---|---|
 | `peach` | `#F7D0AE` | `#4A2310` | `#743411` | `#FBE3D2` |
-| `coral` | `#FFC8BB` | `#501B14` | `#802920` | `#FFE4DE` |
+| `coral` | `#FFC8BB` | `#501B14` | `#73332F` | `#FFE4DE` |
 | `butter` | `#F3E1B3` | `#3E2C06` | `#5B4300` | `#F8EDCB` |
 | `sand` | `#ECDCCA` | `#3A2911` | `#534432` | `#F5E9DC` |
 | `sage` | `#CFE5CC` | `#1C3A1A` | `#24502C` | `#DDEFD9` |
 | `mint` | `#CBE6E3` | `#0F3532` | `#00504C` | `#D6F0EC` |
 | `lagoon` | `#B8E2EE` | `#003342` | `#074E5B` | `#D9EFF5` |
 | `sky` | `#C9DBF2` | `#16304F` | `#21467D` | `#DCE8F8` |
-| `periwinkle` | `#D5D4F5` | `#24294E` | `#304188` | `#EAE9FB` |
+| `periwinkle` | `#D5D4F5` | `#24294E` | `#3D4375` | `#EAE9FB` |
 | `lilac` | `#E1D3F1` | `#30184F` | `#553782` | `#EAE0F7` |
-| `orchid` | `#F3CEEB` | `#451D3F` | `#722A68` | `#FAE5F5` |
+| `orchid` | `#F3CEEB` | `#451D3F` | `#66355E` | `#FAE5F5` |
 | `rose` | `#F4D3DE` | `#4A1528` | `#7E2648` | `#F9E0E8` |
 
 Rules:
