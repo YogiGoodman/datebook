@@ -11,6 +11,7 @@ class StackEntering extends StatelessWidget {
     required this.animation,
     required this.index,
     required this.child,
+    this.peeks,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class StackEntering extends StatelessWidget {
   final Animation<double>? animation;
   final int index;
   final Widget child;
+
+  /// How far it slides, in peeks; by default one more than [index].
+  final int? peeks;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +43,7 @@ class StackEntering extends StatelessWidget {
       builder: (context, child) => Transform.translate(
         offset: Offset(
           0,
-          -AppSizes.stackPeek * (index + 1) * (1 - curved.value),
+          -AppSizes.stackPeek * (peeks ?? index + 1) * (1 - curved.value),
         ),
         child: child,
       ),

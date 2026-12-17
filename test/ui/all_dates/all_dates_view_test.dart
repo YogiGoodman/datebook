@@ -3,7 +3,6 @@ import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
-import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -248,38 +247,53 @@ void main() {
         expect(find.text('8 of 10'), findsOneWidget);
       }
 
-      double stackRight(WidgetTester tester) =>
-          tester.getTopRight(find.byType(CardStack)).dx;
+      Finder turningDeck() => find.descendant(
+        of: find.byType(CardStack),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Transform && widget.origin != null,
+        ),
+      );
 
-      testWidgets('D122 Cards turns the stack in like a page, at its card', (
-        tester,
-      ) async {
+      double stackRight(WidgetTester tester) => tester
+          .getTopRight(
+            find
+                .descendant(of: turningDeck(), matching: find.byType(Stack))
+                .first,
+          )
+          .dx;
+
+      testWidgets('D122 Cards turns in two pages: the card behind, then the '
+          'stack at its card', (tester) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await atPriya(tester);
         final right = stackRight(tester);
+        final behind = find.text('Zoë Priest').evaluate().length;
         await _open(tester);
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 120));
-        expect(find.byType(RiffleOverlay), findsNothing);
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(find.text('Zoë Priest').evaluate().length, behind + 1);
+        await tester.pump(const Duration(milliseconds: 80));
         expect(stackRight(tester), lessThan(right));
         await tester.pumpAndSettle();
+        expect(find.text('Zoë Priest').evaluate().length, behind);
         expect(stackRight(tester), right);
         expect(find.text('8 of 10'), findsOneWidget);
       });
 
-      testWidgets('D122 All dates: only the first open card rises in', (
-        tester,
-      ) async {
+      testWidgets('D122 All dates: each month\'s open card slides down in, '
+          'one month after another', (tester) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await tester.tap(find.byTooltip('All dates'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        final first = tester.getTopLeft(inView('Ann')).dy;
-        final second = tester.getTopLeft(inView('Ben')).dy;
+        final ann = tester.getTopLeft(inView('Ann')).dy;
+        final ben = tester.getTopLeft(inView('Ben')).dy;
         await tester.pumpAndSettle();
-        expect(first, greaterThan(tester.getTopLeft(inView('Ann')).dy));
-        expect(second, tester.getTopLeft(inView('Ben')).dy);
+        final annShift = tester.getTopLeft(inView('Ann')).dy - ann;
+        final benShift = tester.getTopLeft(inView('Ben')).dy - ben;
+        expect(annShift, greaterThan(0));
+        expect(benShift, greaterThan(annShift));
       });
 
       testWidgets('D122 with Reduce Motion, the switch only fades', (
@@ -290,7 +304,7 @@ void main() {
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         await atPriya(tester);
-        final right = stackRight(tester);
+        final right = tester.getTopRight(find.byType(CardStack)).dx;
         await tester.tap(find.byTooltip('All dates'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
@@ -300,7 +314,11 @@ void main() {
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        expect(stackRight(tester), right);
+        expect(tester.getTopRight(find.byType(CardStack)).dx, right);
+        expect(
+          stackRight(tester),
+          tester.getTopRight(find.byType(CardStack)).dx,
+        );
         await tester.pumpAndSettle();
         expect(find.text('8 of 10'), findsOneWidget);
       });

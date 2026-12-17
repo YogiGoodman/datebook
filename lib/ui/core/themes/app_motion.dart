@@ -29,12 +29,12 @@ abstract final class AppMotion {
   static const circleFade = Duration(milliseconds: 150);
 
   /// Switching to All dates: the view fades in over the first part of the
-  /// move as its first open card rises into place (D122).
+  /// move as each month's open card slides into place (D122).
   static const switchFadePart = 0.4;
 
-  /// Back to the cards: one page turning in from its left edge, as one card
-  /// of the riffle turns (D65, D122).
-  static const pageTurnDuration = Duration(milliseconds: 350);
+  /// Back to the cards: the riffle's last pages, the card behind the front
+  /// and then the deck, turning in (D65, D122).
+  static const turnInPages = 2;
 
   /// Coming up and Circles cross-fading, as peers (navigation model).
   static const segmentFade = Durations.short4;
