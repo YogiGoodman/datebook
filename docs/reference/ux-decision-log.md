@@ -310,7 +310,7 @@ Circles is a peer of the home stack, not a child, so switching between them cros
 3. If granted: the import preview shows a grid of mini cards. Every card with a date starts ticked and likely duplicates start unticked. The bottom bar reads "24 of 26 selected" with Add 24 cards. Each tick plays the selection haptic.
 4. Tap Add. The preview closes (ease.exit) and Coming up shows the soonest card settling into place (spring.settle). The success haptic plays.
 5. The notification card appears once, followed by the system prompt.
-6. If Contacts is declined, the welcome card's main button becomes Add your first card, with one line saying where to change the permission later.
+6. The welcome card's Import opens the same choice of sources as Settings; if Contacts is declined, the card stays the same and Import from Contacts says where to turn it on (the owner, 17 December 2026).
 
 **2. Browsing the stack**
 

@@ -533,7 +533,7 @@ void main() {
 
       expect(find.text('Keep the dates that matter'), findsOneWidget);
       expect(find.text('Start with an empty card'), findsOneWidget);
-      expect(find.text('Import from Contacts'), findsOneWidget);
+      expect(find.text('Import'), findsOneWidget);
       expect(find.byType(PageDots), findsNothing);
     });
 
@@ -848,10 +848,23 @@ void main() {
       expect(find.text('Start with an empty card'), findsOneWidget);
       expect(find.text('No dates yet'), findsNothing);
       final import = find.ancestor(
-        of: find.text('Import from Contacts'),
+        of: find.text('Import'),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       );
       expect(tester.widget<ButtonStyleButton>(import).onPressed, isNotNull);
+    });
+
+    testWidgets('008 S1.1 Import opens the same choice as Settings', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Import a file'), findsOneWidget);
+      expect(find.text('Import from Calendar'), findsOneWidget);
+      expect(find.text('Import from Contacts'), findsOneWidget);
     });
 
     testWidgets('008 S1.2 Start with an empty card opens the editor', (

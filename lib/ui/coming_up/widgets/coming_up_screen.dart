@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
-import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
@@ -373,9 +372,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
       null => const SizedBox.expand(),
       _ when cards.isEmpty => _EmptyStack(
         onAdd: newCard,
-        onImport: () => unawaited(importContacts(context, ref)),
-        contactsOff:
-            ref.watch(contactsAccessProvider).value == DeviceAccess.declined,
+        onImport: () => unawaited(chooseImportSource(context, ref)),
       ),
       final state => Stack(
         fit: StackFit.expand,
@@ -578,18 +575,10 @@ class _Side extends StatelessWidget {
 }
 
 class _EmptyStack extends StatelessWidget {
-  const _EmptyStack({
-    required this.onAdd,
-    required this.onImport,
-    required this.contactsOff,
-  });
+  const _EmptyStack({required this.onAdd, required this.onImport});
 
   final VoidCallback onAdd;
   final VoidCallback onImport;
-
-  /// Once Contacts is declined, the welcome offers a first card and says
-  /// where to turn Contacts on (spec 008 story 2.2).
-  final bool contactsOff;
 
   @override
   Widget build(BuildContext context) {
@@ -606,15 +595,11 @@ class _EmptyStack extends StatelessWidget {
               rect: rect,
               child: EmptyCard(
                 title: strings.welcomeTitle,
-                line: contactsOff
-                    ? strings.welcomeContactsOff
-                    : strings.emptyLine,
-                primaryLabel: contactsOff
-                    ? strings.welcomeAddFirst
-                    : strings.startEmptyCard,
+                line: strings.emptyLine,
+                primaryLabel: strings.startEmptyCard,
                 onPrimary: onAdd,
-                secondaryLabel: contactsOff ? null : strings.importFromContacts,
-                onSecondary: contactsOff ? null : onImport,
+                secondaryLabel: strings.welcomeImport,
+                onSecondary: onImport,
               ),
             ),
           ],

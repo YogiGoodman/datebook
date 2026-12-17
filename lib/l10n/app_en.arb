@@ -1160,13 +1160,9 @@
   "@openSettings": {
     "description": "Button that opens Datebook's page in the system Settings app."
   },
-  "welcomeAddFirst": "Add your first card",
-  "@welcomeAddFirst": {
-    "description": "Main button on the welcome card once Contacts access was declined; it opens the card editor."
-  },
-  "welcomeContactsOff": "To import from Contacts, turn on Contacts for Datebook in Settings.",
-  "@welcomeContactsOff": {
-    "description": "Line on the welcome card once Contacts access was declined, saying where to turn it on."
+  "welcomeImport": "Import",
+  "@welcomeImport": {
+    "description": "Second button on the welcome card; it opens the same choice of sources as Settings, Import."
   },
   "importEmptyCalendar": "No yearly all-day events in these calendars.",
   "@importEmptyCalendar": {
