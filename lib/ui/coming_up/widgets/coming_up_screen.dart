@@ -175,7 +175,14 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   /// for when it comes back (D121).
   var _allDates = false;
 
-  void _toggleAllDates() => setState(() => _allDates = !_allDates);
+  void _toggleAllDates() {
+    setState(() => _allDates = !_allDates);
+    if (_allDates) return;
+    // Back to the cards like a book falling open at the page (D122).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _stack.currentState?.riffleOnto(_index);
+    });
+  }
 
   void _setCircleIndex(int index, List<CircleView> circles) {
     setState(() => _circleIndex = index);

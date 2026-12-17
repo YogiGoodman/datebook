@@ -58,7 +58,7 @@ void main() {
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     group('on ${platform.name}', () {
-      testWidgets('S2.1 the lid and the people as a stack, soonest open', (
+      testWidgets('S2.1 the lid and the people as a stack, last open', (
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
@@ -67,17 +67,18 @@ void main() {
 
         expect(find.byType(Lid), findsOneWidget);
         expect(find.text('Family'), findsWidgets);
-        // Soonest first: Ann is open with her weekday; Ben and Cal show lines.
+        // Cal is last, so open with his weekday; Ann and Ben show lines.
         final ann = tester.getTopLeft(inPile('Ann')).dy;
         final ben = tester.getTopLeft(inPile('Ben')).dy;
         final cal = tester.getTopLeft(inPile('Cal')).dy;
         expect(ann, lessThan(ben));
         expect(ben, lessThan(cal));
-        expect(inPile('Tuesday'), findsOneWidget);
+        expect(inPile('Monday'), findsOneWidget);
+        expect(inPile('Birthday · Jan 5'), findsOneWidget);
         expect(inPile('Birthday · Feb 9'), findsOneWidget);
-        expect(inPile('Birthday · Mar 1'), findsOneWidget);
-        expect(cal - ben, AppSizes.stackPeek);
-        expect(labelled('Ann,'), findsOneWidget);
+        expect(inPile('Birthday · Mar 1'), findsNothing);
+        expect(ben - ann, AppSizes.stackPeek);
+        expect(labelled('Cal,'), findsOneWidget);
         expect(find.text('Dee'), findsNothing);
         semantics.dispose();
       });
@@ -92,7 +93,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(CardDetailScreen), findsNothing);
         expect(inPile('Birthday · Feb 9'), findsNothing);
-        expect(inPile('Birthday · Jan 5'), findsOneWidget);
+        expect(inPile('Birthday · Mar 1'), findsOneWidget);
 
         await tester.tap(inPile('Ben'));
         await tester.pumpAndSettle();

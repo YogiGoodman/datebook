@@ -42,8 +42,8 @@ class DateStack extends StatelessWidget {
   /// Wraps each card, for a hold menu or a hero.
   final Widget Function(CardView card, Widget child)? wrap;
 
-  /// The soonest card, which a stack opens first.
-  static String firstOpen(List<CardView> cards) => cards.first.occasionId;
+  /// The last card, which a stack opens first, as nothing covers it.
+  static String firstOpen(List<CardView> cards) => cards.last.occasionId;
 
   Widget _wrapped(CardView card, Widget child) =>
       wrap == null ? child : wrap!(card, child);
