@@ -18,9 +18,5 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 - [ ] T007 share_plus with decision A30, behind `ShareService` with a fake
 - [ ] T008 `exportSet` in `CardRepository`, with photo bytes
 - [ ] T009 Import's grid, Select all and bottom bar as shared widgets
-- [ ] T010 The format choice from Settings, the export sheet, the circle filters and Export (journey 8, story 3)
+- [ ] T010 The format choice from Settings, the export sheet, the circle filters, Include photos and Export (journey 8, story 3, FR-003)
 - [ ] T011 Device checks for export on iPhone, iPad and Android
-
-## Third pull request, only if the owner wants it: vCard photos
-
-- [ ] T012 `PHOTO` in the vCard writer (FR-003)

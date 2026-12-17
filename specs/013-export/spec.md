@@ -10,8 +10,8 @@ Taking dates out, all or some, as a Datebook file, vCard, iCalendar or CSV, thro
 
 **Acceptance scenarios**
 
-1. **Given** Settings, Export, **when** Datebook is chosen, **then** the card grid opens with everything ticked, and Export hands a `datebook-YYYY-MM-DD.datebook` file to the share sheet.
-2. **Given** that file, **when** imported on another device, **then** every person, date, circle, colour, photo and note is restored with the same ids.
+1. **Given** Settings, Export, **when** Datebook is chosen, **then** the card grid opens with everything ticked and Include photos off, and Export hands a `datebook-YYYY-MM-DD.datebook` file to the share sheet.
+2. **Given** that file, **when** imported on another device, **then** every person, date, circle, colour and note, and each photo when Include photos was on, is restored with the same ids.
 
 ### Story 2: Share with other apps (P1)
 
@@ -31,4 +31,4 @@ Taking dates out, all or some, as a Datebook file, vCard, iCalendar or CSV, thro
 
 - **FR-001**: Writers MUST be pure functions from cards to bytes in `lib/domain/contract/`, each round-trip tested with the importers from spec 012.
 - **FR-002**: `exportedAt` MUST be UTC with a `Z`; no other instant is written.
-- **FR-003**: Whether vCard exports carry photos is [NEEDS CLARIFICATION: asked of the owner on 17 December 2026; the plan recommends photos in `.datebook` files only, as vCard is for handing dates to apps that usually have the photo already].
+- **FR-003**: Photos MUST go only in `.datebook` files, and only when the person turns on Include photos in the export sheet, off at first; vCard, iCalendar and CSV never carry them (owner, 17 December 2026: photos are personal, so sending them is a choice the person makes each time).
