@@ -2,7 +2,7 @@
 
 The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
 
-**Progress: about 67% of v1** (16 December 2026; All dates was added and built that day). Specs 001 to 003 are done. Specs 004 to 007 are built and passed the device check on an iPhone; the Android phone check is left. Specs 008 to 011 and 016 are built and wait for their device checks. 012 Import is in progress: importing a file is built.
+**Progress: about 70% of v1** (17 December 2026). Specs 001 to 003 are done. Specs 004 to 011 and 016 are built and passed the device check on an iPhone (the owner checked 008 to 011 and 016 on 17 December, with no blockers); the Android phone check is left. 012 Import is in progress: importing a file is built.
 
 Specs 001 to 011 are complete with plans and tasks, 012 is planned, and 016 is built. 016 belongs to M4 next to 011; it was built before the rest of 012 because the owner asked for it. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
 
@@ -15,11 +15,11 @@ Specs 001 to 011 are complete with plans and tasks, 012 is planned, and 016 is b
 | **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | Built; iPhone checked, Android check left |
 | | [006 Card detail](006-card-detail/spec.md) | Open a card: every date, notes, and its actions | Built; iPhone checked, Android check left |
 | | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Built; iPhone checked, Android check left |
-| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Built; device check left |
-| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Built; device check left |
-| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Built; device check left |
-| | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Built; device check left |
-| | [016 All dates](016-all-dates/spec.md) | See every coming date for the year, grouped by month | Built; device check left |
+| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Built; iPhone checked, Android check left |
+| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Built; iPhone checked, Android check left |
+| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Built; iPhone checked, Android check left |
+| | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Built; iPhone checked, Android check left |
+| | [016 All dates](016-all-dates/spec.md) | See every coming date for the year, grouped by month | Built; iPhone checked, Android check left |
 | **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | In progress: files |
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Draft |
 | **M6 Release** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Draft |
