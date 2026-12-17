@@ -107,4 +107,18 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
       state = AsyncData(current.copyWith(hintPending: false));
     }
   }
+
+  /// True once, the first time a card is closed while its hold menu has
+  /// never been used (D128).
+  Future<bool> takeHoldTip() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    if (await settings.readFlag(SettingsFlag.holdSeen)) return false;
+    await settings.writeFlag(SettingsFlag.holdSeen, value: true);
+    return true;
+  }
+
+  /// The hold menu was used, so its tip is never needed (D128).
+  Future<void> markHoldSeen() => ref
+      .read(settingsRepositoryProvider)
+      .writeFlag(SettingsFlag.holdSeen, value: true);
 }
