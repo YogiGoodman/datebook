@@ -16,6 +16,7 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
+import 'package:datebook/ui/export/widgets/share_card_action.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,6 +47,10 @@ class CardDetailScreen extends ConsumerWidget {
     }
     if (action == CardAction.addToCircle) {
       unawaited(addToCircle(context, ref, occasionId));
+      return;
+    }
+    if (action == CardAction.share) {
+      unawaited(shareCardFrom(context, ref, occasionId));
       return;
     }
     if (action != CardAction.delete) return;

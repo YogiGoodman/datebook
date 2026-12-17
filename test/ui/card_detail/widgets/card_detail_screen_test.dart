@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/domain/contract/datebook_reader.dart';
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
@@ -22,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../testing/builders/builders.dart';
 import '../../../../testing/fakes/fake_app.dart';
 import '../../../../testing/fakes/fake_library.dart';
+import '../../../../testing/fakes/fake_share_service.dart';
 import '../../../../testing/fakes/fixed_clock.dart';
 
 late FakeLibrary library;
@@ -535,6 +538,28 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Edit'));
       await tester.pumpAndSettle();
       expect(find.byType(CardEditorScreen), findsOneWidget);
+    });
+
+    testWidgets('FR-002 Share hands this one card to the share sheet as a '
+        'Datebook file', (tester) async {
+      final container = await pumpApp(tester);
+      await openFront(tester);
+
+      await tester.tap(inDetail(find.byTooltip('Share')));
+      await tester.pumpAndSettle();
+
+      final share = container.read(shareServiceProvider) as FakeShareService;
+      expect(share.shared, hasLength(1));
+      final file = share.shared.single;
+      expect(file.name, endsWith('.datebook'));
+      expect(file.origin, isNotNull);
+      final preview = readDatebook(
+        file.bytes,
+        today: const LocalDate(2027, 1, 1),
+      );
+      expect(preview.cards.map((card) => card.occasionId), ['mum']);
+      expect(preview.circles, isEmpty);
+      expect(preview.photos, isEmpty);
     });
 
     testWidgets('S2.3 Delete, confirmed, leaves the detail; the person '

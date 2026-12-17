@@ -26,6 +26,7 @@ import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:datebook/ui/core/ui/stack_entering.dart';
+import 'package:datebook/ui/export/widgets/share_card_action.dart';
 import 'package:datebook/ui/import/widgets/import_source_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -139,6 +140,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     }
     if (action == CardAction.addToCircle) {
       unawaited(addToCircle(context, ref, card.occasionId));
+    }
+    if (action == CardAction.share) {
+      unawaited(shareCardFrom(context, ref, card.occasionId));
     }
     if (action != CardAction.delete) return;
     final viewModel = ref.read(comingUpViewModelProvider.notifier);
