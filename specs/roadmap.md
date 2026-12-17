@@ -23,8 +23,8 @@ Specs 001 to 011 are complete with plans and tasks, 012 and 013 are planned, and
 | **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Built; device check left |
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Built; device check left |
 | **M6 Release** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Draft |
-| | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | Planned; in progress |
-| | [017 App icon](017-app-icon/spec.md) | The teal planner icon on every platform, from one SVG source | Built; iPhone checked, Android check left |
+| | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | Draft |
+| | [017 App icon](017-app-icon/spec.md) | The teal planner icon on every platform, from one SVG source | Done |
 
 ## What is deliberately not on the roadmap
 

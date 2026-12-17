@@ -7,6 +7,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/ui/export/widgets/export_format_menu.dart';
 import 'package:datebook/ui/import/widgets/import_source_menu.dart';
 import 'package:datebook/ui/settings/view_models/settings_view_model.dart';
@@ -57,8 +58,7 @@ class SettingsScreen extends ConsumerWidget {
     Future<void> saved(Future<Result<void>> save) async {
       if (await save case Err()) {
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+        Note.of(context).show(strings.saveFailed);
       }
     }
 

@@ -8,6 +8,7 @@ import 'package:datebook/domain/models/ids.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/name_prompt.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,5 +159,4 @@ Future<void> addToCircle(
 }
 
 void _failed(BuildContext context, AppLocalizations strings) =>
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+    Note.of(context).show(strings.saveFailed);

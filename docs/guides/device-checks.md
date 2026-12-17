@@ -35,7 +35,7 @@ In the terminal, `r` reloads after a code change and `q` quits. On a physical ph
 ## 1. Welcome, first card and the notifications sheet (specs 008, 007 and 004)
 
 1. Launch the app in light and then dark appearance. The launch screen is a plain background in the page colour, with no icon or logo (Android 12 and later too), and the welcome appears with no white or black flash. Nothing asks for a permission. iOS keeps the old launch screen until the app is deleted.
-2. The empty stack shows the welcome card "Keep the dates that matter" with Start with an empty card and Import from Contacts. Tap **Start with an empty card**.
+2. The empty stack shows the welcome card "Keep the dates that matter" with Start with an empty card and Import, which opens a file, Calendar and Contacts. Tap **Start with an empty card**.
 3. The editor rises from the bottom: Cancel on the left, "New card" in the middle, Save on the right and dimmed. On iOS Cancel is a ✕ on a grey circle and Save a ✓ in a filled circle; on Android Cancel is a close icon on a grey circle and Save a filled button with the word (D96, D97). With VoiceOver or TalkBack they read "Cancel" and "Save".
 4. Type a name. The field stops at 100 characters and shows a counter such as "90/100" only in the last 10 (D85). Paste a 100-character name: the card's photo shrinks to make room, the name wraps only between words, and if it still doesn't fit its last line ends in "…" (D87). Save it: on Coming up the date row stays on the card, and the detail shows the whole name, scrolling with the dates. The card at the top, in its own colour, shows it under a large photo circle, as on the card itself. The card takes about a third of the screen and the **Name** field is still visible below it; the rest of the fields scroll. Save is still dimmed.
 5. Tap **Add the date**. iOS shows two wheels (month and day) with Done; Android shows a Month and a Day wheel with no year, which keep their width as the month changes (D99). Pick a date and confirm. The card now reads "Birthday" and "Weekday · date", and the countdown ("In N days", "Today" or "Tomorrow") appears in its top left corner, as on Coming up. Add a card from inside a circle and the circle's name shows in the top right corner. Save is no longer dimmed.
@@ -158,16 +158,16 @@ Put a vCard from Contacts (share a contact as a card), a `.ics` export from Goog
 
 **Contacts.** On a fresh install with a few contacts that have birthdays and anniversaries, including a couple who name each other as spouse with the same anniversary, and one contact already in Datebook:
 
-11. Nothing asks for Contacts at launch. On the welcome card tap **Import from Contacts**: the system prompt shows "Datebook reads birthdays and anniversaries to make cards. Nothing leaves your phone." Allow it (on iPhone, also try **Limit access** with two contacts chosen: only theirs appear).
+11. Nothing asks for Contacts at launch. On the welcome card tap **Import**, then **Import from Contacts**: the system prompt shows "Datebook reads birthdays and anniversaries to make cards. Nothing leaves your phone." Allow it (on iPhone, also try **Limit access** with two contacts chosen: only theirs appear).
 12. The preview says "From Contacts": a card per birthday and anniversary, the couple's anniversary as one card with both names, birthdays saved without a year showing none, and the contact already in Datebook unticked with "Already in Datebook". **Add** saves them as in step 4.
-13. Delete the app, install it again and tap **Don't Allow** at the prompt: nothing else shows, and the welcome card now reads **Add your first card** with a line saying where to turn Contacts on. In Settings, **Import** → **Import from Contacts** shows "Contacts is off for Datebook" with **Open Settings**, which opens Datebook's page in the system Settings. Turn Contacts on there and come back: the welcome card offers Import from Contacts again.
+13. Delete the app, install it again and tap **Don't Allow** at the prompt: nothing else shows, and the welcome card is unchanged, with **Import** still there. In Settings, **Import** → **Import from Contacts** shows "Contacts is off for Datebook" with **Open Settings**, which opens Datebook's page in the system Settings. Turn Contacts on there and come back: Import from Contacts works.
 
 **Calendar.** With a calendar holding a yearly all-day "Mum's birthday", a yearly "Diwali party" and some meetings, and the phone's Birthdays calendar on:
 
 14. Settings → **Import** → **Import from Calendar**: the system prompt shows "Datebook reads the yearly events in the calendars you choose to make cards. Nothing leaves your phone." Allow it.
 15. "Choose calendars" lists the phone's calendars with switches, all off, without Birthdays; **Show dates** is dimmed. Turn one on: "1 calendar chosen", and Show dates works. Tap it: the preview "From Calendar" replaces the list, with Mum's birthday and a "Diwali party" day, no year on either, and no meetings.
 16. Decline Calendar on a fresh install, then tap **Import from Calendar** again: "Calendar is off for Datebook" with **Open Settings**.
-17. Add cards from any source: a bar at the bottom says "2 cards added" over Coming up and leaves on its own. Delete a card (from the detail, the hold menu and the editor): "Card deleted". Delete a circle: "Circle deleted". None has Undo (D123).
+17. Add cards from any source: a small pill, centred near the bottom and clear of the bottom bar, says "2 cards added" over Coming up and leaves after about 4 seconds; the bottom buttons stay usable while it shows. Delete a card (from the detail, the hold menu and the editor): "Card deleted". Delete a circle: "Circle deleted". None has Undo. A failure, such as a save that didn't work, shows in the same pill (D123).
 
 **Call and Message.** With a contact imported from Contacts whose birthday is today, and with a mobile number:
 
@@ -189,6 +189,7 @@ Have cards in a circle, one person with a photo, an "In memory" day, and Contact
 7. Export **Calendar file (.ics)** and add it to Calendar: each date repeats every year as an all-day event, named "Mum's birthday", and a 29 February date shows on 28 February in common years.
 8. Export **Spreadsheet (CSV)** and open it in Numbers or Sheets: one row per date with name, kind, date, label and circles; accented names read correctly.
 9. With VoiceOver or TalkBack, the formats, the chips, each card's tick and the switch read their names and states.
+10. Hold a card and tap **Share**, then open a card and tap **Share** in its actions row: each time the share sheet offers a `.datebook` file with just that card. Send it to yourself, open it, and the import preview shows that one card, with no photo. On iPad the sheet points at the screen and doesn't crash.
 
 ## 9. Keyboard, large text and appearance (all screens)
 

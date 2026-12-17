@@ -1,6 +1,6 @@
 # 017. App icon
 
-**Status:** Built; iPhone checked, Android check left · **Milestone:** M6 · **Depends on:** 015 (Story 1, scenarios 2 and 3)
+**Status:** Done · **Milestone:** M6 · **Depends on:** 015 (Story 1, scenarios 2 and 3)
 
 The Datebook icon is a teal ring-bound planner with coloured index tabs and a birthday candle standing in for the 1 of "17": a datebook, a date and a celebration in one shape. It sits on a white tile like Calendar and Reminders, so it feels at home beside them, and its teal book and candle keep it from being mistaken for either. This spec fixes what the icon looks like, every file each platform needs, and the one scalable source they are all rendered from, so the icon can be changed later by editing a master and running one command.
 

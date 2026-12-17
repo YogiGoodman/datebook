@@ -10,6 +10,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/ui/core/ui/pick_sheet.dart';
 import 'package:datebook/ui/core/ui/preview_tile.dart';
 import 'package:datebook/ui/export/view_models/export_view_model.dart';
@@ -34,7 +35,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
 
   Future<void> _export() async {
     final strings = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final note = Note.of(context);
     final box = _bar.currentContext?.findRenderObject() as RenderBox?;
     final origin = box == null || !box.hasSize
         ? null
@@ -43,7 +44,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
         .read(exportViewModelProvider(widget.format).notifier)
         .export(origin: origin);
     if (result is Err) {
-      messenger.showSnackBar(SnackBar(content: Text(strings.exportFailed)));
+      note.show(strings.exportFailed);
     }
   }
 

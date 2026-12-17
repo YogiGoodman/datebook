@@ -12,6 +12,7 @@ import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/ui/core/ui/pick_sheet.dart';
 import 'package:datebook/ui/core/ui/preview_tile.dart';
 import 'package:datebook/ui/import/view_models/import_view_model.dart';
@@ -30,7 +31,7 @@ class ImportSheet extends ConsumerWidget {
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final viewModel = ref.read(importViewModelProvider(request).notifier);
     final strings = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final note = Note.of(context);
     final router = GoRouter.of(context);
     final count =
         ref.read(importViewModelProvider(request)).value?.ticked.length ?? 0;
@@ -39,11 +40,9 @@ class ImportSheet extends ConsumerWidget {
       case Ok(:final value):
         unawaited(AppHaptics.saved());
         router.go(Routes.comingUpAt(value, imported: true));
-        messenger.showSnackBar(
-          SnackBar(content: Text(strings.importDone(count))),
-        );
+        note.show(strings.importDone(count));
       case Err():
-        messenger.showSnackBar(SnackBar(content: Text(strings.importFailed)));
+        note.show(strings.importFailed);
     }
   }
 

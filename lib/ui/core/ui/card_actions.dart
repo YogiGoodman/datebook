@@ -3,16 +3,17 @@ import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:datebook/ui/core/ui/hold_menu.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The hold menu's actions, in menu order; Delete is last (D62).
 enum CardAction { edit, addToCircle, share, delete }
 
-/// Actions whose screens exist; Share stays disabled until spec 013
-/// (spec 006 FR-004).
+/// Actions whose screens exist (spec 006 FR-004); all of them since Share.
 const enabledCardActions = {
   CardAction.edit,
   CardAction.addToCircle,
+  CardAction.share,
   CardAction.delete,
 };
 
@@ -121,11 +122,7 @@ Future<void> deleteAfterConfirming(
 ) async {
   if (!await confirmDelete(context, card) || !context.mounted) return;
   final strings = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
+  final note = Note.of(context);
   final deleted = await delete();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(deleted ? strings.cardDeleted : strings.deleteFailed),
-    ),
-  );
+  note.show(deleted ? strings.cardDeleted : strings.deleteFailed);
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
-import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
@@ -26,6 +25,7 @@ import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:datebook/ui/core/ui/stack_entering.dart';
+import 'package:datebook/ui/export/widgets/share_card_action.dart';
 import 'package:datebook/ui/import/widgets/import_source_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -139,6 +139,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     }
     if (action == CardAction.addToCircle) {
       unawaited(addToCircle(context, ref, card.occasionId));
+    }
+    if (action == CardAction.share) {
+      unawaited(shareCardFrom(context, ref, card.occasionId));
     }
     if (action != CardAction.delete) return;
     final viewModel = ref.read(comingUpViewModelProvider.notifier);
@@ -373,9 +376,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
       null => const SizedBox.expand(),
       _ when cards.isEmpty => _EmptyStack(
         onAdd: newCard,
-        onImport: () => unawaited(importContacts(context, ref)),
-        contactsOff:
-            ref.watch(contactsAccessProvider).value == DeviceAccess.declined,
+        onImport: () => unawaited(chooseImportSource(context, ref)),
       ),
       final state => Stack(
         fit: StackFit.expand,
@@ -578,18 +579,10 @@ class _Side extends StatelessWidget {
 }
 
 class _EmptyStack extends StatelessWidget {
-  const _EmptyStack({
-    required this.onAdd,
-    required this.onImport,
-    required this.contactsOff,
-  });
+  const _EmptyStack({required this.onAdd, required this.onImport});
 
   final VoidCallback onAdd;
   final VoidCallback onImport;
-
-  /// Once Contacts is declined, the welcome offers a first card and says
-  /// where to turn Contacts on (spec 008 story 2.2).
-  final bool contactsOff;
 
   @override
   Widget build(BuildContext context) {
@@ -606,15 +599,11 @@ class _EmptyStack extends StatelessWidget {
               rect: rect,
               child: EmptyCard(
                 title: strings.welcomeTitle,
-                line: contactsOff
-                    ? strings.welcomeContactsOff
-                    : strings.emptyLine,
-                primaryLabel: contactsOff
-                    ? strings.welcomeAddFirst
-                    : strings.startEmptyCard,
+                line: strings.emptyLine,
+                primaryLabel: strings.startEmptyCard,
                 onPrimary: onAdd,
-                secondaryLabel: contactsOff ? null : strings.importFromContacts,
-                onSecondary: contactsOff ? null : onImport,
+                secondaryLabel: strings.welcomeImport,
+                onSecondary: onImport,
               ),
             ),
           ],
