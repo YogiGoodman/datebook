@@ -135,6 +135,9 @@ abstract final class AppSizes {
   /// Share's picture of a card: 4:5, as Instagram's feed and chat apps
   /// show a photo uncropped, drawn at 1080 by 1350 pixels (D124).
   static const double shareWidth = 360;
+
+  /// The ring around the face on the day itself (D127).
+  static const double todayRing = 4;
   static const double shareHeight = 450;
   static const double sharePixelRatio = 3;
   static const double shareSphere = 168;

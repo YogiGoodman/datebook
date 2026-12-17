@@ -1,3 +1,4 @@
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
@@ -90,12 +91,31 @@ class DateCard extends StatelessWidget {
           ),
       ],
     );
-    FaceSphere sphereOf(double size) => FaceSphere(
-      initials: CardWords.initials(card.names),
-      photo: card.photo,
-      colors: swatch.sphere(brightness),
-      size: size,
-    );
+    // On the day itself the face sits in a ring on a soft glow (D127).
+    final today = card.daysAway == 0;
+    final light = brightness == Brightness.light;
+    Widget sphereOf(double size) {
+      final face = FaceSphere(
+        initials: CardWords.initials(card.names),
+        photo: card.photo,
+        colors: swatch.sphere(brightness),
+        size: today ? size - 2 * AppSizes.todayRing : size,
+      );
+      if (!today) return face;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: (light ? Colors.white : ink).withValues(
+            alpha: AppDepth.todayRing,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.todayRing),
+          child: face,
+        ),
+      );
+    }
+
     final names = words.names(card);
     // Measured as drawn, so merged with the inherited style.
     final nameStyle = DefaultTextStyle.of(context).style
@@ -211,6 +231,14 @@ class DateCard extends StatelessWidget {
       child: CardSurface(
         fill: fill,
         ink: ink,
+        // "In memory" days get the ring but stay without the glow.
+        glow: today && card.kind != OccasionKind.memorial
+            ? Color.lerp(
+                fill,
+                light ? Colors.white : ink,
+                light ? AppDepth.todayGlowLight : AppDepth.todayGlowDark,
+              )
+            : null,
         pressed: pressed,
         focused: focused,
         child: LayoutBuilder(

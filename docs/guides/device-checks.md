@@ -42,6 +42,7 @@ In the terminal, `r` reloads after a code change and `q` quits. On a physical ph
 6. Tap **Save**. You feel the success haptic (phone only), the editor closes and the new card is in front.
 7. The sheet "Get one quiet note a week before each month starts" appears. Tap **Turn on**, then **Allow** in the system prompt.
 8. Add a second card. The sheet doesn't appear again.
+9. Add a card dated today. It is in front and reads "Today"; its face sits in a white ring (ink in dark) and a soft glow lies behind the face. Make it "In memory": the ring stays and the glow goes (D127).
 
 Check that reminders were booked:
 
