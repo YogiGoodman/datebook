@@ -28,6 +28,12 @@ abstract final class AppMotion {
   static const circleStaggered = 5;
   static const circleFade = Duration(milliseconds: 150);
 
+  /// Switching Coming up to All dates and back: each view fades in over
+  /// the first part of the move, and the stack rises from a little smaller
+  /// (D122).
+  static const switchFadePart = 0.4;
+  static const switchScale = 0.96;
+
   /// Coming up and Circles cross-fading, as peers (navigation model).
   static const segmentFade = Durations.short4;
 

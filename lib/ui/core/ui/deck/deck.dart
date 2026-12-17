@@ -115,7 +115,6 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
       if (status == AnimationStatus.completed) _land(haptic: true);
     });
   List<int>? _dealing;
-  var _landOn = 0;
   var _timing = RiffleTiming.forCards(0);
   int? _fadingFrom;
   var _sideBySide = false;
@@ -182,23 +181,6 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
     }
     final dealing = riffleIndices(front);
     setState(() {
-      _landOn = 0;
-      _dealing = dealing;
-      _timing = RiffleTiming.forCards(dealing.length);
-    });
-    _riffle.duration = _timing.total;
-    unawaited(_riffle.forward(from: 0));
-  }
-
-  /// Leafs through the deck onto [target], which is already in front, as a
-  /// book falls open at its page; nothing with Reduce Motion (D122).
-  void riffleOnto(int target) {
-    if (!widget.controller.hasClients || _gathering) return;
-    if (MediaQuery.disableAnimationsOf(context)) return;
-    final dealing = riffleOntoIndices(target, last: widget.items.length - 1);
-    if (dealing.isEmpty) return;
-    setState(() {
-      _landOn = target;
       _dealing = dealing;
       _timing = RiffleTiming.forCards(dealing.length);
     });
@@ -216,7 +198,7 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
 
   void _land({required bool haptic}) {
     if (!mounted) return;
-    if (_dealing != null) widget.controller.jumpToPage(_landOn);
+    if (_dealing != null) widget.controller.jumpToPage(0);
     setState(() {
       _dealing = null;
       _fadingFrom = null;

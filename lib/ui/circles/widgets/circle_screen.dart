@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
@@ -17,6 +16,7 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/date_stack.dart';
+import 'package:datebook/ui/core/ui/stack_entering.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -296,7 +296,6 @@ class _PileState extends State<_Pile> {
     final cards = widget.cards;
     if (cards.isEmpty) return const SizedBox.expand();
     final route = ModalRoute.of(context)?.animation;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.m,
@@ -317,10 +316,9 @@ class _PileState extends State<_Pile> {
               CustomSemanticsAction(label: action.label(strings)): () =>
                   widget.onAction(card, action),
         },
-        wrap: (card, child) => _Entering(
+        wrap: (card, child) => StackEntering(
           animation: route,
           index: cards.indexOf(card),
-          reduceMotion: reduceMotion,
           child: CardActionsMenu(
             onSelected: (action) => widget.onAction(card, action),
             builder: (context, {required lifted}) =>
@@ -328,47 +326,6 @@ class _PileState extends State<_Pile> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// One card sliding down from under the lid as the route opens.
-class _Entering extends StatelessWidget {
-  const _Entering({
-    required this.animation,
-    required this.index,
-    required this.reduceMotion,
-    required this.child,
-  });
-
-  final Animation<double>? animation;
-  final int index;
-  final bool reduceMotion;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final route = animation;
-    if (route == null || reduceMotion) return child;
-    final total = AppMotion.expandDuration.inMicroseconds;
-    final start =
-        AppMotion.circleStagger.inMicroseconds *
-        math.min(index, AppMotion.circleStaggered - 1) /
-        total;
-    final curved = CurvedAnimation(
-      parent: route,
-      curve: Interval(start, 1, curve: AppMotion.expandCurve),
-    );
-    return AnimatedBuilder(
-      animation: curved,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(
-          0,
-          -AppSizes.stackPeek * (index + 1) * (1 - curved.value),
-        ),
-        child: child,
-      ),
-      child: child,
     );
   }
 }

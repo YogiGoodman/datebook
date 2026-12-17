@@ -44,19 +44,6 @@ List<int> riffleIndices(int front) {
   return [for (var k = 0; k < n; k++) k == n - 1 ? 0 : front - 1 - k];
 }
 
-/// The pages a riffle onto [target] deals, ending on [target]: the ones
-/// after it, newest first, as if leafing back to it, or the ones before it
-/// when [target] is near the end. [last] is the last card's index (D122).
-List<int> riffleOntoIndices(int target, {required int last}) {
-  final n = math.min(AppSizes.riffleMaxCards, last + 1);
-  if (n <= 1) return [];
-  if (target + n - 1 <= last) {
-    return [for (var i = target + n - 1; i >= target; i--) i];
-  }
-  final first = math.max(0, target - (n - 1));
-  return [for (var i = first; i <= target; i++) i];
-}
-
 /// The dealt cards turning in from their left edges over the front card.
 class RiffleOverlay extends StatelessWidget {
   const RiffleOverlay({
