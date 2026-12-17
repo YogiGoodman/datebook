@@ -65,6 +65,7 @@ class CirclesStack extends ConsumerWidget {
             .delete(circle.id);
         note.show(
           deleted is Err ? strings.deleteFailed : strings.circleDeleted,
+          failed: deleted is Err,
         );
     }
   }

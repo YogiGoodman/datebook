@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:ui';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A short message in a small pill near the bottom, centred, that leaves on
-/// its own; a new one replaces the one showing (D123).
+/// A short message that leaves on its own; a new one replaces the one
+/// showing. On iOS a frosted capsule with a symbol at the top, as the
+/// system's own HUDs; elsewhere a Material snackbar at the bottom (D123).
 final class Note {
   Note._(this._overlay);
 
@@ -18,12 +22,14 @@ final class Note {
 
   static OverlayEntry? _showing;
 
-  void show(String text) {
+  /// [failed] gives it the warning symbol on iOS instead of the tick.
+  void show(String text, {bool failed = false}) {
     _showing?.remove();
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => _NotePill(
         text: text,
+        failed: failed,
         onDone: () {
           if (_showing != entry) return;
           entry.remove();
@@ -37,9 +43,14 @@ final class Note {
 }
 
 class _NotePill extends StatefulWidget {
-  const _NotePill({required this.text, required this.onDone});
+  const _NotePill({
+    required this.text,
+    required this.failed,
+    required this.onDone,
+  });
 
   final String text;
+  final bool failed;
   final VoidCallback onDone;
 
   @override
@@ -100,12 +111,16 @@ class _NotePillState extends State<_NotePill>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final ios = theme.platform == TargetPlatform.iOS;
     final still = MediaQuery.disableAnimationsOf(context);
+    final padding = MediaQuery.viewPaddingOf(context);
+    // Slides in from the edge it sits at.
+    final travel = ios ? -AppSpacing.s : AppSpacing.s;
     return Positioned(
-      left: AppSpacing.l,
-      right: AppSpacing.l,
-      bottom: MediaQuery.viewPaddingOf(context).bottom + AppSizes.noteBottom,
+      left: AppSpacing.m,
+      right: AppSpacing.m,
+      top: ios ? padding.top + AppSpacing.s : null,
+      bottom: ios ? null : padding.bottom + AppSizes.noteBottom,
       child: IgnorePointer(
         child: ExcludeSemantics(
           child: FadeTransition(
@@ -113,32 +128,101 @@ class _NotePillState extends State<_NotePill>
             child: AnimatedBuilder(
               animation: _curve,
               builder: (context, child) => Transform.translate(
-                offset: Offset(
-                  0,
-                  still ? 0 : AppSpacing.s * (1 - _curve.value),
-                ),
+                offset: Offset(0, still ? 0 : travel * (1 - _curve.value)),
                 child: child,
               ),
-              child: Center(
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: scheme.inverseSurface,
-                    shape: const StadiumBorder(),
-                    shadows: AppShadows.card,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.m + AppSpacing.xs,
-                      vertical: AppSpacing.s + AppSpacing.xs / 2,
+              child: Center(child: ios ? _capsule(theme) : _snackbar(theme)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _capsule(ThemeData theme) {
+    final ink = theme.colorScheme.onSurface;
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        shape: StadiumBorder(),
+        shadows: AppShadows.card,
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(
+          Radius.circular(AppSizes.noteHeight),
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: AppDepth.noteBlur,
+            sigmaY: AppDepth.noteBlur,
+          ),
+          child: ColoredBox(
+            color: theme.colorScheme.surface.withValues(
+              alpha: AppDepth.noteFill,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizes.noteHeight),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.m,
+                  vertical: AppSpacing.s,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      widget.failed
+                          ? CupertinoIcons.exclamationmark_circle_fill
+                          : CupertinoIcons.checkmark_circle_fill,
+                      size: AppSizes.noteSymbol,
+                      color: ink,
                     ),
-                    child: Text(
-                      widget.text,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onInverseSurface,
+                    const SizedBox(width: AppSpacing.s),
+                    Flexible(
+                      child: Text(
+                        widget.text,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// M3's snackbar: inverse surface, extra-small corners, text at the start.
+  Widget _snackbar(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: AppSizes.snackbarHeight,
+        maxWidth: AppSizes.snackbarMaxWidth,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.inverseSurface,
+            borderRadius: const BorderRadius.all(AppRadii.snackbar),
+            boxShadow: AppShadows.card,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.m - AppSpacing.xs / 2,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                widget.text,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onInverseSurface,
                 ),
               ),
             ),

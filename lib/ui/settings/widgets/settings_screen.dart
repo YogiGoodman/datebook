@@ -58,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
     Future<void> saved(Future<Result<void>> save) async {
       if (await save case Err()) {
         if (!context.mounted) return;
-        Note.of(context).show(strings.saveFailed);
+        Note.of(context).show(strings.saveFailed, failed: true);
       }
     }
 

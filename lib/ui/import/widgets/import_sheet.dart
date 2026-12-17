@@ -42,7 +42,7 @@ class ImportSheet extends ConsumerWidget {
         router.go(Routes.comingUpAt(value, imported: true));
         note.show(strings.importDone(count));
       case Err():
-        note.show(strings.importFailed);
+        note.show(strings.importFailed, failed: true);
     }
   }
 

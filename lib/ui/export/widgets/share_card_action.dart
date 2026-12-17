@@ -19,6 +19,6 @@ Future<void> shareCardFrom(
       ? null
       : box.localToGlobal(Offset.zero) & box.size;
   if (await shareCard(ref, occasionId, origin: origin) is Err) {
-    note.show(strings.exportFailed);
+    note.show(strings.exportFailed, failed: true);
   }
 }
