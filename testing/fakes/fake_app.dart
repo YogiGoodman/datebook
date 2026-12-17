@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'fake_app_info_service.dart';
 import 'fake_card_repository.dart';
 import 'fake_circle_repository.dart';
+import 'fake_contacts_service.dart';
 import 'fake_file_pick_service.dart';
 import 'fake_library.dart';
 import 'fake_notification_service.dart';
@@ -26,6 +27,7 @@ List<Override> fakeAppOverrides({
   FakeFilePickService? files,
   FakeOpenedFileService? openedFiles,
   FakeShareService? share,
+  FakeContactsService? contacts,
 }) {
   final store = library ?? FakeLibrary();
   final time = clock ?? FixedClock(DateTime(2026, 12, 14, 12));
@@ -48,5 +50,8 @@ List<Override> fakeAppOverrides({
       openedFiles ?? FakeOpenedFileService(),
     ),
     shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+    contactsServiceProvider.overrideWithValue(
+      contacts ?? FakeContactsService(),
+    ),
   ];
 }

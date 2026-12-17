@@ -9,6 +9,7 @@ import 'package:datebook/data/repositories/photos/photo_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
 import 'package:datebook/data/services/app_info/app_info_service.dart';
+import 'package:datebook/data/services/contacts/contacts_service.dart';
 import 'package:datebook/data/services/files/file_pick_service.dart';
 import 'package:datebook/data/services/files/opened_file_service.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
@@ -18,6 +19,7 @@ import 'package:datebook/data/services/share/share_service.dart';
 import 'package:datebook/data/services/system_settings/system_settings_service.dart';
 import 'package:datebook/data/services/system_settings/system_settings_service_local.dart';
 import 'package:datebook/data/services/time_zone/time_zone_service.dart';
+import 'package:datebook/domain/contract/contacts_reader.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
@@ -163,6 +165,20 @@ final appInfoServiceProvider = Provider<AppInfoService>(
 final filePickServiceProvider = Provider<FilePickService>(
   (ref) => const FilePickServiceLocal(),
 );
+
+final contactsServiceProvider = Provider<ContactsService>(
+  (ref) => const ContactsServiceLocal(),
+);
+
+/// Contacts access, checked again each time the app comes back, as it may
+/// have been turned on in Settings (spec 008 story 2.2).
+final contactsAccessProvider = StreamProvider<ContactsAccess>((ref) async* {
+  final contacts = ref.watch(contactsServiceProvider);
+  yield await contacts.access();
+  await for (final _ in ref.watch(appResumesProvider)) {
+    yield await contacts.access();
+  }
+});
 
 final shareServiceProvider = Provider<ShareService>(
   (ref) => const ShareServiceLocal(),

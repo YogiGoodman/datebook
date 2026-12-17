@@ -199,3 +199,9 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** Export (spec 013) ends in the system share sheet, so the person chooses where the file goes: Files, Mail, AirDrop, Drive. Flutter has no API for `UIActivityViewController` or Android's share intent.
 - **Decision.** [share_plus](https://pub.dev/packages/share_plus) (BSD-3, Flutter Community), 13.3, wrapped by `ShareService` in `lib/data/services/share/`. The file is written to the temporary folder with `path_provider`, then shared; on iPad the sheet points at the Export button.
 - **Consequences.** No permission is needed and nothing leaves the device unless the person picks a destination (C2). Tests use a fake.
+
+### A31. flutter_contacts for importing from Contacts
+
+- **Context.** Import from Contacts (spec 012 story 1, spec 008 story 2) reads each contact's name, birthday, anniversary and spouse or partner, in bulk. Flutter has no API for `CNContactStore` or Android's contacts provider, and the system contact picker returns one contact at a time.
+- **Decision.** [flutter_contacts](https://pub.dev/packages/flutter_contacts) (MIT), 2.6, wrapped by `ContactsService` in `lib/data/services/contacts/`. It reads only the name, events and relations, and asks for read access only. A pure `readContacts` in `lib/domain/contract/` turns the contacts into preview cards.
+- **Consequences.** The prompt shows only when Import from Contacts is tapped, with the purpose string `NSContactsUsageDescription` on iOS (D32); Android declares `READ_CONTACTS` and not `WRITE_CONTACTS`. iOS's limited access imports the contacts the person chose. Photos and phone numbers aren't read here; the phone number comes with Call and Message (story 4). Tests use a fake.

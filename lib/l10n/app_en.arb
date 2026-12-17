@@ -1124,5 +1124,29 @@
   "exportEmpty": "No cards to export yet.",
   "@exportEmpty": {
     "description": "The export sheet when there are no cards."
+  },
+  "importEmptyContacts": "No birthdays or anniversaries in Contacts.",
+  "@importEmptyContacts": {
+    "description": "The import preview from Contacts when no contact has a birthday or anniversary."
+  },
+  "contactsOffTitle": "Contacts is off for Datebook",
+  "@contactsOffTitle": {
+    "description": "Title of the alert shown when Import from Contacts is tapped after Contacts access was declined."
+  },
+  "contactsOffLine": "To import birthdays and anniversaries, turn on Contacts for Datebook in Settings.",
+  "@contactsOffLine": {
+    "description": "Message of the alert shown when Contacts access was declined; it says where to turn it on."
+  },
+  "openSettings": "Open Settings",
+  "@openSettings": {
+    "description": "Button that opens Datebook's page in the system Settings app."
+  },
+  "welcomeAddFirst": "Add your first card",
+  "@welcomeAddFirst": {
+    "description": "Main button on the welcome card once Contacts access was declined; it opens the card editor."
+  },
+  "welcomeContactsOff": "To import from Contacts, turn on Contacts for Datebook in Settings.",
+  "@welcomeContactsOff": {
+    "description": "Line on the welcome card once Contacts access was declined, saying where to turn it on."
   }
 }

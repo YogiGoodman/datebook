@@ -35,7 +35,7 @@ In the terminal, `r` reloads after a code change and `q` quits. On a physical ph
 ## 1. Welcome, first card and the notifications sheet (specs 008, 007 and 004)
 
 1. Launch the app in light and then dark appearance. The launch screen is a plain background in the page colour, with no icon or logo (Android 12 and later too), and the welcome appears with no white or black flash. Nothing asks for a permission. iOS keeps the old launch screen until the app is deleted.
-2. The empty stack shows the welcome card "Keep the dates that matter" with Start with an empty card, and Import from Contacts dimmed. Tap **Start with an empty card**.
+2. The empty stack shows the welcome card "Keep the dates that matter" with Start with an empty card and Import from Contacts. Tap **Start with an empty card**.
 3. The editor rises from the bottom: Cancel on the left, "New card" in the middle, Save on the right and dimmed. On iOS Cancel is a ✕ on a grey circle and Save a ✓ in a filled circle; on Android Cancel is a close icon on a grey circle and Save a filled button with the word (D96, D97). With VoiceOver or TalkBack they read "Cancel" and "Save".
 4. Type a name. The field stops at 100 characters and shows a counter such as "90/100" only in the last 10 (D85). Paste a 100-character name: the card's photo shrinks to make room, the name wraps only between words, and if it still doesn't fit its last line ends in "…" (D87). Save it: on Coming up the date row stays on the card, and the detail shows the whole name, scrolling with the dates. The card at the top, in its own colour, shows it under a large photo circle, as on the card itself. The card takes about a third of the screen and the **Name** field is still visible below it; the rest of the fields scroll. Save is still dimmed.
 5. Tap **Add the date**. iOS shows two wheels (month and day) with Done; Android shows a Month and a Day wheel with no year, which keep their width as the month changes (D99). Pick a date and confirm. The card now reads "Birthday" and "Weekday · date", and the countdown ("In N days", "Today" or "Tomorrow") appears in its top left corner, as on Coming up. Add a card from inside a circle and the circle's name shows in the top right corner. Save is no longer dimmed.
@@ -145,7 +145,7 @@ Have cards in at least three months, a couple's anniversary, and one date today 
 
 Put a vCard from Contacts (share a contact as a card), a `.ics` export from Google Calendar and a CSV saved from Numbers or Excel where the phone can reach them (Files on iPhone, Downloads on Android). Have one person already in Datebook who is also in a file.
 
-1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with a line saying which files Datebook reads, **Import a file** and Cancel.
+1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with a line saying which files Datebook reads, **Import from Contacts**, **Import a file** and Cancel.
 2. Tap **Import a file** and pick the vCard. The preview rises with ✕ and "From a file": the cards two to a row in their colours, each with a tick, and "N of N selected" with **Add N cards** at the bottom. Contacts saved without a year show no year.
 3. Pick the CSV: the person already in Datebook is unticked with "Already in Datebook". Tap a card: its tick goes and comes back, with a light tap each time. **Select none** dims Add; **Select all** ticks every card.
 4. Tap **Add**: you feel the save tap, the sheet closes and Coming up is on the soonest imported card. The first time, the notifications explanation follows.
@@ -155,6 +155,12 @@ Put a vCard from Contacts (share a contact as a card), a `.ics` export from Goog
 8. With Datebook closed, open the vCard from Files (iPhone) or Downloads (Android), choosing Datebook: Datebook opens on Coming up with the file's preview over it.
 9. With Datebook open on Settings, share the `.ics` from Mail or Gmail to Datebook: its preview rises over Settings, and ✕ goes back to Settings. On iPhone, a `.datebook` file in Files shows "Datebook file" as its kind and opens in Datebook when tapped.
 10. Open a zip or a PDF with Datebook from Android's Open with: "Datebook couldn't read this file…" with Done.
+
+**Contacts.** On a fresh install with a few contacts that have birthdays and anniversaries, including a couple who name each other as spouse with the same anniversary, and one contact already in Datebook:
+
+11. Nothing asks for Contacts at launch. On the welcome card tap **Import from Contacts**: the system prompt shows "Datebook reads birthdays and anniversaries to make cards. Nothing leaves your phone." Allow it (on iPhone, also try **Limit access** with two contacts chosen: only theirs appear).
+12. The preview says "From Contacts": a card per birthday and anniversary, the couple's anniversary as one card with both names, birthdays saved without a year showing none, and the contact already in Datebook unticked with "Already in Datebook". **Add** saves them as in step 4.
+13. Delete the app, install it again and tap **Don't Allow** at the prompt: nothing else shows, and the welcome card now reads **Add your first card** with a line saying where to turn Contacts on. In Settings, **Import** → **Import from Contacts** shows "Contacts is off for Datebook" with **Open Settings**, which opens Datebook's page in the system Settings. Turn Contacts on there and come back: the welcome card offers Import from Contacts again.
 
 ## 8a. Export (spec 013)
 

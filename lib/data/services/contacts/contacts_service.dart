@@ -1,0 +1,84 @@
+import 'package:datebook/domain/contract/contacts_reader.dart';
+import 'package:datebook/domain/models/occasion.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
+
+abstract interface class ContactsService {
+  /// The access as it stands, without asking.
+  Future<ContactsAccess> access();
+
+  /// Shows the system prompt when it hasn't been answered (D32).
+  Future<ContactsAccess> request();
+
+  /// Every contact with a birthday or an anniversary; iOS's limited access
+  /// gives only the contacts the person chose.
+  Future<List<ContactEntry>> read();
+
+  /// Datebook's page in the system settings, to turn Contacts on.
+  Future<void> openSettings();
+}
+
+final class ContactsServiceLocal implements ContactsService {
+  const ContactsServiceLocal();
+
+  static const _partners = {
+    RelationLabel.spouse,
+    RelationLabel.partner,
+    RelationLabel.domesticPartner,
+    RelationLabel.husband,
+    RelationLabel.wife,
+  };
+
+  static ContactsAccess _of(PermissionStatus status) => switch (status) {
+    PermissionStatus.granted ||
+    PermissionStatus.limited => ContactsAccess.allowed,
+    PermissionStatus.notDetermined => ContactsAccess.notAsked,
+    _ => ContactsAccess.declined,
+  };
+
+  @override
+  Future<ContactsAccess> access() async =>
+      _of(await FlutterContacts.permissions.check(PermissionType.read));
+
+  @override
+  Future<ContactsAccess> request() async =>
+      _of(await FlutterContacts.permissions.request(PermissionType.read));
+
+  @override
+  Future<List<ContactEntry>> read() async {
+    final contacts = await FlutterContacts.getAll(
+      properties: {
+        ContactProperty.name,
+        ContactProperty.event,
+        ContactProperty.relation,
+      },
+    );
+    return [
+      for (final contact in contacts)
+        if (contact.id case final id?)
+          if (_dates(contact) case final dates when dates.isNotEmpty)
+            (
+              id: id,
+              name: contact.displayName ?? '',
+              dates: dates,
+              partners: [
+                for (final relation in contact.relations)
+                  if (_partners.contains(relation.label.label)) relation.name,
+              ],
+            ),
+    ];
+  }
+
+  static List<ContactDate> _dates(Contact contact) => [
+    for (final event in contact.events)
+      if (switch (event.label.label) {
+            EventLabel.birthday => OccasionKind.birthday,
+            EventLabel.anniversary => OccasionKind.anniversary,
+            _ => null,
+          }
+          case final kind?)
+        (kind: kind, month: event.month, day: event.day, year: event.year),
+  ];
+
+  @override
+  Future<void> openSettings() => FlutterContacts.permissions.openSettings();
+}

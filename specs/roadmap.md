@@ -2,7 +2,7 @@
 
 The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
 
-**Progress: about 70% of v1** (17 December 2026). Specs 001 to 003 are done. Specs 004 to 011 and 016 are built and passed the device check on an iPhone (the owner checked 008 to 011 and 016 on 17 December, with no blockers); the Android phone check is left. 012 Import is in progress: importing a file is built. 013 Export is built, before the rest of 012, because it is the only backup besides the phone's own (owner's choice, 17 December 2026).
+**Progress: about 80% of v1** (17 December 2026). Specs 001 to 003 are done. Specs 004 to 011 and 016 are built and passed the device check on an iPhone (the owner checked 008 to 011 and 016 on 17 December, with no blockers); the Android phone check is left. 013 Export is built. 012 Import is in progress: files and Contacts are built; Calendar, and Call and Message on the day, are next. The owner chose to finish Import before release readiness (015) on 17 December 2026.
 
 Specs 001 to 011 are complete with plans and tasks, 012 and 013 are planned, and 016 is built. 016 belongs to M4 next to 011; it was built before the rest of 012 because the owner asked for it. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
 
@@ -20,7 +20,7 @@ Specs 001 to 011 are complete with plans and tasks, 012 and 013 are planned, and
 | **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Built; iPhone checked, Android check left |
 | | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Built; iPhone checked, Android check left |
 | | [016 All dates](016-all-dates/spec.md) | See every coming date for the year, grouped by month | Built; iPhone checked, Android check left |
-| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | In progress: files |
+| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | In progress: files and Contacts |
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Built; device check left |
 | **M6 Release** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Draft |
 | | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | Draft |
