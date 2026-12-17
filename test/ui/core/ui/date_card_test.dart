@@ -2,15 +2,14 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
-import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
-import 'package:datebook/ui/core/ui/today_loop.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,13 +49,12 @@ Future<void> pumpCard(
   CardView card, {
   Size cardSize = const Size(334, 557),
   double textScale = 1,
-  bool celebrate = false,
 }) => pumpComponent(
   tester,
   Center(
     child: SizedBox.fromSize(
       size: cardSize,
-      child: DateCard(card: card, celebrate: celebrate),
+      child: DateCard(card: card),
     ),
   ),
   size: Size(cardSize.width + 56, cardSize.height + 80),
@@ -75,68 +73,54 @@ void main() {
   });
 
   group('D127 the day itself', () {
-    setUp(TodayLoop.reset);
-
     DateTile tile(WidgetTester tester) =>
         tester.widget<DateTile>(find.byType(DateTile));
+    CardSurface surface(WidgetTester tester) =>
+        tester.widget<CardSurface>(find.byType(CardSurface));
     final ink = CardPalette.peach.ink(Brightness.light);
     final fill = CardPalette.peach.fill(Brightness.light);
 
-    testWidgets('another day keeps the plain tile and no loop', (tester) async {
-      await pumpCard(tester, mum(), celebrate: true);
+    testWidgets('another day keeps the plain tile and no border', (
+      tester,
+    ) async {
+      await pumpCard(tester, mum());
 
       expect(tile(tester).fill, isNot(ink));
-      expect(find.byType(TodayLoop), findsNothing);
+      expect(surface(tester).edge, isNull);
     });
 
-    testWidgets('on the day the tile turns to the ink and a birthday in '
-        'front gets its loop', (tester) async {
-      await pumpCard(tester, mum().copyWith(daysAway: 0), celebrate: true);
+    testWidgets('on the day the tile turns to the ink and a birthday keeps '
+        'a border in its own colour', (tester) async {
+      await pumpCard(tester, mum().copyWith(daysAway: 0));
 
       expect(find.text('Today'), findsOneWidget);
       expect((tile(tester).fill, tile(tester).ink), (ink, fill));
-      expect(find.byType(TodayLoop), findsOneWidget);
-      await tester.pump(AppMotion.todayLoopDelay + AppMotion.todayLoop);
+      expect(surface(tester).edge, CardPalette.peach.accentLight);
+      expect(surface(tester).edgeWidth, AppSizes.todayEdge);
     });
 
-    testWidgets('a card not in front marks the tile without the loop', (
-      tester,
-    ) async {
-      await pumpCard(tester, mum().copyWith(daysAway: 0));
-
-      expect(tile(tester).fill, ink);
-      expect(find.byType(TodayLoop), findsNothing);
-    });
-
-    testWidgets('an "In memory" day marks the tile without the loop', (
+    testWidgets('an "In memory" day marks the tile without the border', (
       tester,
     ) async {
       await pumpCard(
         tester,
         mum().copyWith(daysAway: 0, kind: OccasionKind.memorial, count: null),
-        celebrate: true,
       );
 
       expect(tile(tester).fill, ink);
-      expect(find.byType(TodayLoop), findsNothing);
+      expect(surface(tester).edge, isNull);
     });
 
-    testWidgets('the face has no ring', (tester) async {
-      await pumpCard(tester, mum().copyWith(daysAway: 0), celebrate: true);
-
-      expect(
-        find.ancestor(
-          of: find.byType(FaceSphere),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is DecoratedBox &&
-                w.decoration is BoxDecoration &&
-                (w.decoration as BoxDecoration).shape == BoxShape.circle,
-          ),
-        ),
-        findsNothing,
-      );
-      await tester.pump(AppMotion.todayLoopDelay + AppMotion.todayLoop);
+    test('every border shows at least 3:1 against its card', () {
+      for (final swatch in CardPalette.values) {
+        for (final b in Brightness.values) {
+          expect(
+            contrast(swatch.accent(b), swatch.fill(b)),
+            greaterThanOrEqualTo(3),
+            reason: '${swatch.name} $b',
+          );
+        }
+      }
     });
   });
 

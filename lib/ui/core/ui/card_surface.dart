@@ -11,6 +11,7 @@ class CardSurface extends StatelessWidget {
     required this.ink,
     required this.child,
     this.edge,
+    this.edgeWidth = AppSizes.hairline,
     this.pressed = false,
     this.focused = false,
     super.key,
@@ -22,6 +23,7 @@ class CardSurface extends StatelessWidget {
 
   /// A hairline around cards drawn in the page's own colour (D64).
   final Color? edge;
+  final double edgeWidth;
 
   final bool pressed;
   final bool focused;
@@ -50,7 +52,7 @@ class CardSurface extends StatelessWidget {
                 boxShadow: AppShadows.card,
                 border: edge == null
                     ? null
-                    : Border.all(color: edge!, width: AppSizes.hairline),
+                    : Border.all(color: edge!, width: edgeWidth),
               ),
             ),
           ),

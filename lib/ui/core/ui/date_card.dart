@@ -11,7 +11,6 @@ import 'package:datebook/ui/core/ui/day_actions.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
 import 'package:datebook/ui/core/ui/name_room.dart';
-import 'package:datebook/ui/core/ui/today_loop.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The person card: header, sphere, name and footer
@@ -23,7 +22,6 @@ class DateCard extends StatelessWidget {
     this.depthMix = 0,
     this.pressed = false,
     this.focused = false,
-    this.celebrate = false,
     this.sideBySide = false,
     this.scrollController,
     this.physics,
@@ -39,9 +37,6 @@ class DateCard extends StatelessWidget {
   final double depthMix;
   final bool pressed;
   final bool focused;
-
-  /// Drawn in front on Coming up, where the day itself gets its loop.
-  final bool celebrate;
 
   /// Under 480pt tall: sphere and name left, date right.
   final bool sideBySide;
@@ -216,9 +211,17 @@ class DateCard extends StatelessWidget {
       );
     }
 
+    // A birthday or anniversary also keeps a border in its own colour all
+    // day (D127).
+    final edged =
+        today &&
+        (card.kind == OccasionKind.birthday ||
+            card.kind == OccasionKind.anniversary);
     final surface = CardSurface(
       fill: fill,
       ink: ink,
+      edge: edged ? swatch.accent(brightness) : null,
+      edgeWidth: AppSizes.todayEdge,
       pressed: pressed,
       focused: focused,
       child: LayoutBuilder(
@@ -245,23 +248,6 @@ class DateCard extends StatelessWidget {
         ),
       ),
     );
-    // A birthday or anniversary also gets one loop of light (D127).
-    final loop =
-        celebrate &&
-        today &&
-        (card.kind == OccasionKind.birthday ||
-            card.kind == OccasionKind.anniversary);
-    return ExcludeSemantics(
-      child: loop
-          ? TodayLoop(
-              id: card.occasionId,
-              color: HSLColor.fromColor(swatch.fill(Brightness.dark))
-                  .withLightness(AppDepth.todayLoopLightness)
-                  .withSaturation(AppDepth.todayLoopSaturation)
-                  .toColor(),
-              child: surface,
-            )
-          : surface,
-    );
+    return ExcludeSemantics(child: surface);
   }
 }
