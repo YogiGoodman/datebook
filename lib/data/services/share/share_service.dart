@@ -31,6 +31,7 @@ final class ShareServiceLocal implements ShareService {
     'vcf' => 'text/vcard',
     'ics' => 'text/calendar',
     'csv' => 'text/csv',
+    'png' => 'image/png',
     _ => 'application/octet-stream',
   };
 }

@@ -44,7 +44,7 @@ class CircleScreen extends ConsumerWidget {
       case CardAction.addToCircle:
         unawaited(addToCircle(context, ref, card.occasionId));
       case CardAction.share:
-        unawaited(shareCardFrom(context, ref, card.occasionId));
+        unawaited(shareCardFrom(context, ref, card));
       case CardAction.delete:
         final viewModel = ref.read(circleViewModelProvider(circleId).notifier);
         unawaited(

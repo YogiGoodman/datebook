@@ -125,6 +125,12 @@ abstract final class AppSizes {
 
   /// How many characters from a name's limit its counter appears (D85).
   static const int nameCounterWithin = 10;
+
+  /// Share's picture of a card: an iPhone card's width at 3:4, drawn at
+  /// three pixels a point (D124).
+  static const double shareCardWidth = 360;
+  static const double shareCardHeight = 480;
+  static const double sharePixelRatio = 3;
 }
 
 /// Window size class breakpoints in logical pixels (D15).
