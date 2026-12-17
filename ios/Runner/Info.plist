@@ -72,6 +72,7 @@
 			<string>Datebook file</string>
 			<key>UTTypeConformsTo</key>
 			<array>
+				<string>public.zip-archive</string>
 				<string>public.data</string>
 				<string>public.content</string>
 			</array>
