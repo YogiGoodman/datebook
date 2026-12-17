@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/all_dates/view_models/all_dates_view_model.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
@@ -13,11 +15,12 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every coming date by month (spec 016, D115). A tap on a card opens it in
-/// place within its month, as Wallet does (D119).
+/// Every coming date by month (spec 016, D115). Each month shows one card
+/// whole; a tap on another opens it in place, as Wallet does (D119).
 class AllDatesSheet extends ConsumerWidget {
   const AllDatesSheet({super.key});
 
@@ -48,7 +51,7 @@ class AllDatesSheet extends ConsumerWidget {
 }
 
 /// Each month's name and count over its cards as a stack: every card shows
-/// its face, name and countdown, and the last shows whole with its date.
+/// its face, name and countdown, and the open one shows whole with its date.
 class AllDatesList extends StatefulWidget {
   const AllDatesList({required this.sections, super.key});
 
@@ -59,11 +62,9 @@ class AllDatesList extends StatefulWidget {
 }
 
 class _AllDatesListState extends State<AllDatesList> {
-  /// The one card open in place; null when every stack is folded.
-  String? _open;
-
-  void _toggle(CardView card) =>
-      setState(() => _open = _open == card.occasionId ? null : card.occasionId);
+  /// Each month's open card, by the month's first day; a month not here
+  /// opens its last card.
+  final _open = <LocalDate, String>{};
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +117,13 @@ class _AllDatesListState extends State<AllDatesList> {
                   ],
                 ),
               ),
-              _Stack(cards: cards, open: _open, onTap: _toggle),
+              _Stack(
+                cards: cards,
+                open: cards.any((c) => c.occasionId == _open[month])
+                    ? _open[month]!
+                    : cards.last.occasionId,
+                onTap: (card) => setState(() => _open[month] = card.occasionId),
+              ),
             ],
           ),
         );
@@ -125,13 +132,14 @@ class _AllDatesListState extends State<AllDatesList> {
   }
 }
 
-/// A month's cards, each overlapping the one before, later ones on top. The
-/// last card, and the one open, show whole; the next card starts below it.
+/// A month's cards, each overlapping the one before, later ones on top, as
+/// Wallet stacks passes. One card shows whole, the next card tucked over its
+/// bottom edge with no gap; a tap on another swaps them in one spring.
 class _Stack extends StatelessWidget {
   const _Stack({required this.cards, required this.open, required this.onTap});
 
   final List<CardView> cards;
-  final String? open;
+  final String open;
   final ValueChanged<CardView> onTap;
 
   @override
@@ -145,41 +153,121 @@ class _Stack extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, card) in cards.indexed)
-          AnimatedSize(
-            duration: reduceMotion ? Duration.zero : AppMotion.settleDuration,
+          TweenAnimationBuilder<double>(
+            key: ValueKey(card.occasionId),
+            tween: Tween(end: card.occasionId == open ? 1 : 0),
+            duration: reduceMotion ? Duration.zero : AppMotion.expandDuration,
             curve: AppMotion.expandCurve,
-            alignment: Alignment.topCenter,
-            child: switch ((i == cards.length - 1, card.occasionId == open)) {
-              (true, _) => _StackCard(card: card, whole: true, open: false),
-              (false, true) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s),
-                child: _StackCard(
-                  card: card,
-                  whole: true,
-                  open: true,
-                  onTap: () => onTap(card),
-                ),
+            builder: (context, t, _) => _Slot(
+              reveal: t,
+              peek: peek,
+              tucked: i < cards.length - 1,
+              child: _StackCard(
+                card: card,
+                reveal: t,
+                onTap: card.occasionId == open ? null : () => onTap(card),
               ),
-              _ => SizedBox(
-                height: peek,
-                child: OverflowBox(
-                  alignment: Alignment.topCenter,
-                  maxHeight: peek + AppRadii.sheet.y,
-                  child: SizedBox(
-                    height: peek + AppRadii.sheet.y,
-                    child: _StackCard(
-                      card: card,
-                      whole: false,
-                      open: false,
-                      onTap: () => onTap(card),
-                    ),
-                  ),
-                ),
-              ),
-            },
+            ),
           ),
       ],
     );
+  }
+}
+
+/// Shows the top of its card, from [peek] to all of it as [reveal] goes from
+/// 0 to 1, clipped to the card's shape. A [tucked] card gives up its bottom
+/// corner's height, so the next card covers its rounded edge.
+class _Slot extends SingleChildRenderObjectWidget {
+  const _Slot({
+    required this.reveal,
+    required this.peek,
+    required this.tucked,
+    required super.child,
+  });
+
+  final double reveal;
+  final double peek;
+  final bool tucked;
+
+  @override
+  _RenderSlot createRenderObject(BuildContext context) =>
+      _RenderSlot(reveal, peek, tucked);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSlot renderObject) =>
+      renderObject
+        ..reveal = reveal
+        ..peek = peek
+        ..tucked = tucked;
+}
+
+class _RenderSlot extends RenderProxyBox {
+  _RenderSlot(this._reveal, this._peek, this._tucked);
+
+  double _reveal;
+  set reveal(double value) {
+    if (value == _reveal) return;
+    _reveal = value;
+    markNeedsLayout();
+  }
+
+  double _peek;
+  set peek(double value) {
+    if (value == _peek) return;
+    _peek = value;
+    markNeedsLayout();
+  }
+
+  bool _tucked;
+  set tucked(bool value) {
+    if (value == _tucked) return;
+    _tucked = value;
+    markNeedsLayout();
+  }
+
+  static const _corner = AppRadii.sheet;
+  var _shown = 0.0;
+  final _clip = LayerHandle<ClipRRectLayer>();
+
+  @override
+  void performLayout() {
+    final child = this.child!;
+    final folded = _peek + _corner.y;
+    child.layout(
+      BoxConstraints(
+        minWidth: constraints.maxWidth,
+        maxWidth: constraints.maxWidth,
+        minHeight: folded,
+      ),
+      parentUsesSize: true,
+    );
+    final whole = child.size.height;
+    _shown = math.max(folded, folded + (whole - folded) * _reveal);
+    size = constraints.constrain(
+      Size(constraints.maxWidth, _shown - (_tucked ? _corner.y : 0)),
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final shape = RRect.fromRectAndRadius(
+      Offset.zero & Size(size.width, _shown),
+      _corner,
+    );
+    _clip.layer = context.pushClipRRect(
+      needsCompositing,
+      offset,
+      shape.outerRect,
+      shape,
+      super.paint,
+      oldLayer: _clip.layer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
   }
 }
 
@@ -226,22 +314,16 @@ class _TopBar extends StatelessWidget {
 }
 
 /// One card in a stack: the face, the names, what and when, and how far
-/// away; the last card adds its date tile, what it means and the weekday.
+/// away; opened, its date tile, what it means and the weekday.
 class _StackCard extends StatefulWidget {
-  const _StackCard({
-    required this.card,
-    required this.whole,
-    required this.open,
-    this.onTap,
-  });
+  const _StackCard({required this.card, required this.reveal, this.onTap});
 
   final CardView card;
-  final bool whole;
 
-  /// Opened by a tap, so a screen reader says it is expanded.
-  final bool open;
+  /// 0 shows the line under the name, 1 the date tile and what it means.
+  final double reveal;
 
-  /// Null for a month's last card, which always shows whole.
+  /// Null for the card open in its month.
   final VoidCallback? onTap;
 
   @override
@@ -264,6 +346,7 @@ class _StackCardState extends State<_StackCard> {
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppSizes.allDatesStackScale;
+    final line = (1 - widget.reveal).clamp(0.0, 1.0);
     final countdown = Text(
       words.countdown(card.daysAway),
       style: theme.textTheme.labelLarge!.copyWith(
@@ -296,12 +379,23 @@ class _StackCardState extends State<_StackCard> {
               ),
               if (stacked)
                 countdown
-              else if (!widget.whole)
-                Text(
-                  words.allDatesLine(card),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium!.copyWith(color: secondary),
+              else if (line > 0)
+                ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    heightFactor: line,
+                    child: Opacity(
+                      opacity: line,
+                      child: Text(
+                        words.allDatesLine(card),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium!.copyWith(
+                          color: secondary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -317,41 +411,44 @@ class _StackCardState extends State<_StackCard> {
         spacing: AppSpacing.m,
         children: [
           header,
-          if (widget.whole)
-            Row(
-              spacing: AppSpacing.m,
-              children: [
-                DateTile(
-                  month: words.tileMonth(card.on),
-                  day: words.tileDay(card.on),
-                  fill: Color.lerp(
-                    fill,
-                    theme.scaffoldBackgroundColor,
-                    AppDepth.tile,
-                  )!,
-                  ink: ink,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        words.meaning(card),
-                        style: theme.textTheme.titleMedium!.copyWith(
-                          color: ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        words.detail(card),
-                        style: theme.textTheme.bodyMedium!.copyWith(
-                          color: secondary,
-                        ),
-                      ),
-                    ],
+          if (widget.reveal > 0)
+            Opacity(
+              opacity: widget.reveal.clamp(0, 1),
+              child: Row(
+                spacing: AppSpacing.m,
+                children: [
+                  DateTile(
+                    month: words.tileMonth(card.on),
+                    day: words.tileDay(card.on),
+                    fill: Color.lerp(
+                      fill,
+                      theme.scaffoldBackgroundColor,
+                      AppDepth.tile,
+                    )!,
+                    ink: ink,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          words.meaning(card),
+                          style: theme.textTheme.titleMedium!.copyWith(
+                            color: ink,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          words.detail(card),
+                          style: theme.textTheme.bodyMedium!.copyWith(
+                            color: secondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
       ),
@@ -359,7 +456,7 @@ class _StackCardState extends State<_StackCard> {
     return Semantics(
       container: true,
       button: widget.onTap != null,
-      expanded: widget.onTap == null ? null : widget.open,
+      expanded: widget.onTap == null,
       label: words.sentence(card),
       onTap: widget.onTap,
       excludeSemantics: true,

@@ -4,7 +4,7 @@
 
 ## Approach
 
-The owner's third review replaced the grouped list below with month stacks; see the spec's section for it. `AllDatesList` builds each month as a `Column` whose cards show a 64pt peek (scaled with the text) through an `OverflowBox`, later cards lying on top, the last whole.
+The owner's third review replaced the grouped list below with month stacks; see the spec's section for it. `AllDatesList` builds each month as a `Column` whose cards show a 64pt peek (scaled with the text) through an `OverflowBox`, later cards lying on top, one whole.
 
 All dates is a view over the cards Coming up already holds. It adds no data, no query and no package. It is a sheet with one grouped, scrolling list, and a tap leads back to the stack with the same move search uses.
 
@@ -12,7 +12,7 @@ All dates is a view over the cards Coming up already holds. It adds no data, no 
 - **The sheet** opens with the same `sheetPage` as Settings and the editor, with Settings' bar: Close (✕) leading and "All dates" centred on both platforms (D96, D97). It starts at the top, which is the current month, since the list starts there.
 - **The list** (FR-002, FR-003) is a lazy `ListView` with one item per month: `GroupHeader` ("JANUARY 2027" from `DateFormat.yMMMM`, upper-cased on iOS as grouped headers are, title case on Android as Material list subheaders are) over the month's rows in one `FieldGroup`, the forms' grouped style. Months are built as they scroll in, so 200 cards scroll smoothly (SC-002).
 - **A row** (story 1.3, FR-004): `Face` at 52pt with a 3pt ring in the card's colour, or the two-face cluster for a couple (D107); the names in body bold; one secondary line from `CardWords` (age when the year is known, else the kind or label, then the short date and weekday); and the countdown in a capsule filled with the card's colour and its ink, "Today", "Tomorrow" or "N days". From the first accessibility text size the capsule moves under the line.
-- **The tap** (story 2.1, D119) opens the card in place: `AllDatesList` keeps the open card's id, and each stack slot is an `AnimatedSize` (`AppMotion.settleDuration`, `expandCurve`; none with Reduce Motion) that grows from the peek to the whole card.
+- **The tap** (story 2, D119) opens the card in place: `AllDatesList` keeps each month's open card, the last by default. Each card is a `_Slot` render box that lays out the whole card and shows its top, from the peek to all of it, clipped to the card's shape; a slot that isn't last gives up its corner's height so the next card covers the rounded edge with no gap. A `TweenAnimationBuilder` on `AppMotion.expandCurve` (none with Reduce Motion) drives the opening and the folding card together.
 - **Accessibility** (FR-005): each row is one `Semantics` node, a button, labelled from `CardWords.sentence` with the countdown; headers carry `header: true`.
 - **Jump to a month** retires (owner, 16 December 2026): `MonthJumpSheet` and `onJump` are removed; the counter stays as a position marker, and the dots keep their previous/next taps (D57). Spec 011 story 2 is marked as replaced by this spec.
 
