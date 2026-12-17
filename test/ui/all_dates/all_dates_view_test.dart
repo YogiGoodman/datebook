@@ -247,37 +247,23 @@ void main() {
         expect(find.text('8 of 10'), findsOneWidget);
       }
 
-      Finder turningDeck() => find.descendant(
-        of: find.byType(CardStack),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Transform && widget.origin != null,
-        ),
-      );
+      double stackTop(WidgetTester tester) =>
+          tester.getTopLeft(find.byType(CardStack)).dy;
 
-      double stackRight(WidgetTester tester) => tester
-          .getTopRight(
-            find
-                .descendant(of: turningDeck(), matching: find.byType(Stack))
-                .first,
-          )
-          .dx;
-
-      testWidgets('D122 Cards turns in two pages: the card behind, then the '
-          'stack at its card', (tester) async {
+      testWidgets('D122 Cards: the stack slides down into place, at the card '
+          'that was in front, with no other card drawn', (tester) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await atPriya(tester);
-        final right = stackRight(tester);
+        final top = stackTop(tester);
         final behind = find.text('Zoë Priest').evaluate().length;
         await _open(tester);
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 40));
-        expect(find.text('Zoë Priest').evaluate().length, behind + 1);
-        await tester.pump(const Duration(milliseconds: 80));
-        expect(stackRight(tester), lessThan(right));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(stackTop(tester), lessThan(top));
         expect(find.text('Zoë Priest').evaluate().length, behind);
-        expect(stackRight(tester), right);
+        await tester.pumpAndSettle();
+        expect(stackTop(tester), top);
         expect(find.text('8 of 10'), findsOneWidget);
       });
 
@@ -304,7 +290,7 @@ void main() {
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         await atPriya(tester);
-        final right = tester.getTopRight(find.byType(CardStack)).dx;
+        final top0 = stackTop(tester);
         await tester.tap(find.byTooltip('All dates'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
@@ -314,11 +300,7 @@ void main() {
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        expect(tester.getTopRight(find.byType(CardStack)).dx, right);
-        expect(
-          stackRight(tester),
-          tester.getTopRight(find.byType(CardStack)).dx,
-        );
+        expect(stackTop(tester), top0);
         await tester.pumpAndSettle();
         expect(find.text('8 of 10'), findsOneWidget);
       });

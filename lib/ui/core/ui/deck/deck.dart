@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
@@ -67,7 +66,6 @@ class Deck<T> extends StatefulWidget {
     this.onOpen,
     this.semanticActions,
     this.menuBuilder,
-    this.turningIn,
     super.key,
   });
 
@@ -102,10 +100,6 @@ class Deck<T> extends StatefulWidget {
     Widget Function({required bool lifted}) page,
   )?
   menuBuilder;
-
-  /// From 0 to 1, the deck coming back as a riffle's last two pages: the
-  /// card behind the front turns in, then the deck over it (D65, D122).
-  final Animation<double>? turningIn;
 
   @override
   State<Deck<T>> createState() => DeckState<T>();
@@ -306,9 +300,6 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
               ),
           ],
         );
-        if (widget.turningIn case final turningIn?) {
-          stack = _turnIn(turningIn, rect, stack);
-        }
         if (android) {
           stack = StretchingOverscrollIndicator(
             axisDirection: AxisDirection.right,
@@ -316,58 +307,6 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
           );
         }
         return stack;
-      },
-    );
-  }
-
-  /// Keeps one tree shape throughout, so the deck's pages keep their place.
-  Widget _turnIn(Animation<double> animation, Rect rect, Widget deck) {
-    Matrix4 turned(double degrees) => Matrix4.identity()
-      ..setEntry(3, 2, AppMotion.rifflePerspective)
-      ..rotateY(-degrees * math.pi / 180);
-    return AnimatedBuilder(
-      animation: animation,
-      child: deck,
-      builder: (context, deck) {
-        final front = _page.round();
-        final behind = front < _lastIndex ? front + 1 : null;
-        final timing = RiffleTiming.forCards(
-          behind == null ? 1 : AppMotion.turnInPages,
-        );
-        final done =
-            animation.value >= 1 || MediaQuery.disableAnimationsOf(context);
-        final elapsed = done ? timing.total : timing.total * animation.value;
-        final back = timing.angle(0, elapsed);
-        final top = timing.angle(timing.dealt - 1, elapsed);
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fromRect(
-              rect: rect,
-              child: behind == null || back >= 90 || done
-                  ? const SizedBox.shrink()
-                  : IgnorePointer(
-                      child: ExcludeSemantics(
-                        child: Transform(
-                          alignment: Alignment.centerLeft,
-                          transform: turned(back),
-                          child: _restingCard(behind),
-                        ),
-                      ),
-                    ),
-            ),
-            Positioned.fill(
-              child: Opacity(
-                opacity: top < 90 ? 1 : 0,
-                child: Transform(
-                  origin: Offset(rect.left, rect.center.dy),
-                  transform: turned(math.min(top, 89)),
-                  child: deck,
-                ),
-              ),
-            ),
-          ],
-        );
       },
     );
   }
