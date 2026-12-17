@@ -42,6 +42,9 @@ void moveDeck(
 /// How the deck draws one card where it lies.
 typedef DeckLook = ({
   double depthMix,
+
+  /// The drawn card at the current page, not the invisible input copy.
+  bool front,
   bool pressed,
   bool focused,
   bool sideBySide,
@@ -330,6 +333,7 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
       ? widget.ending!()
       : widget.cardBuilder(context, widget.items[index], (
           depthMix: 0,
+          front: false,
           pressed: false,
           focused: false,
           sideBySide: _sideBySide,
@@ -375,6 +379,7 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
             index,
             widget.cardBuilder(context, widget.items[index], (
               depthMix: placement.depthMix,
+              front: index == _page.round(),
               pressed: _pressed == index,
               focused: _focused == index,
               sideBySide: sideBySide,
@@ -417,6 +422,7 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
     final menu = widget.menuBuilder;
     Widget look(ScrollController? scroll) => widget.cardBuilder(context, card, (
       depthMix: 0,
+      front: false,
       pressed: false,
       focused: false,
       sideBySide: sideBySide,

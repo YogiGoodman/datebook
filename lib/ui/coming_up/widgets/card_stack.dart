@@ -82,6 +82,7 @@ class CardStackState extends State<CardStack> {
       cardBuilder: (context, card, look) => DateCard(
         card: card,
         depthMix: look.depthMix,
+        celebrate: look.front,
         pressed: look.pressed,
         focused: look.focused,
         sideBySide: look.sideBySide,

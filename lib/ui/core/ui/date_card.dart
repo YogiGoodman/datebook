@@ -11,6 +11,7 @@ import 'package:datebook/ui/core/ui/day_actions.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
 import 'package:datebook/ui/core/ui/name_room.dart';
+import 'package:datebook/ui/core/ui/today_loop.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The person card: header, sphere, name and footer
@@ -22,6 +23,7 @@ class DateCard extends StatelessWidget {
     this.depthMix = 0,
     this.pressed = false,
     this.focused = false,
+    this.celebrate = false,
     this.sideBySide = false,
     this.scrollController,
     this.physics,
@@ -37,6 +39,9 @@ class DateCard extends StatelessWidget {
   final double depthMix;
   final bool pressed;
   final bool focused;
+
+  /// Drawn in front on Coming up, where the day itself gets its loop.
+  final bool celebrate;
 
   /// Under 480pt tall: sphere and name left, date right.
   final bool sideBySide;
@@ -91,30 +96,14 @@ class DateCard extends StatelessWidget {
           ),
       ],
     );
-    // On the day itself the face sits in a ring on a soft glow (D127).
+    // On the day itself the date tile turns to the ink (D127).
     final today = card.daysAway == 0;
-    final light = brightness == Brightness.light;
-    Widget sphereOf(double size) {
-      final face = FaceSphere(
-        initials: CardWords.initials(card.names),
-        photo: card.photo,
-        colors: swatch.sphere(brightness),
-        size: today ? size - 2 * AppSizes.todayRing : size,
-      );
-      if (!today) return face;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: (light ? Colors.white : ink).withValues(
-            alpha: AppDepth.todayRing,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.todayRing),
-          child: face,
-        ),
-      );
-    }
+    Widget sphereOf(double size) => FaceSphere(
+      initials: CardWords.initials(card.names),
+      photo: card.photo,
+      colors: swatch.sphere(brightness),
+      size: size,
+    );
 
     final names = words.names(card);
     // Measured as drawn, so merged with the inherited style.
@@ -126,8 +115,8 @@ class DateCard extends StatelessWidget {
         DateTile(
           month: words.tileMonth(card.on),
           day: words.tileDay(card.on),
-          fill: Color.lerp(fill, page, AppDepth.tile)!,
-          ink: ink,
+          fill: today ? ink : Color.lerp(fill, page, AppDepth.tile)!,
+          ink: today ? fill : ink,
         ),
         const SizedBox(width: AppSpacing.m),
         Expanded(
@@ -227,47 +216,52 @@ class DateCard extends StatelessWidget {
       );
     }
 
-    return ExcludeSemantics(
-      child: CardSurface(
-        fill: fill,
-        ink: ink,
-        // "In memory" days get the ring but stay without the glow.
-        glow: today && card.kind != OccasionKind.memorial
-            ? Color.lerp(
-                fill,
-                light ? Colors.white : ink,
-                light ? AppDepth.todayGlowLight : AppDepth.todayGlowDark,
-              )
-            : null,
-        pressed: pressed,
-        focused: focused,
-        child: LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            controller: scrollController,
-            physics: physics,
-            padding: const EdgeInsets.all(AppSpacing.l),
-            child: sideBySide
-                ? ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
-                        0,
-                        double.infinity,
-                      ),
-                    ),
-                    child: IntrinsicHeight(
-                      child: sideBySideBody(box.maxWidth - 2 * AppSpacing.l),
-                    ),
-                  )
-                : stackedBody(
-                    box.maxWidth - 2 * AppSpacing.l,
-                    (box.maxHeight - 2 * AppSpacing.l).clamp(
+    final surface = CardSurface(
+      fill: fill,
+      ink: ink,
+      pressed: pressed,
+      focused: focused,
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          controller: scrollController,
+          physics: physics,
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: sideBySide
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
                       0,
                       double.infinity,
                     ),
                   ),
-          ),
+                  child: IntrinsicHeight(
+                    child: sideBySideBody(box.maxWidth - 2 * AppSpacing.l),
+                  ),
+                )
+              : stackedBody(
+                  box.maxWidth - 2 * AppSpacing.l,
+                  (box.maxHeight - 2 * AppSpacing.l).clamp(0, double.infinity),
+                ),
         ),
       ),
+    );
+    // A birthday or anniversary also gets one loop of light (D127).
+    final loop =
+        celebrate &&
+        today &&
+        (card.kind == OccasionKind.birthday ||
+            card.kind == OccasionKind.anniversary);
+    return ExcludeSemantics(
+      child: loop
+          ? TodayLoop(
+              id: card.occasionId,
+              color: HSLColor.fromColor(swatch.fill(Brightness.dark))
+                  .withLightness(AppDepth.todayLoopLightness)
+                  .withSaturation(AppDepth.todayLoopSaturation)
+                  .toColor(),
+              child: surface,
+            )
+          : surface,
     );
   }
 }

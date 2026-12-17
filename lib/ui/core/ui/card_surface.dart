@@ -11,7 +11,6 @@ class CardSurface extends StatelessWidget {
     required this.ink,
     required this.child,
     this.edge,
-    this.glow,
     this.pressed = false,
     this.focused = false,
     super.key,
@@ -24,8 +23,6 @@ class CardSurface extends StatelessWidget {
   /// A hairline around cards drawn in the page's own colour (D64).
   final Color? edge;
 
-  /// A soft light behind the face, on the day itself (D127).
-  final Color? glow;
   final bool pressed;
   final bool focused;
 
@@ -49,12 +46,6 @@ class CardSurface extends StatelessWidget {
               duration: AppMotion.press,
               decoration: BoxDecoration(
                 color: shown,
-                gradient: glow == null
-                    ? null
-                    : RadialGradient(
-                        center: const Alignment(0, -0.3),
-                        colors: [glow!, shown],
-                      ),
                 borderRadius: _radius,
                 boxShadow: AppShadows.card,
                 border: edge == null
