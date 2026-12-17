@@ -4,7 +4,6 @@ import 'package:datebook/utils/result.dart';
 /// Flags stored under [key], reading [fallback] until written.
 enum SettingsFlag {
   pagingSeen('hint.pagingSeen'),
-  holdSeen('hint.holdSeen'),
   notificationsExplained('notifications.explained'),
 
   /// The system prompt was requested at least once.

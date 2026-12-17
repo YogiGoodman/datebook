@@ -22,16 +22,14 @@ final class Note {
 
   static OverlayEntry? _showing;
 
-  /// [failed] gives it the warning symbol on iOS instead of the tick, and
-  /// [tip] a light bulb (D128).
-  void show(String text, {bool failed = false, bool tip = false}) {
+  /// [failed] gives it the warning symbol on iOS instead of the tick.
+  void show(String text, {bool failed = false}) {
     _showing?.remove();
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => _NotePill(
         text: text,
         failed: failed,
-        tip: tip,
         onDone: () {
           if (_showing != entry) return;
           entry.remove();
@@ -48,13 +46,11 @@ class _NotePill extends StatefulWidget {
   const _NotePill({
     required this.text,
     required this.failed,
-    required this.tip,
     required this.onDone,
   });
 
   final String text;
   final bool failed;
-  final bool tip;
   final VoidCallback onDone;
 
   @override
@@ -176,8 +172,6 @@ class _NotePillState extends State<_NotePill>
                     Icon(
                       widget.failed
                           ? CupertinoIcons.exclamationmark_circle_fill
-                          : widget.tip
-                          ? CupertinoIcons.lightbulb_fill
                           : CupertinoIcons.checkmark_circle_fill,
                       size: AppSizes.noteSymbol,
                       color: ink,

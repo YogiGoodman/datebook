@@ -143,7 +143,22 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
   }
 
   @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+  }
+
+  void _onHighlightMode(FocusHighlightMode mode) => setState(() {});
+
+  /// The ring is for keyboard focus only; focus a menu hands back after a
+  /// touch shows nothing, as Material's own focus highlights.
+  bool _ringOn(int index) =>
+      _focused == index &&
+      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+
+  @override
   void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
     _riffle.dispose();
     _fade.dispose();
     for (final controller in [..._ghostScroll.values, ..._deckScroll.values]) {
@@ -381,7 +396,7 @@ class DeckState<T> extends State<Deck<T>> with TickerProviderStateMixin {
               depthMix: placement.depthMix,
               front: index == _page.round(),
               pressed: _pressed == index,
-              focused: _focused == index,
+              focused: _ringOn(index),
               sideBySide: sideBySide,
               scrollController: _deckFor(index),
               physics: const NeverScrollableScrollPhysics(),
