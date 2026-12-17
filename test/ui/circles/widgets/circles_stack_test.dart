@@ -132,7 +132,7 @@ void main() {
         expect(library.people.keys, containsAll(['Ann', 'Ben', 'Cal']));
         expect(library.occasions, hasLength(3));
         expect(find.byType(EmptyCard), findsOneWidget);
-        expect(find.text('Circle deleted'), findsOneWidget);
+        expect(find.text('Circle deleted'), findsNothing);
       });
 
       testWidgets('+ on Circles offers New card and New circle', (

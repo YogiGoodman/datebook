@@ -580,7 +580,7 @@ void main() {
       expect(library.occasions.containsKey('mum'), isFalse);
       expect(library.occasions.containsKey('mum-name-day'), isTrue);
       expect(library.people.containsKey('Mum'), isTrue);
-      expect(find.text('Card deleted'), findsOneWidget);
+      expect(find.text('Card deleted'), findsNothing);
     });
 
     testWidgets('S2.3 Cancel keeps the detail open', (tester) async {

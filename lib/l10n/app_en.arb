@@ -550,14 +550,6 @@
   "@cancelButton": {
     "description": "Button that dismisses a confirmation and changes nothing."
   },
-  "cardDeleted": "Card deleted",
-  "@cardDeleted": {
-    "description": "Shown briefly at the bottom after a card is deleted."
-  },
-  "circleDeleted": "Circle deleted",
-  "@circleDeleted": {
-    "description": "Shown briefly at the bottom after a circle is deleted."
-  },
   "deleteFailed": "Couldn't delete the card. Try again.",
   "@deleteFailed": {
     "description": "Shown briefly when deleting a date failed."

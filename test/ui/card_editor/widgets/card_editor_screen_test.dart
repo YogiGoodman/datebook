@@ -461,7 +461,7 @@ void main() {
       expect(library.occasions.containsKey('pat'), isFalse);
       expect(find.byType(CardEditorScreen), findsNothing);
       expect(dotsLabel(tester), 'Card 1 of 1');
-      expect(find.text('Card deleted'), findsOneWidget);
+      expect(find.text('Card deleted'), findsNothing);
       semantics.dispose();
     });
   });

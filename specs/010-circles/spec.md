@@ -43,7 +43,7 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 - **FR-001**: Circle cards MUST look unlike person cards: a folder of up to four faces in a 2 × 2 tile, a group icon and "Circle · N people", never one large sphere (D60).
 - **FR-002**: Import MUST never create circles (D49).
 - **FR-003**: The circles stack MUST reuse the Coming up stack's paging and accessibility (spec 005 FR-001, FR-003).
-- **FR-004**: A deleted circle MUST be followed by a note (D123),, "Circle deleted", with no Undo (D123; the owner's choice on 17 December 2026).
+- **FR-004**: A deleted circle MUST show no message when the delete works, since the circle leaving is the result; a failed delete says so in a note (D123). The owner first chose "Circle deleted", then dropped it as noise on 17 December 2026.
 
 ## Decided at the review of 16 December 2026
 
