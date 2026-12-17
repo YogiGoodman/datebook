@@ -197,6 +197,23 @@ void main() {
 
         expect(find.textContaining('contact cards (vCard)'), findsOneWidget);
       });
+
+      testWidgets('012 the choices run a file, Calendar, then Contacts', (
+        tester,
+      ) async {
+        await _pump(tester, FakeLibrary(), platform);
+        await tester.tap(find.byTooltip('Settings'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Import'));
+        await tester.pumpAndSettle();
+
+        double top(String label) => tester.getTopLeft(find.text(label)).dy;
+        expect(top('Import a file'), lessThan(top('Import from Calendar')));
+        expect(
+          top('Import from Calendar'),
+          lessThan(top('Import from Contacts')),
+        );
+      });
     });
   }
 }

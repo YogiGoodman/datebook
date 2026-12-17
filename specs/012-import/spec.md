@@ -55,4 +55,4 @@ Moved here from spec 006, because the phone number comes from the contact a card
 
 The owner reviewed the built screens and approved all twelve recommendations on 16 December 2026, before more Import work.
 
-- **Say what can be imported (D103).** The Import choice says which files Datebook reads, in its message: "Datebook reads contact cards (vCard), calendar files (.ics), spreadsheets (CSV) and Datebook backups." On iOS it is the action sheet's message; on Android a line above the choices. From Contacts joins the choice first when its pull request lands.
+- **Say what can be imported (D103).** The Import choice says which files Datebook reads, in its message: "Datebook reads contact cards (vCard), calendar files (.ics), spreadsheets (CSV) and Datebook backups." On iOS it is the action sheet's message; on Android a line above the choices. The choices run a file first, then Calendar, then Contacts last, so a Datebook backup, the one source that carries everything, leads (the owner's choice on 17 December 2026).
