@@ -37,6 +37,7 @@ class HoldMenu<A> extends StatefulWidget {
 class _HoldMenuState<A> extends State<HoldMenu<A>> {
   final _menu = MenuController();
   Size? _restSize;
+  var _open = false;
 
   /// Acts once the menu has fully closed, so a confirmation never opens
   /// over the closing menu.
@@ -114,6 +115,9 @@ class _HoldMenuState<A> extends State<HoldMenu<A>> {
     }
     return MenuAnchor(
       controller: _menu,
+      consumeOutsideTap: true,
+      onOpen: () => setState(() => _open = true),
+      onClose: () => setState(() => _open = false),
       menuChildren: [
         for (final item in widget.items)
           MenuItemButton(
@@ -136,7 +140,21 @@ class _HoldMenuState<A> extends State<HoldMenu<A>> {
           unawaited(Feedback.forLongPress(context));
           _menu.open(position: details.localPosition);
         },
-        child: widget.builder(context, lifted: false),
+        child: Stack(
+          children: [
+            widget.builder(context, lifted: false),
+            // A tap on the card under an open menu only closes the menu,
+            // as a tap anywhere else does (M3 menus).
+            if (_open)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: _menu.close,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
