@@ -27,7 +27,11 @@ final class FakeSettingsRepository implements SettingsRepository {
 
   @override
   Future<bool> readFlag(SettingsFlag flag) async =>
-      _library.settings[flag.key] == 'true';
+      switch (_library.settings[flag.key]) {
+        'true' => true,
+        'false' => false,
+        _ => flag.fallback,
+      };
 
   @override
   Future<Result<void>> writeFlag(

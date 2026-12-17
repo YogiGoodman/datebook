@@ -61,7 +61,7 @@ void main() {
   });
 
   test('S1.3 a new card is a birthday, no year, no circle, least used '
-      'colour', () async {
+      'colour, with the day-before nudge on (A34)', () async {
     await open(newCard);
     final state = stateOf(newCard);
 
@@ -69,7 +69,7 @@ void main() {
     expect(state.draft.kind, OccasionKind.birthday);
     expect(state.draft.year, isNull);
     expect(state.draft.circleIds, isEmpty);
-    expect(state.draft.remindDayBefore, isFalse);
+    expect(state.draft.remindDayBefore, isTrue);
     // Mum is peach, so the next free colour is coral (FR-003).
     expect(state.draft.color, CardColor.coral);
     expect(state.hasChanges, isFalse);

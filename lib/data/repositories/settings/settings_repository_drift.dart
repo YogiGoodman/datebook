@@ -42,7 +42,7 @@ final class SettingsRepositoryDrift implements SettingsRepository {
     final row = await (_db.select(
       _db.settings,
     )..where((setting) => setting.key.equals(flag.key))).getSingleOrNull();
-    return _parseBool(row?.value) ?? false;
+    return _parseBool(row?.value) ?? flag.fallback;
   }
 
   @override

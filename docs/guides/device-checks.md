@@ -41,7 +41,7 @@ In the terminal, `r` reloads after a code change and `q` quits. On a physical ph
 5. Tap **Add the date**. iOS shows two wheels (month and day) with Done; Android shows a Month and a Day wheel with no year, which keep their width as the month changes (D99). Pick a date and confirm. The card now reads "Birthday" and "Weekday · date", and the countdown ("In N days", "Today" or "Tomorrow") appears in its top left corner, as on Coming up. Add a card from inside a circle and the circle's name shows in the top right corner. Save is no longer dimmed.
 6. Tap **Save**. You feel the success haptic (phone only), the editor closes and the new card is in front.
 7. The sheet "Get one quiet note a week before each month starts" appears, with the switch "Also remind me the day before each date" on. Tap **Turn on**, then **Allow** in the system prompt. Edit the card: Remind me the day before is on. Start a new card: it's on there too (A34).
-8. Add a second card. The sheet doesn't appear again.
+8. Add a second card. The sheet doesn't appear again. On a phone that answered the sheet before 18 December 2026, a new card also starts with Remind me the day before on (D126).
 9. Add a card dated today. It is in front and reads "Today"; its face sits in a white ring (ink in dark) and a soft glow lies behind the face. Make it "In memory": the ring stays and the glow goes (D127).
 
 Check that reminders were booked:
