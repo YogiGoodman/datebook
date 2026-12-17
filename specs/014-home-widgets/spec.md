@@ -1,6 +1,6 @@
 # 014. Home screen widgets
 
-**Status:** Draft · **Milestone:** M6 · **Depends on:** 003, 005
+**Status:** Draft; moved to v1.1 (17 December 2026) · **Milestone:** v1.1 · **Depends on:** 003, 005
 
 What's coming, on the home screen, without opening the app: the next few dates with a day-by-day countdown, so notifications can stay monthly (D78; [v1 plan](../../docs/reference/v1-architecture-plan.md#decisions-from-the-pre-build-review)).
 

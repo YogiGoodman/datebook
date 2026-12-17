@@ -2,29 +2,29 @@
 
 The order Datebook is built in. There are no dates: this is a personal project and moves at its own pace. Each milestone ends with something that runs, and each later milestone depends only on earlier ones.
 
-**Progress: about 85% of v1** (17 December 2026). Specs 001 to 003 are done. Specs 004 to 011 and 016 are built and passed the device check on an iPhone (the owner checked 008 to 011 and 016 on 17 December, with no blockers); the Android phone check is left. 013 Export is built. 012 Import is built: files, Contacts, Calendar, and Call and Message on the day. Release readiness (015) is next. The owner chose to finish Import before release readiness (015) on 17 December 2026.
+**Progress: about 92% of v1** (17 December 2026). Specs 001 to 013, 016 and 017 are built, and the owner checked them on an iPhone and an Android phone on 17 December 2026. Release readiness (015) is under way: the privacy manifest, export compliance, Android release signing, `docs/release.md` and the store listing text are in. What's left is the owner's: developer accounts, screenshots, a privacy policy and support URL, and the store submissions. Home screen widgets (014) move to v1.1: proposed on 17 December 2026, and the owner chose an order without them rather than "Widgets stay in v1".
 
-Specs 001 to 011 are complete with plans and tasks, 012 and 013 are planned, and 016 is built. 016 belongs to M4 next to 011; it was built before the rest of 012 because the owner asked for it. Later specs have their stories, acceptance scenarios and requirements written now, so the whole product is described; each gets its `plan.md` and `tasks.md` when work on it starts, against the code as it is then.
+Every v1 spec has its plan and tasks. 016 belongs to M4 next to 011; it was built before the rest of 012 because the owner asked for it. 014 keeps its stories, scenarios and requirements, and gets its `plan.md` and `tasks.md` when v1.1 starts.
 
 | Milestone | Spec | What you can do when it's done | Status |
 |---|---|---|---|
 | **M1 Foundation** | [001 Project foundation](001-project-foundation/spec.md) | Clone, build and run an empty, themed, localised app; CI checks every push | Done |
 | **M2 Core** | [002 Date engine](002-date-engine/spec.md) | Every date rule exists as tested pure Dart | Done |
 | | [003 Local data](003-local-data/spec.md) | People, dates, couples, "In memory" days and circles are stored and migrate safely | Done |
-| | [004 Reminders](004-reminders/spec.md) | A year of digests and nudges is booked and kept in step with the data | Built; iPhone checked, Android check left |
-| **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | Built; iPhone checked, Android check left |
-| | [006 Card detail](006-card-detail/spec.md) | Open a card: every date, notes, and its actions | Built; iPhone checked, Android check left |
-| | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Built; iPhone checked, Android check left |
-| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Built; iPhone checked, Android check left |
-| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Built; iPhone checked, Android check left |
-| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Built; iPhone checked, Android check left |
-| | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Built; iPhone checked, Android check left |
-| | [016 All dates](016-all-dates/spec.md) | See every coming date for the year, grouped by month | Built; iPhone checked, Android check left |
-| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Built; device check left |
-| | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Built; device check left |
-| **M6 Release** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Draft |
-| | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | Draft |
+| | [004 Reminders](004-reminders/spec.md) | A year of digests and nudges is booked and kept in step with the data | Done |
+| **M3 Cards** | [005 Coming up](005-coming-up/spec.md) | Browse every date as a stack of cards | Done |
+| | [006 Card detail](006-card-detail/spec.md) | Open a card: every date, notes, and its actions | Done |
+| | [007 Card editor](007-card-editor/spec.md) | Add, edit and delete cards, including couples and "In memory" | Done |
+| | [008 Welcome](008-welcome/spec.md) | A first launch that leads to the first card | Done |
+| | [009 Settings](009-settings/spec.md) | Turn the digest on or off, pick its time, find export | Done |
+| **M4 Finding and grouping** | [010 Circles](010-circles/spec.md) | Optionally group people | Done |
+| | [011 Search and jump](011-search-and-jump/spec.md) | Find a person or jump to a month in a long stack | Done |
+| | [016 All dates](016-all-dates/spec.md) | See every coming date for the year, grouped by month | Done |
+| **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Done |
+| | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Done |
+| **M6 Release** | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | In progress; store steps left to the owner |
 | | [017 App icon](017-app-icon/spec.md) | The teal planner icon on every platform, from one SVG source | Done |
+| **v1.1** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Moved to v1.1 |
 
 ## What is deliberately not on the roadmap
 
