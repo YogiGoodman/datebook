@@ -31,7 +31,7 @@ Each month shows one card whole, at first its soonest. The person taps another a
 
 **Acceptance scenarios**
 
-1. **Given** All dates, **when** it opens, **then** each month shows one card whole, its soonest; the others show their top edge. [NEEDS CLARIFICATION: the owner is choosing between the soonest and the last card; built as the soonest on 17 December 2026, after the last until then.]
+1. **Given** All dates, **when** it opens, **then** each month shows one card whole, its soonest; the others show their top edge. The owner chose the soonest over the last on 17 December 2026.
 2. **Given** a month, **when** a folded card is tapped, **then** it opens in place to show whole, with its date tile, meaning and weekday, and the month's open card folds, both in one spring; no screen opens over the list. Tapping the open card does nothing. The next card sits over the open card's bottom edge, as everywhere in the stack, with no gap. Edit, Delete and the card's actions stay on Coming up (owner, 16 and 17 December 2026, replacing "the sheet closes and the stack moves to that card", then "it grows into the opened card over All dates", then "a second tap folds it back").
 3. With Reduce Motion, the cards swap without the spring.
 4. Other months keep their open card.
