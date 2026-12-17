@@ -25,7 +25,7 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Fourth pull request: Calendar
 
-- [ ] T011 `device_calendar_plus` with its decision behind `CalendarService`; picking calendars; the calendar mapper (story 3)
+- [x] T011 `device_calendar_plus` with its decision behind `CalendarService`; picking calendars; the calendar mapper (story 3)
 
 ## Fifth pull request: Call and Message
 

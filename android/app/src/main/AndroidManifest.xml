@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Import from Contacts reads birthdays and anniversaries only (spec 012, A31). -->
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- Import from Calendar reads yearly all-day events only (spec 012, A32). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <application
         android:label="Datebook"
         android:allowBackup="true"

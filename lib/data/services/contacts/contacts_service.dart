@@ -1,13 +1,14 @@
 import 'package:datebook/domain/contract/contacts_reader.dart';
+import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 
 abstract interface class ContactsService {
   /// The access as it stands, without asking.
-  Future<ContactsAccess> access();
+  Future<DeviceAccess> access();
 
   /// Shows the system prompt when it hasn't been answered (D32).
-  Future<ContactsAccess> request();
+  Future<DeviceAccess> request();
 
   /// Every contact with a birthday or an anniversary; iOS's limited access
   /// gives only the contacts the person chose.
@@ -28,19 +29,19 @@ final class ContactsServiceLocal implements ContactsService {
     RelationLabel.wife,
   };
 
-  static ContactsAccess _of(PermissionStatus status) => switch (status) {
+  static DeviceAccess _of(PermissionStatus status) => switch (status) {
     PermissionStatus.granted ||
-    PermissionStatus.limited => ContactsAccess.allowed,
-    PermissionStatus.notDetermined => ContactsAccess.notAsked,
-    _ => ContactsAccess.declined,
+    PermissionStatus.limited => DeviceAccess.allowed,
+    PermissionStatus.notDetermined => DeviceAccess.notAsked,
+    _ => DeviceAccess.declined,
   };
 
   @override
-  Future<ContactsAccess> access() async =>
+  Future<DeviceAccess> access() async =>
       _of(await FlutterContacts.permissions.check(PermissionType.read));
 
   @override
-  Future<ContactsAccess> request() async =>
+  Future<DeviceAccess> request() async =>
       _of(await FlutterContacts.permissions.request(PermissionType.read));
 
   @override

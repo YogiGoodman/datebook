@@ -1,3 +1,4 @@
+import 'package:datebook/domain/contract/calendar_reader.dart';
 import 'package:datebook/domain/contract/export_set.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
@@ -10,6 +11,7 @@ import 'package:datebook/ui/coming_up/widgets/coming_up_screen.dart';
 import 'package:datebook/ui/core/ui/sheet_transition.dart';
 import 'package:datebook/ui/export/widgets/export_sheet.dart';
 import 'package:datebook/ui/import/view_models/import_view_model.dart';
+import 'package:datebook/ui/import/widgets/calendar_pick_sheet.dart';
 import 'package:datebook/ui/import/widgets/import_sheet.dart';
 import 'package:datebook/ui/settings/widgets/settings_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +35,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           context,
           key: state.pageKey,
           child: ImportSheet(request: state.extra! as ImportRequest),
+        ),
+      ),
+      GoRoute(
+        path: Routes.importCalendars,
+        pageBuilder: (context, state) => sheetPage(
+          context,
+          key: state.pageKey,
+          child: CalendarPickSheet(
+            calendars: state.extra! as List<DeviceCalendarEntry>,
+          ),
         ),
       ),
       GoRoute(

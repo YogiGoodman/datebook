@@ -2,6 +2,7 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import 'fake_app_info_service.dart';
+import 'fake_calendar_service.dart';
 import 'fake_card_repository.dart';
 import 'fake_circle_repository.dart';
 import 'fake_contacts_service.dart';
@@ -28,6 +29,7 @@ List<Override> fakeAppOverrides({
   FakeOpenedFileService? openedFiles,
   FakeShareService? share,
   FakeContactsService? contacts,
+  FakeCalendarService? calendar,
 }) {
   final store = library ?? FakeLibrary();
   final time = clock ?? FixedClock(DateTime(2026, 12, 14, 12));
@@ -50,6 +52,9 @@ List<Override> fakeAppOverrides({
       openedFiles ?? FakeOpenedFileService(),
     ),
     shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+    calendarServiceProvider.overrideWithValue(
+      calendar ?? FakeCalendarService(),
+    ),
     contactsServiceProvider.overrideWithValue(
       contacts ?? FakeContactsService(),
     ),

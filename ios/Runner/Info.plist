@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Datebook reads the yearly events in the calendars you choose to make cards. Nothing leaves your phone.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Datebook reads the yearly events in the calendars you choose to make cards. Nothing leaves your phone.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Datebook reads birthdays and anniversaries to make cards. Nothing leaves your phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

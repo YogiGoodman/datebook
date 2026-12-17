@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
-import 'package:datebook/domain/contract/contacts_reader.dart';
+import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
@@ -377,7 +377,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
         onAdd: newCard,
         onImport: () => unawaited(importContacts(context, ref)),
         contactsOff:
-            ref.watch(contactsAccessProvider).value == ContactsAccess.declined,
+            ref.watch(contactsAccessProvider).value == DeviceAccess.declined,
       ),
       final state => Stack(
         fit: StackFit.expand,

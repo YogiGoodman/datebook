@@ -1,4 +1,5 @@
 import 'package:datebook/domain/contract/contacts_reader.dart';
+import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/ui/preview_tile.dart';
@@ -112,7 +113,7 @@ void main() {
         final library = FakeLibrary();
         addCard(library, 'Mum', month: 12, day: 10);
         final contacts = FakeContactsService(
-          status: ContactsAccess.allowed,
+          status: DeviceAccess.allowed,
           contacts: _contacts,
         );
         await _pump(tester, platform, contacts, library: library);
@@ -126,7 +127,7 @@ void main() {
         await _pump(
           tester,
           platform,
-          FakeContactsService(status: ContactsAccess.allowed),
+          FakeContactsService(status: DeviceAccess.allowed),
         );
         await _fromSettings(tester);
         expect(
@@ -137,7 +138,7 @@ void main() {
 
       testWidgets('008 S2.2 declining at the prompt does nothing more, and '
           'the welcome offers a first card', (tester) async {
-        final contacts = FakeContactsService(answer: ContactsAccess.declined);
+        final contacts = FakeContactsService(answer: DeviceAccess.declined);
         await _pump(tester, platform, contacts);
         await tester.tap(find.text('Import from Contacts'));
         await tester.pumpAndSettle();
@@ -157,7 +158,7 @@ void main() {
 
       testWidgets('012 once declined, Import from Contacts says where to '
           'turn it on', (tester) async {
-        final contacts = FakeContactsService(status: ContactsAccess.declined);
+        final contacts = FakeContactsService(status: DeviceAccess.declined);
         await _pump(tester, platform, contacts);
         await _fromSettings(tester);
 

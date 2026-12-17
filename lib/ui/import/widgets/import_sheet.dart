@@ -11,7 +11,6 @@ import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/localization/formatting.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_haptics.dart';
-import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:datebook/ui/core/ui/pick_sheet.dart';
 import 'package:datebook/ui/core/ui/preview_tile.dart';
@@ -63,6 +62,8 @@ class ImportSheet extends ConsumerWidget {
       ImportPreview(problem: ImportProblem.newerVersion) => strings.importNewer,
       ImportPreview(cards: []) when request.source == ImportSource.contacts =>
         strings.importEmptyContacts,
+      ImportPreview(cards: []) when request.source == ImportSource.calendar =>
+        strings.importEmptyCalendar,
       ImportPreview(cards: []) => strings.importEmptyFile,
       _ => null,
     };
@@ -88,7 +89,7 @@ class ImportSheet extends ConsumerWidget {
                 ),
                 Expanded(
                   child: message != null
-                      ? _Message(text: message)
+                      ? PickMessage(text: message)
                       : state == null
                       ? const SizedBox.shrink()
                       : _grid(context, state, (i) {
@@ -149,37 +150,4 @@ Widget _grid(
       );
     },
   );
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final done = Text(AppLocalizations.of(context).doneButton);
-    void close() => unawaited(Navigator.of(context).maybePop());
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.m,
-          children: [
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
-            ),
-            if (theme.platform == TargetPlatform.iOS)
-              CupertinoButton(onPressed: close, child: done)
-            else
-              TextButton(onPressed: close, child: done),
-          ],
-        ),
-      ),
-    );
-  }
 }
