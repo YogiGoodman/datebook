@@ -1,5 +1,4 @@
 import 'package:datebook/routing/routes.dart';
-import 'package:datebook/ui/all_dates/widgets/all_dates_sheet.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/card_detail/widgets/detail_transition.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
@@ -32,14 +31,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           context,
           key: state.pageKey,
           child: ImportSheet(request: state.extra! as ImportRequest),
-        ),
-      ),
-      GoRoute(
-        path: Routes.allDates,
-        pageBuilder: (context, state) => sheetPage(
-          context,
-          key: state.pageKey,
-          child: const AllDatesSheet(),
         ),
       ),
       GoRoute(

@@ -1,5 +1,5 @@
 import 'package:datebook/domain/models/occasion.dart';
-import 'package:datebook/ui/all_dates/widgets/all_dates_sheet.dart';
+import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:flutter/widgets.dart';
@@ -8,24 +8,30 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../testing/builders/builders.dart';
 import '../../../testing/fakes/fake_library.dart';
 import '../circles/circles_harness.dart';
-import '../coming_up/widgets/search_test.dart' show tenCards;
+import '../coming_up/widgets/search_test.dart' show inSearch, tenCards;
 
 Future<void> _open(WidgetTester tester) async {
   await tester.tap(find.byTooltip('All dates'));
   await tester.pumpAndSettle();
 }
 
+/// Text in All dates, not in the stack it hides or the bar.
+Finder inView(String text) =>
+    find.descendant(of: find.byType(AllDatesView), matching: find.text(text));
+
 void main() {
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-    final ios = platform == TargetPlatform.iOS;
     group(platform.name, () {
-      testWidgets('S1.1 the calendar button opens All dates', (tester) async {
+      testWidgets('D121 the toggle shows every date in place', (tester) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await _open(tester);
-        expect(find.text('All dates'), findsOneWidget);
-        expect(find.text('January'), findsOne);
-        expect(find.text('February'), findsOne);
-        expect(find.text('1 date'), findsWidgets);
+        expect(find.byType(AllDatesView), findsOneWidget);
+        expect(find.text('Coming up'), findsOneWidget);
+        expect(find.byTooltip('Cards'), findsOneWidget);
+        expect(find.text('10 dates'), findsOneWidget);
+        expect(inView('January'), findsOne);
+        expect(inView('February'), findsOne);
+        expect(inView('1 date'), findsWidgets);
       });
 
       testWidgets('S1.3 a month stacks its cards; the soonest shows its date', (
@@ -36,17 +42,17 @@ void main() {
         addCard(library, 'Ben', month: 1, day: 9);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        expect(find.text('2 dates'), findsOneWidget);
-        expect(find.text('Ann'), findsOneWidget);
-        expect(find.text('Birthday · Jan 9'), findsOneWidget);
-        expect(find.text('In 4 days'), findsOneWidget);
+        expect(inView('2 dates'), findsOneWidget);
+        expect(inView('Ann'), findsOneWidget);
+        expect(inView('Birthday · Jan 9'), findsOneWidget);
+        expect(inView('In 4 days'), findsOneWidget);
         // Ann is soonest, so her card is whole: the tile, the kind, the weekday.
-        expect(find.text('Birthday · Jan 5'), findsNothing);
-        expect(find.text('JAN'), findsWidgets);
-        expect(find.text('Tuesday'), findsWidgets);
+        expect(inView('Birthday · Jan 5'), findsNothing);
+        expect(inView('JAN'), findsWidgets);
+        expect(inView('Tuesday'), findsWidgets);
         expect(
-          tester.getTopLeft(find.text('Ben')).dy,
-          greaterThan(tester.getTopLeft(find.text('Ann')).dy),
+          tester.getTopLeft(inView('Ben')).dy,
+          greaterThan(tester.getTopLeft(inView('Ann')).dy),
         );
       });
 
@@ -56,8 +62,8 @@ void main() {
         addCard(library, 'Ben', month: 1, day: 2);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        expect(find.text('Today'), findsOneWidget);
-        expect(find.text('Tomorrow'), findsOneWidget);
+        expect(inView('Today'), findsOneWidget);
+        expect(inView('Tomorrow'), findsOneWidget);
       });
 
       testWidgets('29 February shows on the 28th in a common year', (
@@ -68,7 +74,7 @@ void main() {
         addCard(library, 'Zed', month: 2, day: 28);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        expect(find.text('Birthday · Feb 28'), findsOneWidget);
+        expect(inView('Birthday · Feb 28'), findsOneWidget);
       });
 
       testWidgets('a couple shows both names', (tester) async {
@@ -85,8 +91,8 @@ void main() {
           ..occasionPeople['wedding'] = ['Sam', 'Leah'];
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        expect(find.text('Sam & Leah'), findsOneWidget);
-        expect(find.text('SL'), findsWidgets);
+        expect(inView('Sam & Leah'), findsOneWidget);
+        expect(inView('SL'), findsWidgets);
       });
 
       testWidgets('no cards, no calendar button', (tester) async {
@@ -103,18 +109,26 @@ void main() {
         addCard(library, 'Ben', month: 1, day: 9);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        final row = labelled('Ben, Birthday, ');
+        final row = find.descendant(
+          of: find.byType(AllDatesView),
+          matching: labelled('Ben, Birthday, '),
+        );
         expect(row, findsOneWidget);
         expect(
           tester.getSemantics(row),
           isSemantics(isButton: true, hasTapAction: true, isExpanded: false),
         );
         expect(
-          tester.getSemantics(labelled('Ann, Birthday, ')),
+          tester.getSemantics(
+            find.descendant(
+              of: find.byType(AllDatesView),
+              matching: labelled('Ann, Birthday, '),
+            ),
+          ),
           isSemantics(isButton: false, hasTapAction: false, isExpanded: true),
         );
         expect(
-          tester.getSemantics(find.text('January')),
+          tester.getSemantics(inView('January')),
           isSemantics(isHeader: true),
         );
         semantics.dispose();
@@ -129,37 +143,37 @@ void main() {
         addCard(library, 'Cal', month: 1, day: 12);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        final benTop = tester.getTopLeft(find.text('Ben')).dy;
-        final calTop = tester.getTopLeft(find.text('Cal')).dy;
+        final benTop = tester.getTopLeft(inView('Ben')).dy;
+        final calTop = tester.getTopLeft(inView('Cal')).dy;
         // Ann, the soonest, is open; Ben and Cal show their lines.
-        expect(find.text('Birthday · Jan 5'), findsNothing);
-        expect(find.text('Birthday · Jan 12'), findsOneWidget);
+        expect(inView('Birthday · Jan 5'), findsNothing);
+        expect(inView('Birthday · Jan 12'), findsOneWidget);
 
-        await tester.tap(find.text('Ben'));
+        await tester.tap(inView('Ben'));
         await tester.pumpAndSettle();
         // Ben opens and Ann folds, so only one card is whole.
         expect(find.byType(CardDetailScreen), findsNothing);
-        expect(find.text('Birthday · Jan 9'), findsNothing);
-        expect(find.text('Saturday'), findsOneWidget);
-        expect(find.text('Birthday · Jan 5'), findsOneWidget);
-        expect(find.text('Tuesday'), findsNothing);
+        expect(inView('Birthday · Jan 9'), findsNothing);
+        expect(inView('Saturday'), findsOneWidget);
+        expect(inView('Birthday · Jan 5'), findsOneWidget);
+        expect(inView('Tuesday'), findsNothing);
         // Ann folding lifts Ben, and Ben's whole card pushes Cal down.
-        final ben = tester.getTopLeft(find.text('Ben')).dy;
+        final ben = tester.getTopLeft(inView('Ben')).dy;
         expect(ben, lessThan(benTop));
         expect(
-          tester.getTopLeft(find.text('Cal')).dy - ben,
+          tester.getTopLeft(inView('Cal')).dy - ben,
           greaterThan(calTop - benTop),
         );
 
         // Tapping the open card leaves it open.
-        await tester.tap(find.text('Ben'));
+        await tester.tap(inView('Ben'));
         await tester.pumpAndSettle();
-        expect(find.text('Saturday'), findsOneWidget);
+        expect(inView('Saturday'), findsOneWidget);
 
-        await tester.tap(find.text('Cal'));
+        await tester.tap(inView('Cal'));
         await tester.pumpAndSettle();
-        expect(find.text('Birthday · Jan 9'), findsOneWidget);
-        expect(find.text('Birthday · Jan 12'), findsNothing);
+        expect(inView('Birthday · Jan 9'), findsOneWidget);
+        expect(inView('Birthday · Jan 12'), findsNothing);
       });
 
       testWidgets('D119 the open card meets the next with no gap', (
@@ -171,24 +185,48 @@ void main() {
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
         // Ben's card meets Ann's with no gap, and leaves her date tile whole.
-        final tileBottom = tester.getBottomLeft(find.text('5')).dy;
+        final tileBottom = tester.getBottomLeft(inView('5')).dy;
         final benCardTop =
-            tester.getTopLeft(find.text('Ben')).dy -
-            AppSpacing.s -
-            AppSpacing.xs;
+            tester.getTopLeft(inView('Ben')).dy - AppSpacing.s - AppSpacing.xs;
         expect(benCardTop, greaterThan(tileBottom));
         expect(benCardTop - tileBottom, lessThan(AppSpacing.l));
       });
 
-      testWidgets('S2.2 Close leaves the stack where it was', (tester) async {
+      testWidgets('D121 a search result goes back to the cards, at it', (
+        tester,
+      ) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await _open(tester);
-        await tester.tap(
-          ios ? find.bySemanticsLabel('Close') : find.byTooltip('Close'),
-        );
+        await tester.tap(find.byTooltip('Search'));
         await tester.pumpAndSettle();
-        expect(find.byType(AllDatesSheet), findsNothing);
+        await tester.enterText(inSearch(find.byType(EditableText)), 'pri');
+        await tester.pumpAndSettle();
+        await tester.tap(inSearch(find.text('Priya')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AllDatesView), findsNothing);
+        expect(find.text('8 of 10'), findsOneWidget);
+      });
+
+      testWidgets('D121 Cards goes back to the stack where it was', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpHome(tester, tenCards(), platform: platform);
+        expect(
+          tester.getSemantics(find.byTooltip('All dates')),
+          isSemantics(isButton: true, isSelected: false),
+        );
+        await _open(tester);
+        expect(
+          tester.getSemantics(find.byTooltip('Cards')),
+          isSemantics(isButton: true, isSelected: true),
+        );
+        await tester.tap(find.byTooltip('Cards'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AllDatesView), findsNothing);
         expect(find.text('1 of 10'), findsOneWidget);
+        expect(find.byTooltip('All dates'), findsOneWidget);
+        semantics.dispose();
       });
     });
   }

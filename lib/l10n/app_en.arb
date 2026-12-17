@@ -908,9 +908,13 @@
   "@closeSearch": {
     "description": "Spoken name of the button that closes search."
   },
+  "cardsButton": "Cards",
+  "@cardsButton": {
+    "description": "The bar's toggle while All dates is on: goes back to the stack of cards (D121)."
+  },
   "allDatesButton": "All dates",
   "@allDatesButton": {
-    "description": "The bottom bar's calendar button on Coming up, its spoken name and tooltip, and the title of the sheet it opens: every coming date, grouped by month."
+    "description": "The bottom bar's toggle on Coming up, its spoken name and tooltip, while the cards show: switches Coming up in place to every coming date, grouped by month (D121)."
   },
   "allDatesMonthCount": "{count, plural, =1{1 date} other{{count} dates}}",
   "@allDatesMonthCount": {
