@@ -215,15 +215,14 @@ void main() {
     });
   });
 
-  testWidgets('S2.1 Export, until spec 013, and the backup line', (
-    tester,
-  ) async {
+  testWidgets('S2.1 Export and the backup line', (tester) async {
     await pumpSettings(tester);
 
     final export = tester.widget<ListTile>(
       find.ancestor(of: find.text('Export'), matching: find.byType(ListTile)),
     );
-    expect(export.enabled, isFalse);
+    expect(export.enabled, isTrue);
+    expect(export.onTap, isNotNull);
     expect(
       find.text(
         "Your phone's own backup already includes Datebook. "

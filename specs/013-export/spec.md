@@ -1,6 +1,6 @@
 # 013. Export
 
-**Status:** Planned · **Milestone:** M5 · **Depends on:** 003
+**Status:** Built · **Milestone:** M5 · **Depends on:** 003
 
 Taking dates out, all or some, as a Datebook file, vCard, iCalendar or CSV, through the system share sheet ([journey 8](../../docs/reference/ux-decision-log.md#journeys), [data model](../../docs/architecture/data-model.md#the-datebook-file)).
 

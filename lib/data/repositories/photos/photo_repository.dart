@@ -16,6 +16,9 @@ abstract interface class PhotoRepository {
   /// Stores a photo that came with an import; its file name.
   Future<Result<String>> store(List<int> bytes);
 
+  /// A stored photo's bytes, for an export; null when it's gone.
+  Future<List<int>?> read(String fileName);
+
   Future<void> delete(String fileName);
 }
 
@@ -46,6 +49,12 @@ final class PhotoRepositoryLocal implements PhotoRepository {
     await File(_join(folder.path, name)).writeAsBytes(bytes);
     return name;
   });
+
+  @override
+  Future<List<int>?> read(String fileName) async {
+    final file = File(_join(await directory(), fileName));
+    return file.existsSync() ? file.readAsBytes() : null;
+  }
 
   @override
   Future<void> delete(String fileName) async {
