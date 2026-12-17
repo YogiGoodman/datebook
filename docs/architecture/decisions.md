@@ -211,3 +211,9 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** Import from Calendar (spec 012 story 3) lists the device's calendars and reads a year of their events. Flutter has no API for EventKit or Android's Calendar Provider. The plan named this package; the older device_calendar is unmaintained.
 - **Decision.** [device_calendar_plus](https://pub.dev/packages/device_calendar_plus) (MIT), 0.12, wrapped by `CalendarService` in `lib/data/services/calendar/`. It asks for read access, lists calendars and lists events in a range; only all-day events with a yearly rule of interval 1 are passed on. A pure `readCalendarEvents` in `lib/domain/contract/` makes the preview with the same title rule as `.ics` files.
 - **Consequences.** The prompt shows only when Import from Calendar is tapped, with `NSCalendarsFullAccessUsageDescription` (iOS 17 and later) and `NSCalendarsUsageDescription` (earlier) on iOS, and `READ_CALENDAR` on Android, without write access. Events come as occurrences, so a card has no year. The package is young (0.x) but maintained and in production use; it sits behind the service, so it can be replaced without touching the rest. Tests use a fake.
+
+### A33. url_launcher for Call and Message
+
+- **Context.** Call and Message on the day (spec 012 story 4) open the system Phone and Messages apps with a number. Flutter has no API for opening `tel:` and `sms:` links.
+- **Decision.** [url_launcher](https://pub.dev/packages/url_launcher) (BSD-3, Flutter team), 6.3, wrapped by `PhoneService` in `lib/data/services/phone/`. The number is read from Contacts when today's cards are built, through `ContactsService.phoneOf`, and is never stored (FR-005, the owner's choice on 17 December 2026).
+- **Consequences.** No permission is needed. The person confirms the call or message in the system app. Android declares the `tel` and `sms` intents in `<queries>`. Tests use a fake.

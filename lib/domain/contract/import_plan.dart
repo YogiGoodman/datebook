@@ -59,6 +59,7 @@ planImport(
         photoPath: from.photo == null ? null : photoNames[from.photo],
         notes: from.notes,
         remindDayBefore: from.remindDayBefore,
+        contactId: from.contactId,
       );
     });
   }

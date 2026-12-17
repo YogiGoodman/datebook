@@ -6,6 +6,7 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
+import 'package:datebook/ui/core/ui/day_actions.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
 import 'package:datebook/ui/core/ui/name_room.dart';
@@ -24,6 +25,8 @@ class DateCard extends StatelessWidget {
     this.scrollController,
     this.physics,
     this.onCircle,
+    this.onCall,
+    this.onMessage,
     super.key,
   });
 
@@ -41,6 +44,11 @@ class DateCard extends StatelessWidget {
 
   /// A tap on the circle mark (D109).
   final VoidCallback? onCircle;
+
+  /// On the card's day with a number from Contacts, Call and Message take
+  /// the footer's detail line (spec 012 story 4).
+  final VoidCallback? onCall;
+  final VoidCallback? onMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -110,11 +118,20 @@ class DateCard extends StatelessWidget {
                 words.meaning(card),
                 style: AppText.of(context).cardMeaning.copyWith(color: ink),
               ),
-              Text(
-                words.detail(card),
-                style: AppText.of(context).cardDetail
-                    .copyWith(color: secondary),
-              ),
+              if ((onCall, onMessage) case (final call?, final message?)) ...[
+                const SizedBox(height: AppSpacing.xs),
+                DayActions(
+                  fill: Color.lerp(fill, page, AppDepth.tile)!,
+                  ink: ink,
+                  onCall: call,
+                  onMessage: message,
+                ),
+              ] else
+                Text(
+                  words.detail(card),
+                  style: AppText.of(context).cardDetail
+                      .copyWith(color: secondary),
+                ),
             ],
           ),
         ),

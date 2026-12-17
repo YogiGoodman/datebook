@@ -12,6 +12,10 @@ abstract class Person with _$Person {
     String? photoPath,
     String? notes,
     @Default(false) bool remindDayBefore,
+
+    /// The contact this person was imported from, for Call and Message on
+    /// the day; it stays on this device (spec 012 FR-005).
+    String? contactId,
   }) = _Person;
 
   /// The longest name, in characters as people read them (FR-005, D85).

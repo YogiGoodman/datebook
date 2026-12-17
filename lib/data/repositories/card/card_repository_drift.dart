@@ -173,6 +173,7 @@ final class CardRepositoryDrift implements CardRepository {
           photoPath: Value(person.photoPath),
           notes: Value(person.notes),
           remindDayBefore: Value(person.remindDayBefore),
+          contactId: Value(person.contactId),
         ),
       );
 
@@ -235,6 +236,7 @@ final class CardRepositoryDrift implements CardRepository {
     photoPath: row.photoPath,
     notes: row.notes,
     remindDayBefore: row.remindDayBefore,
+    contactId: row.contactId,
   );
 
   static Occasion _toOccasion(OccasionRow row) => Occasion(

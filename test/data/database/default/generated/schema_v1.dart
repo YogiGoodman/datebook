@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class People extends Table with TableInfo {
+class People extends Table with TableInfo<People, PeopleData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -76,8 +76,34 @@ class People extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PeopleData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PeopleData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      remindDayBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remind_day_before'],
+      )!,
+    );
   }
 
   @override
@@ -91,7 +117,246 @@ class People extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Occasions extends Table with TableInfo {
+class PeopleData extends DataClass implements Insertable<PeopleData> {
+  final String id;
+  final String name;
+  final String color;
+  final String? photoPath;
+  final String? notes;
+  final int remindDayBefore;
+  const PeopleData({
+    required this.id,
+    required this.name,
+    required this.color,
+    this.photoPath,
+    this.notes,
+    required this.remindDayBefore,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<String>(color);
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['remind_day_before'] = Variable<int>(remindDayBefore);
+    return map;
+  }
+
+  PeopleCompanion toCompanion(bool nullToAbsent) {
+    return PeopleCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      remindDayBefore: Value(remindDayBefore),
+    );
+  }
+
+  factory PeopleData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PeopleData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<String>(json['color']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      remindDayBefore: serializer.fromJson<int>(json['remindDayBefore']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(color),
+      'photoPath': serializer.toJson<String?>(photoPath),
+      'notes': serializer.toJson<String?>(notes),
+      'remindDayBefore': serializer.toJson<int>(remindDayBefore),
+    };
+  }
+
+  PeopleData copyWith({
+    String? id,
+    String? name,
+    String? color,
+    Value<String?> photoPath = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    int? remindDayBefore,
+  }) => PeopleData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
+    notes: notes.present ? notes.value : this.notes,
+    remindDayBefore: remindDayBefore ?? this.remindDayBefore,
+  );
+  PeopleData copyWithCompanion(PeopleCompanion data) {
+    return PeopleData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      remindDayBefore: data.remindDayBefore.present
+          ? data.remindDayBefore.value
+          : this.remindDayBefore,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeopleData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('notes: $notes, ')
+          ..write('remindDayBefore: $remindDayBefore')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, color, photoPath, notes, remindDayBefore);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PeopleData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.photoPath == this.photoPath &&
+          other.notes == this.notes &&
+          other.remindDayBefore == this.remindDayBefore);
+}
+
+class PeopleCompanion extends UpdateCompanion<PeopleData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> color;
+  final Value<String?> photoPath;
+  final Value<String?> notes;
+  final Value<int> remindDayBefore;
+  final Value<int> rowid;
+  const PeopleCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.remindDayBefore = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PeopleCompanion.insert({
+    required String id,
+    required String name,
+    required String color,
+    this.photoPath = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.remindDayBefore = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color);
+  static Insertable<PeopleData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<String>? photoPath,
+    Expression<String>? notes,
+    Expression<int>? remindDayBefore,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (notes != null) 'notes': notes,
+      if (remindDayBefore != null) 'remind_day_before': remindDayBefore,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PeopleCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? color,
+    Value<String?>? photoPath,
+    Value<String?>? notes,
+    Value<int>? remindDayBefore,
+    Value<int>? rowid,
+  }) {
+    return PeopleCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      photoPath: photoPath ?? this.photoPath,
+      notes: notes ?? this.notes,
+      remindDayBefore: remindDayBefore ?? this.remindDayBefore,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (remindDayBefore.present) {
+      map['remind_day_before'] = Variable<int>(remindDayBefore.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeopleCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('notes: $notes, ')
+          ..write('remindDayBefore: $remindDayBefore, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Occasions extends Table with TableInfo<Occasions, OccasionsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -154,8 +419,34 @@ class Occasions extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  OccasionsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OccasionsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      month: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
+    );
   }
 
   @override
@@ -174,7 +465,243 @@ class Occasions extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class OccasionPeople extends Table with TableInfo {
+class OccasionsData extends DataClass implements Insertable<OccasionsData> {
+  final String id;
+  final String kind;
+  final int month;
+  final int day;
+  final int? year;
+  final String? label;
+  const OccasionsData({
+    required this.id,
+    required this.kind,
+    required this.month,
+    required this.day,
+    this.year,
+    this.label,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['month'] = Variable<int>(month);
+    map['day'] = Variable<int>(day);
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
+    }
+    return map;
+  }
+
+  OccasionsCompanion toCompanion(bool nullToAbsent) {
+    return OccasionsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      month: Value(month),
+      day: Value(day),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
+    );
+  }
+
+  factory OccasionsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OccasionsData(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      month: serializer.fromJson<int>(json['month']),
+      day: serializer.fromJson<int>(json['day']),
+      year: serializer.fromJson<int?>(json['year']),
+      label: serializer.fromJson<String?>(json['label']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'month': serializer.toJson<int>(month),
+      'day': serializer.toJson<int>(day),
+      'year': serializer.toJson<int?>(year),
+      'label': serializer.toJson<String?>(label),
+    };
+  }
+
+  OccasionsData copyWith({
+    String? id,
+    String? kind,
+    int? month,
+    int? day,
+    Value<int?> year = const Value.absent(),
+    Value<String?> label = const Value.absent(),
+  }) => OccasionsData(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    month: month ?? this.month,
+    day: day ?? this.day,
+    year: year.present ? year.value : this.year,
+    label: label.present ? label.value : this.label,
+  );
+  OccasionsData copyWithCompanion(OccasionsCompanion data) {
+    return OccasionsData(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      month: data.month.present ? data.month.value : this.month,
+      day: data.day.present ? data.day.value : this.day,
+      year: data.year.present ? data.year.value : this.year,
+      label: data.label.present ? data.label.value : this.label,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OccasionsData(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('month: $month, ')
+          ..write('day: $day, ')
+          ..write('year: $year, ')
+          ..write('label: $label')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, month, day, year, label);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OccasionsData &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.month == this.month &&
+          other.day == this.day &&
+          other.year == this.year &&
+          other.label == this.label);
+}
+
+class OccasionsCompanion extends UpdateCompanion<OccasionsData> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<int> month;
+  final Value<int> day;
+  final Value<int?> year;
+  final Value<String?> label;
+  final Value<int> rowid;
+  const OccasionsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.month = const Value.absent(),
+    this.day = const Value.absent(),
+    this.year = const Value.absent(),
+    this.label = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OccasionsCompanion.insert({
+    required String id,
+    required String kind,
+    required int month,
+    required int day,
+    this.year = const Value.absent(),
+    this.label = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       month = Value(month),
+       day = Value(day);
+  static Insertable<OccasionsData> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<int>? month,
+    Expression<int>? day,
+    Expression<int>? year,
+    Expression<String>? label,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (month != null) 'month': month,
+      if (day != null) 'day': day,
+      if (year != null) 'year': year,
+      if (label != null) 'label': label,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OccasionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<int>? month,
+    Value<int>? day,
+    Value<int?>? year,
+    Value<String?>? label,
+    Value<int>? rowid,
+  }) {
+    return OccasionsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      month: month ?? this.month,
+      day: day ?? this.day,
+      year: year ?? this.year,
+      label: label ?? this.label,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (month.present) {
+      map['month'] = Variable<int>(month.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OccasionsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('month: $month, ')
+          ..write('day: $day, ')
+          ..write('year: $year, ')
+          ..write('label: $label, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class OccasionPeople extends Table
+    with TableInfo<OccasionPeople, OccasionPeopleData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -213,8 +740,22 @@ class OccasionPeople extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {occasionId, personId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  OccasionPeopleData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OccasionPeopleData(
+      occasionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occasion_id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
   }
 
   @override
@@ -230,7 +771,172 @@ class OccasionPeople extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Circles extends Table with TableInfo {
+class OccasionPeopleData extends DataClass
+    implements Insertable<OccasionPeopleData> {
+  final String occasionId;
+  final String personId;
+  final int position;
+  const OccasionPeopleData({
+    required this.occasionId,
+    required this.personId,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['occasion_id'] = Variable<String>(occasionId);
+    map['person_id'] = Variable<String>(personId);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  OccasionPeopleCompanion toCompanion(bool nullToAbsent) {
+    return OccasionPeopleCompanion(
+      occasionId: Value(occasionId),
+      personId: Value(personId),
+      position: Value(position),
+    );
+  }
+
+  factory OccasionPeopleData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OccasionPeopleData(
+      occasionId: serializer.fromJson<String>(json['occasionId']),
+      personId: serializer.fromJson<String>(json['personId']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'occasionId': serializer.toJson<String>(occasionId),
+      'personId': serializer.toJson<String>(personId),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  OccasionPeopleData copyWith({
+    String? occasionId,
+    String? personId,
+    int? position,
+  }) => OccasionPeopleData(
+    occasionId: occasionId ?? this.occasionId,
+    personId: personId ?? this.personId,
+    position: position ?? this.position,
+  );
+  OccasionPeopleData copyWithCompanion(OccasionPeopleCompanion data) {
+    return OccasionPeopleData(
+      occasionId: data.occasionId.present
+          ? data.occasionId.value
+          : this.occasionId,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OccasionPeopleData(')
+          ..write('occasionId: $occasionId, ')
+          ..write('personId: $personId, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(occasionId, personId, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OccasionPeopleData &&
+          other.occasionId == this.occasionId &&
+          other.personId == this.personId &&
+          other.position == this.position);
+}
+
+class OccasionPeopleCompanion extends UpdateCompanion<OccasionPeopleData> {
+  final Value<String> occasionId;
+  final Value<String> personId;
+  final Value<int> position;
+  final Value<int> rowid;
+  const OccasionPeopleCompanion({
+    this.occasionId = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OccasionPeopleCompanion.insert({
+    required String occasionId,
+    required String personId,
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : occasionId = Value(occasionId),
+       personId = Value(personId),
+       position = Value(position);
+  static Insertable<OccasionPeopleData> custom({
+    Expression<String>? occasionId,
+    Expression<String>? personId,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (occasionId != null) 'occasion_id': occasionId,
+      if (personId != null) 'person_id': personId,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OccasionPeopleCompanion copyWith({
+    Value<String>? occasionId,
+    Value<String>? personId,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return OccasionPeopleCompanion(
+      occasionId: occasionId ?? this.occasionId,
+      personId: personId ?? this.personId,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (occasionId.present) {
+      map['occasion_id'] = Variable<String>(occasionId.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OccasionPeopleCompanion(')
+          ..write('occasionId: $occasionId, ')
+          ..write('personId: $personId, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Circles extends Table with TableInfo<Circles, CirclesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -277,8 +983,26 @@ class Circles extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  CirclesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CirclesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
   }
 
   @override
@@ -292,7 +1016,193 @@ class Circles extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class CircleMembers extends Table with TableInfo {
+class CirclesData extends DataClass implements Insertable<CirclesData> {
+  final String id;
+  final String name;
+  final String color;
+  final int position;
+  const CirclesData({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<String>(color);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  CirclesCompanion toCompanion(bool nullToAbsent) {
+    return CirclesCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      position: Value(position),
+    );
+  }
+
+  factory CirclesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CirclesData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<String>(json['color']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(color),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  CirclesData copyWith({
+    String? id,
+    String? name,
+    String? color,
+    int? position,
+  }) => CirclesData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    position: position ?? this.position,
+  );
+  CirclesData copyWithCompanion(CirclesCompanion data) {
+    return CirclesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CirclesData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, color, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CirclesData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.position == this.position);
+}
+
+class CirclesCompanion extends UpdateCompanion<CirclesData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> color;
+  final Value<int> position;
+  final Value<int> rowid;
+  const CirclesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CirclesCompanion.insert({
+    required String id,
+    required String name,
+    required String color,
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color),
+       position = Value(position);
+  static Insertable<CirclesData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CirclesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? color,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return CirclesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CirclesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class CircleMembers extends Table
+    with TableInfo<CircleMembers, CircleMembersData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -331,8 +1241,22 @@ class CircleMembers extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {circleId, personId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  CircleMembersData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CircleMembersData(
+      circleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}circle_id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
   }
 
   @override
@@ -348,7 +1272,170 @@ class CircleMembers extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Settings extends Table with TableInfo {
+class CircleMembersData extends DataClass
+    implements Insertable<CircleMembersData> {
+  final String circleId;
+  final String personId;
+  final int position;
+  const CircleMembersData({
+    required this.circleId,
+    required this.personId,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['circle_id'] = Variable<String>(circleId);
+    map['person_id'] = Variable<String>(personId);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  CircleMembersCompanion toCompanion(bool nullToAbsent) {
+    return CircleMembersCompanion(
+      circleId: Value(circleId),
+      personId: Value(personId),
+      position: Value(position),
+    );
+  }
+
+  factory CircleMembersData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CircleMembersData(
+      circleId: serializer.fromJson<String>(json['circleId']),
+      personId: serializer.fromJson<String>(json['personId']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'circleId': serializer.toJson<String>(circleId),
+      'personId': serializer.toJson<String>(personId),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  CircleMembersData copyWith({
+    String? circleId,
+    String? personId,
+    int? position,
+  }) => CircleMembersData(
+    circleId: circleId ?? this.circleId,
+    personId: personId ?? this.personId,
+    position: position ?? this.position,
+  );
+  CircleMembersData copyWithCompanion(CircleMembersCompanion data) {
+    return CircleMembersData(
+      circleId: data.circleId.present ? data.circleId.value : this.circleId,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircleMembersData(')
+          ..write('circleId: $circleId, ')
+          ..write('personId: $personId, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(circleId, personId, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CircleMembersData &&
+          other.circleId == this.circleId &&
+          other.personId == this.personId &&
+          other.position == this.position);
+}
+
+class CircleMembersCompanion extends UpdateCompanion<CircleMembersData> {
+  final Value<String> circleId;
+  final Value<String> personId;
+  final Value<int> position;
+  final Value<int> rowid;
+  const CircleMembersCompanion({
+    this.circleId = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CircleMembersCompanion.insert({
+    required String circleId,
+    required String personId,
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : circleId = Value(circleId),
+       personId = Value(personId),
+       position = Value(position);
+  static Insertable<CircleMembersData> custom({
+    Expression<String>? circleId,
+    Expression<String>? personId,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (circleId != null) 'circle_id': circleId,
+      if (personId != null) 'person_id': personId,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CircleMembersCompanion copyWith({
+    Value<String>? circleId,
+    Value<String>? personId,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return CircleMembersCompanion(
+      circleId: circleId ?? this.circleId,
+      personId: personId ?? this.personId,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (circleId.present) {
+      map['circle_id'] = Variable<String>(circleId.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CircleMembersCompanion(')
+          ..write('circleId: $circleId, ')
+          ..write('personId: $personId, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Settings extends Table with TableInfo<Settings, SettingsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -379,8 +1466,18 @@ class Settings extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {key};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  SettingsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsData(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
   }
 
   @override
@@ -392,6 +1489,134 @@ class Settings extends Table with TableInfo {
   List<String> get customConstraints => const ['PRIMARY KEY ("key")'];
   @override
   bool get dontWriteConstraints => true;
+}
+
+class SettingsData extends DataClass implements Insertable<SettingsData> {
+  final String key;
+  final String value;
+  const SettingsData({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SettingsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsData(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingsData copyWith({String? key, String? value}) =>
+      SettingsData(key: key ?? this.key, value: value ?? this.value);
+  SettingsData copyWithCompanion(SettingsCompanion data) {
+    return SettingsData(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsData(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsData &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingsData> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SettingsData> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

@@ -15,6 +15,7 @@ import 'package:datebook/data/services/files/file_pick_service.dart';
 import 'package:datebook/data/services/files/opened_file_service.dart';
 import 'package:datebook/data/services/notifications/notification_service.dart';
 import 'package:datebook/data/services/notifications/notification_service_local.dart';
+import 'package:datebook/data/services/phone/phone_service.dart';
 import 'package:datebook/data/services/photos/photo_picker.dart';
 import 'package:datebook/data/services/share/share_service.dart';
 import 'package:datebook/data/services/system_settings/system_settings_service.dart';
@@ -184,6 +185,10 @@ final contactsAccessProvider = StreamProvider<DeviceAccess>((ref) async* {
     yield await contacts.access();
   }
 });
+
+final phoneServiceProvider = Provider<PhoneService>(
+  (ref) => const PhoneServiceLocal(),
+);
 
 final shareServiceProvider = Provider<ShareService>(
   (ref) => const ShareServiceLocal(),

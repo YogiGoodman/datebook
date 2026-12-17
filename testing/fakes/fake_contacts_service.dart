@@ -14,6 +14,9 @@ final class FakeContactsService implements ContactsService {
   /// What the person answers when the prompt shows.
   DeviceAccess answer;
   List<ContactEntry> contacts;
+
+  /// Numbers by contact id.
+  Map<String, String> phones = {};
   var prompts = 0;
   var settingsOpened = 0;
 
@@ -32,6 +35,10 @@ final class FakeContactsService implements ContactsService {
   @override
   Future<List<ContactEntry>> read() async =>
       status == DeviceAccess.allowed ? contacts : const [];
+
+  @override
+  Future<String?> phoneOf(String contactId) async =>
+      status == DeviceAccess.allowed ? phones[contactId] : null;
 
   @override
   Future<void> openSettings() async => settingsOpened++;

@@ -10,6 +10,7 @@ import 'fake_file_pick_service.dart';
 import 'fake_library.dart';
 import 'fake_notification_service.dart';
 import 'fake_opened_file_service.dart';
+import 'fake_phone_service.dart';
 import 'fake_photo_repository.dart';
 import 'fake_reminder_copy.dart';
 import 'fake_settings_repository.dart';
@@ -30,6 +31,7 @@ List<Override> fakeAppOverrides({
   FakeShareService? share,
   FakeContactsService? contacts,
   FakeCalendarService? calendar,
+  FakePhoneService? phone,
 }) {
   final store = library ?? FakeLibrary();
   final time = clock ?? FixedClock(DateTime(2026, 12, 14, 12));
@@ -52,6 +54,7 @@ List<Override> fakeAppOverrides({
       openedFiles ?? FakeOpenedFileService(),
     ),
     shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+    phoneServiceProvider.overrideWithValue(phone ?? FakePhoneService()),
     calendarServiceProvider.overrideWithValue(
       calendar ?? FakeCalendarService(),
     ),

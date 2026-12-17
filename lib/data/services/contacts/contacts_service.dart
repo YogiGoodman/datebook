@@ -14,6 +14,10 @@ abstract interface class ContactsService {
   /// gives only the contacts the person chose.
   Future<List<ContactEntry>> read();
 
+  /// The contact's mobile number, else its first; null without access or
+  /// a number. Read when needed, never stored (spec 012 FR-005).
+  Future<String?> phoneOf(String contactId);
+
   /// Datebook's page in the system settings, to turn Contacts on.
   Future<void> openSettings();
 }
@@ -79,6 +83,23 @@ final class ContactsServiceLocal implements ContactsService {
           case final kind?)
         (kind: kind, month: event.month, day: event.day, year: event.year),
   ];
+
+  @override
+  Future<String?> phoneOf(String contactId) async {
+    if (await access() != DeviceAccess.allowed) return null;
+    final contact = await FlutterContacts.get(
+      contactId,
+      properties: {ContactProperty.phone},
+    );
+    final phones = contact?.phones ?? const <Phone>[];
+    if (phones.isEmpty) return null;
+    return phones
+        .firstWhere(
+          (phone) => phone.label.label == PhoneLabel.mobile,
+          orElse: () => phones.first,
+        )
+        .number;
+  }
 
   @override
   Future<void> openSettings() => FlutterContacts.permissions.openSettings();

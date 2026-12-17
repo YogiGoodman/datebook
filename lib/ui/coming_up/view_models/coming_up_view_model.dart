@@ -2,6 +2,7 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/dates/upcoming.dart';
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/utils/result.dart';
@@ -16,6 +17,10 @@ abstract class ComingUpState with _$ComingUpState {
     required List<CardView> cards,
     required LocalDate today,
     required bool hintPending,
+
+    /// Today's cards' numbers from Contacts, by occasion id, for Call and
+    /// Message (spec 012 story 4).
+    @Default({}) Map<String, List<DayPhone>> phones,
   }) = _ComingUpState;
 
   const ComingUpState._();
@@ -48,17 +53,45 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
     final cards = await ref.watch(cardsProvider.future);
     final circles = await ref.watch(circlesByPersonProvider.future);
     final photos = await ref.watch(photosDirectoryProvider.future);
+    final entries = upcoming(cards, today);
+    final phones = await _phones(entries);
     final seen = await ref
         .read(settingsRepositoryProvider)
         .readFlag(SettingsFlag.pagingSeen);
     return ComingUpState(
       cards: [
-        for (final entry in upcoming(cards, today))
+        for (final entry in entries)
           CardView.from(entry, circles, photosDirectory: photos),
       ],
       today: today,
       hintPending: !seen,
+      phones: phones,
     );
+  }
+
+  /// Read from Contacts only for today's cards, without asking; an "In
+  /// memory" card has none (story 4.4).
+  Future<Map<String, List<DayPhone>>> _phones(List<Upcoming> entries) async {
+    final contacts = ref.read(contactsServiceProvider);
+    final phones = <String, List<DayPhone>>{};
+    for (final entry in entries) {
+      if (entry.daysAway != 0) break;
+      if (entry.card.occasion.kind == OccasionKind.memorial) continue;
+      final found = <DayPhone>[];
+      for (final person in entry.card.people) {
+        final id = person.contactId;
+        if (id == null) continue;
+        try {
+          if (await contacts.phoneOf(id) case final number?) {
+            found.add((name: person.name, number: number));
+          }
+        } on Exception {
+          continue;
+        }
+      }
+      if (found.isNotEmpty) phones[entry.card.occasion.id] = found;
+    }
+    return phones;
   }
 
   /// False when the delete failed; the stack follows the cards on success.
