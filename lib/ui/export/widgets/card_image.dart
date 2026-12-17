@@ -5,11 +5,11 @@ import 'dart:ui' as ui;
 
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
-import 'package:datebook/ui/core/ui/date_card.dart';
+import 'package:datebook/ui/export/widgets/share_poster.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Draws [card] as a PNG on the page colour, without its buttons (D124).
+/// Draws [card]'s [SharePoster] as a PNG (D124).
 ///
 /// The card is built off screen in the app's overlay so it inherits the
 /// theme, language and fonts, then removed.
@@ -25,22 +25,15 @@ Future<Uint8List> cardImage(BuildContext context, CardView card) async {
   final entry = OverlayEntry(
     builder: (context) => Positioned(
       // Off the left edge, so it is painted but never seen.
-      left: -2 * (AppSizes.shareCardWidth + 2 * AppSpacing.l),
+      left: -2 * AppSizes.shareWidth,
       top: 0,
       child: MediaQuery(
         data: media,
         child: RepaintBoundary(
           key: key,
           child: Material(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.l),
-              child: SizedBox(
-                width: AppSizes.shareCardWidth,
-                height: AppSizes.shareCardHeight,
-                child: DateCard(card: card),
-              ),
-            ),
+            type: MaterialType.transparency,
+            child: SharePoster(card: card),
           ),
         ),
       ),

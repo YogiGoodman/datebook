@@ -132,11 +132,20 @@ abstract final class AppSizes {
   /// How many characters from a name's limit its counter appears (D85).
   static const int nameCounterWithin = 10;
 
-  /// Share's picture of a card: an iPhone card's width at 3:4, drawn at
-  /// three pixels a point (D124).
-  static const double shareCardWidth = 360;
-  static const double shareCardHeight = 480;
+  /// Share's picture of a card: 4:5, as Instagram's feed and chat apps
+  /// show a photo uncropped, drawn at 1080 by 1350 pixels (D124).
+  static const double shareWidth = 360;
+  static const double shareHeight = 450;
   static const double sharePixelRatio = 3;
+  static const double shareSphere = 168;
+  static const double shareSphereRing = 4;
+  static const double shareRing = 1.5;
+  static const double shareRingStep = 24;
+  static const int shareRings = 3;
+  static const double shareName = 44;
+  static const double shareLine = 19;
+  static const double shareMark = 13;
+  static const double shareMarkTracking = 1.2;
 }
 
 /// Window size class breakpoints in logical pixels (D15).

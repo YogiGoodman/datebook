@@ -47,6 +47,13 @@ abstract final class AppColors {
 
 /// How far colours are mixed for depth and shading (D24, D55, D80 to D83).
 abstract final class AppDepth {
+  /// Share's picture: the glow behind the face, the rings around it, the
+  /// face's ring and the name of the app (D124).
+  static const shareGlow = 0.55;
+  static const shareEdge = 0.06;
+  static const shareRingInk = 0.10;
+  static const shareSphereRing = 0.9;
+  static const shareMarkInk = 0.45;
   static const near = 0.25;
   static const far = 0.5;
   static const leftPile = 0.4;

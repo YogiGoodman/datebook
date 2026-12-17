@@ -559,6 +559,9 @@ void main() {
       expect(file.name, 'Mum.png');
       expect(file.origin, isNotNull);
       expect(file.bytes.take(8), [137, 80, 78, 71, 13, 10, 26, 10]);
+      // A PNG's header holds its width and height: 1080 by 1350, 4:5.
+      final header = ByteData.sublistView(Uint8List.fromList(file.bytes));
+      expect((header.getUint32(16), header.getUint32(20)), (1080, 1350));
       expect(find.text("Couldn't make the file. Try again."), findsNothing);
     });
 
