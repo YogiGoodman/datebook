@@ -10,6 +10,9 @@ class Occasions extends Table {
   IntColumn get year => integer().nullable()();
   TextColumn get label => text().nullable()();
 
+  /// An anniversary's own photo, by file name (spec 018).
+  TextColumn get photoPath => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 

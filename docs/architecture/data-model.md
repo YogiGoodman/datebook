@@ -43,6 +43,7 @@ All ids are UUID version 4 strings, created on the device. Stable ids are what l
 | `day` | integer | 1 to the longest length of that month (29 for February) |
 | `year` | integer, nullable | The year it began, when known; 1800 to the current year |
 | `label` | text, nullable | Required for `other` (for example "Name day"); null otherwise |
+| `photo_path` | text, nullable | An anniversary's own photo, a file name inside the photos folder; null for every other kind ([spec 018](../../specs/018-anniversary-photo/spec.md)). Added in schema version 3 |
 
 An occasion never stores an instant, a time or a time zone. See the [date and time guide](../guides/date-and-time.md).
 
@@ -107,7 +108,7 @@ drift's [step-by-step migrations](https://drift.simonbinder.eu/migrations/step_b
 2. Run `dart run drift_dev make-migrations`. It writes a JSON snapshot to `drift_schemas/` and generates the step code and a test scaffold.
 3. Write the step and a test that opens a database at every earlier version, fills it with data, upgrades it and checks nothing was lost.
 
-Schema version 1 is the first release. Version 2 adds `people.contact_id` (spec 012); its step adds the column, and the migration test checks a version 1 person keeps every field.
+Schema version 1 is the first release. Version 2 adds `people.contact_id` (spec 012); its step adds the column, and the migration test checks a version 1 person keeps every field. Version 3 adds `occasions.photo_path` (spec 018), and the test checks a version 2 date keeps every field with no photo.
 
 ## The `.datebook` file
 
@@ -132,7 +133,7 @@ The export format is a public contract, treated like an API (C3).
   ],
   "occasions": [
     { "id": "c41e…", "kind": "anniversary", "month": 6, "day": 14, "year": 2016,
-      "personIds": ["6f1c…", "a2d9…"] },
+      "photo": "photos/c41e….jpg", "personIds": ["6f1c…", "a2d9…"] },
     { "id": "9b70…", "kind": "birthday", "month": 2, "day": 29, "personIds": ["6f1c…"] }
   ],
   "circles": [
@@ -143,7 +144,7 @@ The export format is a public contract, treated like an API (C3).
 
 - `exportedAt` is the only instant in the file, written in UTC with a `Z`.
 - `appVersion` is the Datebook version that wrote the file, so a reader too old for it can say which version it needs.
-- `appVersion`, `circles`, `photo`, `notes`, `year`, `label` and `remindDayBefore` are optional. A missing list reads as empty, and a missing flag reads as its default.
+- `appVersion`, `circles`, `photo`, `notes`, `year`, `label` and `remindDayBefore` are optional. An occasion's `photo` is read only on an anniversary; it was added within version 1 by spec 018, so older readers pass over it ([A35](decisions.md#a35-an-anniversarys-photo-stays-in-formatversion-1)). A missing list reads as empty, and a missing flag reads as its default.
 - Re-importing matches on `id`: a known id updates the card, an unknown id adds one, and a likely duplicate (same name and same date under a different id) starts unticked in the preview.
 
 The pre-build review called this shape `formatVersion 2`, because the v1 plan's nested format came first. That earlier format never shipped, so the first released shape is version 1 ([decision A9](decisions.md#a9-first-released-file-format-is-formatversion-1)).

@@ -1,7 +1,6 @@
 import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
-import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -70,6 +69,5 @@ class CardDetailViewModel extends AsyncNotifier<CardDetailState?> {
   }
 
   /// False when the delete failed; the state turns null on success.
-  Future<bool> delete() async =>
-      (await ref.read(cardRepositoryProvider).deleteOccasion(occasionId)) is Ok;
+  Future<bool> delete() async => ref.read(deleteCardProvider)(occasionId);
 }

@@ -171,8 +171,9 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       for (final person in draft.people)
         if (person.name.trim() case final name when name.isNotEmpty) name,
     ];
-    final single = draft.people.length == 1;
-    final photoPath = single ? draft.people.first.photoPath : null;
+    final canPhoto =
+        draft.kind == OccasionKind.anniversary || draft.people.length == 1;
+    final photoPath = canPhoto ? draft.shownPhoto : null;
     final (month, day) = (draft.month, draft.day);
     final List<String> lines;
     var countdown = '';
@@ -206,7 +207,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       ]),
       circleColor: state.cardCircles.firstOrNull?.color,
       photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
-      onPhoto: single
+      onPhoto: canPhoto
           ? () => unawaited(_photoTapped(hasPhoto: photoPath != null))
           : null,
       photoLabel: photoPath == null ? strings.choosePhoto : strings.changePhoto,

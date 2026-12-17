@@ -34,7 +34,7 @@ final class ExportSet {
   /// Every circle; a writer keeps only the exported people in each.
   final List<ExportCircle> circles;
 
-  /// Photo bytes by person id.
+  /// Photo bytes by person id, and an anniversary's own by occasion id.
   final Map<String, List<int>> photos;
 
   /// Written in UTC with `Z`, the only instant Datebook writes (FR-002).

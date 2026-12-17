@@ -149,6 +149,9 @@ class ExportViewModel extends AsyncNotifier<ExportState> {
         for (final person in card.people)
           if (person.photoPath case final path?)
             person.id: ?await photos.read(path),
+      for (final card in cards)
+        if (card.occasion.photoPath case final path?)
+          card.occasion.id: ?await photos.read(path),
     };
   }
 

@@ -62,7 +62,7 @@ ImportPreview readDatebook(List<int> bytes, {required LocalDate today}) {
   final cards = <PreviewCard>[];
   var skipped = 0;
   for (final entry in _list(root['occasions'])) {
-    final card = _card(entry, people, today);
+    final card = _card(entry, people, today, zip, photos);
     if (card == null) {
       skipped++;
     } else {
@@ -98,6 +98,8 @@ PreviewCard? _card(
   Map<String, Object?> entry,
   Map<String, PreviewPerson> people,
   LocalDate today,
+  Archive zip,
+  Map<String, List<int>> photos,
 ) {
   final kind = OccasionKind.values
       .where((k) => k.name == entry['kind'])
@@ -124,6 +126,11 @@ PreviewCard? _card(
     today: today,
   );
   if (date == null) return null;
+  final photo = entry['photo'];
+  final file = kind == OccasionKind.anniversary && photo is String
+      ? zip.findFile(photo)
+      : null;
+  if (file != null) photos[photo as String] = file.content;
   return PreviewCard(
     occasionId: id,
     people: members,
@@ -132,6 +139,7 @@ PreviewCard? _card(
     day: date.day,
     year: date.year,
     label: kind == OccasionKind.other ? label!.trim() : null,
+    photo: file == null ? null : photo as String,
   );
 }
 

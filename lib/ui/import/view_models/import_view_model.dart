@@ -97,8 +97,10 @@ class ImportViewModel extends AsyncNotifier<ImportState> {
     final photos = ref.read(photoRepositoryProvider);
     final photoNames = <String, String>{};
     for (final path in {
-      for (final card in picked)
+      for (final card in picked) ...[
         for (final person in card.people) ?person.photo,
+        ?card.photo,
+      ],
     }) {
       if (preview.photos[path] case final bytes?) {
         if (await photos.store(bytes) case Ok(:final value)) {
