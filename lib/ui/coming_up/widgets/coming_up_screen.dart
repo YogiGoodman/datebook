@@ -21,8 +21,8 @@ import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
+import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
-import 'package:datebook/ui/core/ui/page_turn.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -178,8 +178,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   /// for when it comes back (D121).
   var _allDates = false;
 
-  /// Plays each switch: All dates fades in as its first open card rises into
-  /// place; the cards come back as one page turning in (D122).
+  /// Plays each switch: All dates fades in as each month's open card slides
+  /// into place; the cards come back as the riffle's last two pages (D122).
   late final _switch = AnimationController(vsync: this, value: 1);
 
   late final _switchFade = CurvedAnimation(
@@ -194,7 +194,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
           ? AppMotion.circleFade
           : _allDates
           ? AppMotion.expandDuration
-          : AppMotion.pageTurnDuration
+          : RiffleTiming.forCards(AppMotion.turnInPages).total
       ..forward(from: 0);
   }
 
@@ -385,21 +385,18 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                   opacity: MediaQuery.disableAnimationsOf(context)
                       ? _switchFade
                       : kAlwaysCompleteAnimation,
-                  child: PageTurn(
-                    animation: _switch,
-                    child: PullToSearch(
-                      onPull: _openSearch,
-                      child: CardStack(
-                        key: _stack,
-                        cards: cards,
-                        controller: _controller!,
-                        onIndexChanged: (index) => _setIndex(index, state),
-                        onOpen: (card) => unawaited(
-                          context.push(Routes.card(card.occasionId)),
-                        ),
-                        onAction: _onAction,
-                        onCircle: (card) => unawaited(_openCircle(card)),
-                      ),
+                  child: PullToSearch(
+                    onPull: _openSearch,
+                    child: CardStack(
+                      key: _stack,
+                      cards: cards,
+                      controller: _controller!,
+                      onIndexChanged: (index) => _setIndex(index, state),
+                      onOpen: (card) =>
+                          unawaited(context.push(Routes.card(card.occasionId))),
+                      onAction: _onAction,
+                      onCircle: (card) => unawaited(_openCircle(card)),
+                      turningIn: _switch,
                     ),
                   ),
                 ),

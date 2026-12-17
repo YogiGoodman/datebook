@@ -2,11 +2,11 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/all_dates/view_models/all_dates_view_model.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
-import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/date_stack.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/stack_entering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 class AllDatesView extends ConsumerWidget {
   const AllDatesView({this.entering, super.key});
 
-  /// Drives the first month's open card rising into place (D122).
+  /// Drives each month's open card sliding into place (D122).
   final Animation<double>? entering;
 
   @override
@@ -103,8 +103,13 @@ class _AllDatesListState extends State<AllDatesList> {
                     open: open,
                     onTap: (card) =>
                         setState(() => _open[month] = card.occasionId),
-                    wrapSlot: (card, child) => i == 0 && card.occasionId == open
-                        ? _Rising(animation: widget.entering, child: child)
+                    wrapSlot: (card, child) => card.occasionId == open
+                        ? StackEntering(
+                            animation: widget.entering,
+                            index: i,
+                            peeks: 1,
+                            child: child,
+                          )
                         : child,
                   );
                 },
@@ -113,35 +118,6 @@ class _AllDatesListState extends State<AllDatesList> {
           ),
         );
       },
-    );
-  }
-}
-
-/// The front card rising into place as All dates shows, as a pass settles
-/// into Wallet's stack (D122). With Reduce Motion it stays still.
-class _Rising extends StatelessWidget {
-  const _Rising({required this.animation, required this.child});
-
-  final Animation<double>? animation;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final rising = animation;
-    if (rising == null || MediaQuery.disableAnimationsOf(context)) {
-      return child;
-    }
-    final curved = CurvedAnimation(
-      parent: rising,
-      curve: AppMotion.expandCurve,
-    );
-    return AnimatedBuilder(
-      animation: curved,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, AppSizes.stackPeek * (1 - curved.value)),
-        child: child,
-      ),
-      child: child,
     );
   }
 }
