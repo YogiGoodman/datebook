@@ -32,6 +32,8 @@ final class ShareServiceLocal implements ShareService {
     'ics' => 'text/calendar',
     'csv' => 'text/csv',
     'png' => 'image/png',
+    // A .datebook file is a zip; Gmail on iPhone refuses unknown types.
+    'datebook' => 'application/zip',
     _ => 'application/octet-stream',
   };
 }
