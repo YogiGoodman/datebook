@@ -124,5 +124,8 @@ Future<void> deleteAfterConfirming(
   final strings = AppLocalizations.of(context);
   final note = Note.of(context);
   final deleted = await delete();
-  note.show(deleted ? strings.cardDeleted : strings.deleteFailed);
+  note.show(
+    deleted ? strings.cardDeleted : strings.deleteFailed,
+    failed: !deleted,
+  );
 }

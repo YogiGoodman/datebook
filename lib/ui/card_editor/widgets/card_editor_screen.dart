@@ -84,7 +84,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     }
   }
 
-  void _say(String message) => Note.of(context).show(message);
+  void _say(String message) => Note.of(context).show(message, failed: true);
 
   Future<void> _pickDate(
     CardEditorState state, {

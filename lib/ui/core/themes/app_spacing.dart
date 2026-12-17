@@ -66,9 +66,15 @@ abstract final class AppSizes {
   static const double circleDot = 10;
   static const double hairline = 1;
 
-  /// A note's pill sits this far above the safe area, clear of the bottom
-  /// bar's buttons (D123).
+  /// Android's note sits this far above the safe area, clear of the bottom
+  /// bar's buttons; M3 snackbar sizes (D123).
   static const double noteBottom = 96;
+  static const double snackbarHeight = 48;
+  static const double snackbarMaxWidth = 600;
+
+  /// iOS's note capsule and its symbol, as the system's HUDs (D123).
+  static const double noteHeight = 44;
+  static const double noteSymbol = 20;
   static const double patternDot = 1.5;
   static const double patternGrid = 12;
   static const int maxDots = 7;
@@ -147,6 +153,9 @@ abstract final class AppRadii {
   static const card = Radius.circular(32);
   static const tile = Radius.circular(16);
   static const sheet = Radius.circular(24);
+
+  /// M3's extra-small corner, for the Android note (D123).
+  static const snackbar = Radius.circular(4);
 }
 
 /// The one soft card shadow (D12).

@@ -57,7 +57,8 @@ class _CircleSheetState extends ConsumerState<CircleSheet> {
       case Ok(:final value):
         Navigator.of(context).pop(value);
       case Err():
-        Note.of(context).show(AppLocalizations.of(context).saveFailed);
+        Note.of(context)
+            .show(AppLocalizations.of(context).saveFailed, failed: true);
     }
   }
 

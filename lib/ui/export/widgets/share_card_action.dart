@@ -31,5 +31,5 @@ Future<void> shareCardFrom(
     ),
     Err(:final error) => Err<void>(error),
   };
-  if (shared is Err) note.show(strings.exportFailed);
+  if (shared is Err) note.show(strings.exportFailed, failed: true);
 }

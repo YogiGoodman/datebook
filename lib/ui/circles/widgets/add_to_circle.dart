@@ -159,4 +159,4 @@ Future<void> addToCircle(
 }
 
 void _failed(BuildContext context, AppLocalizations strings) =>
-    Note.of(context).show(strings.saveFailed);
+    Note.of(context).show(strings.saveFailed, failed: true);

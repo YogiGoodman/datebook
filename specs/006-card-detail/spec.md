@@ -32,7 +32,7 @@ Opening a card shows everything about that date and that person: every date they
 - **FR-005**: The detail's title MUST show the whole name, with no line limit, wrapping only between words; a word wider than the line shrinks to 75% of its size at most and wraps inside itself only past that (D87).
 - **FR-006**: The detail MUST show Close at the top left and Edit at the top right, with Add to circle, Share and Delete in the actions row at the bottom (D94). On iOS Close is the ✕ symbol and Edit the word (D96); both sit on a container (D97).
 - **FR-007**: The detail's content MUST scroll under the status bar and Close and Edit, fading out at the top edge, as Wallet's passes (D99).
-- **FR-008**: A deleted card MUST be followed by a note, a small pill near the bottom (D123),, "Card deleted", with no Undo, wherever the delete started: the detail, the hold menu, the editor or a circle (D123; the owner's choice on 17 December 2026).
+- **FR-008**: A deleted card MUST be followed by a note (D123),, "Card deleted", with no Undo, wherever the delete started: the detail, the hold menu, the editor or a circle (D123; the owner's choice on 17 December 2026).
 
 ## Decided at the device check (15 December 2026)
 
