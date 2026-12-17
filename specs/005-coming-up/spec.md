@@ -13,7 +13,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 **Acceptance scenarios**
 
 1. **Given** cards for Mum (10 January) and Sam (3 January), and today is 1 January, **when** Coming up opens, **then** Sam's card is in front and Mum's is next.
-2. **Given** a card whose date is today, **when** Coming up opens, **then** it is in front, reads "Today" instead of a countdown, its face sits in a ring and the card has a soft glow behind the face; an "In memory" card gets the ring only (D127).
+2. **Given** a card whose date is today, **when** Coming up opens, **then** it is in front, reads "Today" instead of a countdown, its date tile turns to the ink, and a birthday or anniversary gets one loop of light round its edge, once per launch and never with Reduce Motion; "In memory" and Other keep only the tile (D127).
 3. **Given** the app is open across local midnight, **when** the day changes, **then** the countdowns and the front card update without a restart ([date and time guide](../../docs/guides/date-and-time.md#when-the-day-changes-while-the-app-is-open)).
 4. **Given** a shared anniversary, **when** its card shows, **then** it names "Sam & Leah" and reads "10 years".
 5. **Given** an "In memory" card, **when** it shows, **then** it has no number and no celebratory words (D70).
@@ -105,7 +105,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 - **FR-008**: Depth MUST use solid colours mixed towards the page colour, never transparency, and cards MUST use no `Opacity` widget, blur or clipping layer (D55, [performance budget](../../docs/reference/ux-decision-log.md#performance-and-battery-budget)).
 - **FR-009**: The riffle's gap between cards MUST shrink from 55ms when needed so the whole riffle takes at most 450ms (D65).
 - **FR-010**: With Increase Contrast, secondary text MUST be full ink and the closing card's button a solid primary button (D75).
-- **FR-011**: The day's mark MUST be only the ring and the glow, drawn from tokens, with no animation or extra text (D127).
+- **FR-011**: The day's mark MUST be the date tile in the ink and, for a birthday or anniversary in front, one loop of light drawn from tokens, played once per card per launch and never with Reduce Motion; nothing is added for a screen reader (D127).
 
 ## Success criteria
 

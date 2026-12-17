@@ -40,6 +40,11 @@ abstract final class AppMotion {
 
   /// How long a note's pill stays: Material's shortest snackbar (D123).
   static const noteShown = Duration(seconds: 4);
+
+  /// The light round the card on the day itself: once, after the card has
+  /// settled (D127).
+  static const todayLoop = Duration(milliseconds: 1200);
+  static const todayLoopDelay = Duration(milliseconds: 400);
   static const pressedScale = 0.98;
 
   /// How much the detail shrinks when dragged down its full height.
