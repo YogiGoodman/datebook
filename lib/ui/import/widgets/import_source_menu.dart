@@ -21,17 +21,17 @@ import 'package:material_ui/material_ui.dart';
 Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
   final strings = AppLocalizations.of(context);
   final sources = [
-    (
-      ImportSource.contacts,
-      strings.importFromContacts,
-      Icons.contacts_outlined,
-    ),
+    (ImportSource.file, strings.importFromFile, Icons.description_outlined),
     (
       ImportSource.calendar,
       strings.importFromCalendar,
       Icons.calendar_month_outlined,
     ),
-    (ImportSource.file, strings.importFromFile, Icons.description_outlined),
+    (
+      ImportSource.contacts,
+      strings.importFromContacts,
+      Icons.contacts_outlined,
+    ),
   ];
   final ImportSource? source;
   if (Theme.of(context).platform == TargetPlatform.iOS) {
