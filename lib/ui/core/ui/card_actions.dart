@@ -114,7 +114,7 @@ Future<bool> confirmDelete(BuildContext context, CardView card) {
   );
 }
 
-/// Confirms, then runs [delete], and says briefly how it went.
+/// Confirms, then runs [delete]; says so only if it failed (D123).
 Future<void> deleteAfterConfirming(
   BuildContext context,
   CardView card,
@@ -124,8 +124,5 @@ Future<void> deleteAfterConfirming(
   final strings = AppLocalizations.of(context);
   final note = Note.of(context);
   final deleted = await delete();
-  note.show(
-    deleted ? strings.cardDeleted : strings.deleteFailed,
-    failed: !deleted,
-  );
+  if (!deleted) note.show(strings.deleteFailed, failed: true);
 }

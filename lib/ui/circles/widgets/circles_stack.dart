@@ -63,10 +63,8 @@ class CirclesStack extends ConsumerWidget {
         final deleted = await ref
             .read(circlesViewModelProvider.notifier)
             .delete(circle.id);
-        note.show(
-          deleted is Err ? strings.deleteFailed : strings.circleDeleted,
-          failed: deleted is Err,
-        );
+        // The circle leaving is the feedback; only a failure is said (D123).
+        if (deleted is Err) note.show(strings.deleteFailed, failed: true);
     }
   }
 
