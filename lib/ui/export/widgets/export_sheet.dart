@@ -44,7 +44,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
         .read(exportViewModelProvider(widget.format).notifier)
         .export(origin: origin);
     if (result is Err) {
-      note.show(strings.exportFailed);
+      note.show(strings.exportFailed, failed: true);
     }
   }
 

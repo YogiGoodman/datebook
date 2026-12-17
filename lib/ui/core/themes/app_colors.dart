@@ -63,6 +63,10 @@ abstract final class AppDepth {
 
   /// How much of the page covers the stack while search is empty (spec 011).
   static const searchScrim = 0.7;
+
+  /// iOS's note: a frosted page-coloured capsule (D123).
+  static const noteFill = 0.72;
+  static const noteBlur = 20.0;
 }
 
 @immutable
