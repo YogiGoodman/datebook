@@ -1,3 +1,4 @@
+import 'package:datebook/data/database/app_database.steps.dart';
 import 'package:datebook/data/database/tables/circle_members_table.dart';
 import 'package:datebook/data/database/tables/circles_table.dart';
 import 'package:datebook/data/database/tables/occasion_people_table.dart';
@@ -30,11 +31,16 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    onUpgrade: stepByStep(
+      // A contact link for Call and Message (spec 012 FR-005).
+      from1To2: (m, schema) =>
+          m.addColumn(schema.people, schema.people.contactId),
+    ),
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }

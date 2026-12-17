@@ -29,8 +29,8 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Fifth pull request: Call and Message
 
-- [ ] T012 `people.contact_id`, schema version 2, its migration and test (FR-005, C3)
-- [ ] T013 `url_launcher` with its decision; Call and Message on the day (story 4)
+- [x] T012 `people.contact_id`, schema version 2, its migration and test (FR-005, C3)
+- [x] T013 `url_launcher` with its decision; Call and Message on the day (story 4)
 
 ## Polish
 

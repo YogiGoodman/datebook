@@ -1187,5 +1187,31 @@
   "calendarNone": "No calendars on this phone that Datebook can read.",
   "@calendarNone": {
     "description": "The calendar choice when the device has no calendars to offer."
+  },
+  "dayCall": "Call",
+  "@dayCall": {
+    "description": "Button on a card on its day that phones the person, using the number in Contacts."
+  },
+  "dayMessage": "Message",
+  "@dayMessage": {
+    "description": "Button on a card on its day that opens a new text message to the person."
+  },
+  "dayCallPerson": "Call {name}",
+  "@dayCallPerson": {
+    "description": "Choice, or screen-reader action, that phones one person on a shared card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMessagePerson": "Message {name}",
+  "@dayMessagePerson": {
+    "description": "Choice, or screen-reader action, that opens a text message to one person on a shared card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -96,6 +96,17 @@ void main() {
         expect(saved.single.people.single.name, 'Mother');
       });
 
+      test('FR-005 a person from Contacts keeps the contact link', () async {
+        await cards.importCards([
+          OccasionCard(
+            occasion: anOccasion(id: 'o-sam'),
+            people: [aPerson(id: 'p-sam').copyWith(contactId: 'c-42')],
+          ),
+        ]);
+        final saved = await cards.loadCards();
+        expect(saved.single.people.single.contactId, 'c-42');
+      });
+
       test('S2.1 a shared anniversary is one card, Sam first', () async {
         final sam = aPerson(name: 'Sam');
         final leah = aPerson(name: 'Leah');

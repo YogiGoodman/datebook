@@ -17,6 +17,9 @@ abstract class CircleMark with _$CircleMark {
   }) = _CircleMark;
 }
 
+/// A person on today's card and the number Contacts has for them.
+typedef DayPhone = ({String name, String number});
+
 /// One card's facts; `CardWords` puts them into words.
 @freezed
 abstract class CardView with _$CardView {

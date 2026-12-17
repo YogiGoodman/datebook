@@ -405,6 +405,15 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                       onAction: _onAction,
                       onCircle: (card) => unawaited(_openCircle(card)),
                       turningIn: _switch,
+                      phones: state.phones,
+                      onDayAction: (phone, {required message}) {
+                        final service = ref.read(phoneServiceProvider);
+                        unawaited(
+                          message
+                              ? service.message(phone.number)
+                              : service.call(phone.number),
+                        );
+                      },
                     ),
                   ),
                 ),

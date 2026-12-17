@@ -10,6 +10,7 @@ class People extends Table {
   TextColumn get notes => text().nullable()();
   BoolColumn get remindDayBefore =>
       boolean().withDefault(const Constant(false))();
+  TextColumn get contactId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

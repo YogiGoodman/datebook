@@ -168,6 +168,13 @@ Put a vCard from Contacts (share a contact as a card), a `.ics` export from Goog
 15. "Choose calendars" lists the phone's calendars with switches, all off, without Birthdays; **Show dates** is dimmed. Turn one on: "1 calendar chosen", and Show dates works. Tap it: the preview "From Calendar" replaces the list, with Mum's birthday and a "Diwali party" day, no year on either, and no meetings.
 16. Decline Calendar on a fresh install, then tap **Import from Calendar** again: "Calendar is off for Datebook" with **Open Settings**.
 
+**Call and Message.** With a contact imported from Contacts whose birthday is today, and with a mobile number:
+
+17. Coming up's card for them shows **Call** and **Message** under "Birthday", each a comfortable finger's height. Call opens Phone with their number; Message opens a new message to them.
+18. A shared anniversary today where both people have numbers: Call asks "Call Sam" or "Call Leah" (an action sheet on iPhone, a dialog on Android).
+19. An "In memory" card today, a person with no number, or Contacts turned off in Settings: no buttons, just the usual line.
+20. With VoiceOver or TalkBack on that card, the actions list "Call …" and "Message …".
+
 ## 8a. Export (spec 013)
 
 Have cards in a circle, one person with a photo, an "In memory" day, and Contacts, Calendar and Numbers or Sheets on the phone.

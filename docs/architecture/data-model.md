@@ -31,6 +31,7 @@ All ids are UUID version 4 strings, created on the device. Stable ids are what l
 | `photo_path` | text, nullable | File name inside the app's photos folder, never an absolute path |
 | `notes` | text, nullable | Up to 2,000 characters |
 | `remind_day_before` | boolean, default false | The optional day-before nudge ([D68](../reference/ux-decision-log.md#decision-log)) |
+| `contact_id` | text, nullable | The Contacts identifier a person was imported from, for Call and Message on the day; the number itself is never stored, and the id stays out of `.datebook` files (spec 012 FR-005). Added in schema version 2 |
 
 ### occasions
 
@@ -106,7 +107,7 @@ drift's [step-by-step migrations](https://drift.simonbinder.eu/migrations/step_b
 2. Run `dart run drift_dev make-migrations`. It writes a JSON snapshot to `drift_schemas/` and generates the step code and a test scaffold.
 3. Write the step and a test that opens a database at every earlier version, fills it with data, upgrades it and checks nothing was lost.
 
-Schema version 1 is the first release. No migration code exists until version 2.
+Schema version 1 is the first release. Version 2 adds `people.contact_id` (spec 012); its step adds the column, and the migration test checks a version 1 person keeps every field.
 
 ## The `.datebook` file
 

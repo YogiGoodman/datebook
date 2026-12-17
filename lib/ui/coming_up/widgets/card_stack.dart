@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
@@ -5,6 +7,7 @@ import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/closing_card.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
+import 'package:datebook/ui/core/ui/day_actions.dart';
 import 'package:datebook/ui/core/ui/deck/deck.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +23,8 @@ class CardStack extends StatefulWidget {
     this.onAction,
     this.onCircle,
     this.turningIn,
+    this.phones = const {},
+    this.onDayAction,
     super.key,
   });
 
@@ -40,6 +45,10 @@ class CardStack extends StatefulWidget {
   /// The deck coming back from All dates (D122).
   final Animation<double>? turningIn;
 
+  /// Today's numbers by occasion id, for Call and Message (spec 012 story 4).
+  final Map<String, List<DayPhone>> phones;
+  final void Function(DayPhone phone, {required bool message})? onDayAction;
+
   @override
   State<CardStack> createState() => CardStackState();
 }
@@ -53,9 +62,21 @@ class CardStackState extends State<CardStack> {
   /// A touch during the riffle puts the first card in front at once.
   void interrupt() => _deck.currentState?.interrupt();
 
+  Future<void> _day(CardView card, {required bool message}) async {
+    final phone = await chooseDayPhone(
+      context,
+      widget.phones[card.occasionId]!,
+      message: message,
+    );
+    if (phone != null) widget.onDayAction?.call(phone, message: message);
+  }
+
   @override
   Widget build(BuildContext context) {
     final onAction = widget.onAction;
+    final onDay = widget.onDayAction;
+    bool hasDay(CardView card) =>
+        onDay != null && (widget.phones[card.occasionId]?.isNotEmpty ?? false);
     return Deck<CardView>(
       key: _deck,
       items: widget.cards,
@@ -74,6 +95,12 @@ class CardStackState extends State<CardStack> {
         onCircle: widget.onCircle == null || card.circles.isEmpty
             ? null
             : () => widget.onCircle!(card),
+        onCall: hasDay(card)
+            ? () => unawaited(_day(card, message: false))
+            : null,
+        onMessage: hasDay(card)
+            ? () => unawaited(_day(card, message: true))
+            : null,
       ),
       sentence: (context, card) => CardWords.of(context).sentence(card),
       ending: ({onBackToToday}) {
@@ -99,6 +126,15 @@ class CardStackState extends State<CardStack> {
                 if (widget.onCircle case final onCircle?)
                   if (card.circles.isNotEmpty)
                     strings.openCircle: () => onCircle(card),
+                if (onDay != null)
+                  for (final phone
+                      in widget.phones[card.occasionId] ??
+                          const <DayPhone>[]) ...{
+                    strings.dayCallPerson(phone.name): () =>
+                        onDay(phone, message: false),
+                    strings.dayMessagePerson(phone.name): () =>
+                        onDay(phone, message: true),
+                  },
               };
             },
       menuBuilder: onAction == null
