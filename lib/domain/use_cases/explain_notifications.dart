@@ -26,29 +26,29 @@ final class ExplainNotifications {
 
   /// Turn on shows the system prompt and, if allowed, rebooks at once: iOS
   /// keeps nothing booked before permission. Either answer is final.
-  /// [dayBefore] turns the nudge on for everyone so far and for new cards.
+  /// [dayBefore] sets the nudge for everyone so far and for new cards.
   Future<void> answer({required bool turnOn, required bool dayBefore}) async {
     await _settings.writeFlag(SettingsFlag.notificationsExplained, value: true);
     await _settings.writeFlag(
       SettingsFlag.dayBeforeByDefault,
       value: dayBefore,
     );
-    if (dayBefore) await _remindEveryone();
+    await _remindEveryone(dayBefore: dayBefore);
     if (!turnOn) return;
     await _settings.writeFlag(SettingsFlag.notificationsAsked, value: true);
     if (await _notifications.requestPermission()) await _rebook();
   }
 
   /// "In memory" days start without the nudge (spec 007 story 2.3).
-  Future<void> _remindEveryone() async {
+  Future<void> _remindEveryone({required bool dayBefore}) async {
     final people = {
       for (final card in await _cards.loadCards())
         if (card.occasion.kind != OccasionKind.memorial)
           for (final person in card.people)
-            if (!person.remindDayBefore) person.id: person,
+            if (person.remindDayBefore != dayBefore) person.id: person,
     };
     for (final person in people.values) {
-      await _cards.savePerson(person.copyWith(remindDayBefore: true));
+      await _cards.savePerson(person.copyWith(remindDayBefore: dayBefore));
     }
   }
 }
