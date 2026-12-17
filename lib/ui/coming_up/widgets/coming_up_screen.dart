@@ -141,7 +141,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
       unawaited(addToCircle(context, ref, card.occasionId));
     }
     if (action == CardAction.share) {
-      unawaited(shareCardFrom(context, ref, card.occasionId));
+      unawaited(shareCardFrom(context, ref, card));
     }
     if (action != CardAction.delete) return;
     final viewModel = ref.read(comingUpViewModelProvider.notifier);

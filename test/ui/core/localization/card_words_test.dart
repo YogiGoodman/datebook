@@ -54,6 +54,23 @@ void main() {
     });
   });
 
+  group('shareLine', () {
+    test('D124 says the meaning and the date, never the countdown', () {
+      expect(words.shareLine(aCardView()), 'Turns 60 · 10 December');
+      expect(
+        words.shareLine(aCardView(kind: OccasionKind.memorial, count: null)),
+        'In memory · 10 December',
+      );
+    });
+
+    test('an Other date without a label shows the date alone', () {
+      expect(
+        words.shareLine(aCardView(kind: OccasionKind.other, count: null)),
+        '10 December',
+      );
+    });
+  });
+
   test('S1.6 Mum\'s birthday reads as the spec shows', () {
     final card = aCardView();
 

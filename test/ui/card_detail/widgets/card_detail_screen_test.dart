@@ -1,7 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
-import 'package:datebook/domain/contract/datebook_reader.dart';
-import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
@@ -540,26 +538,31 @@ void main() {
       expect(find.byType(CardEditorScreen), findsOneWidget);
     });
 
-    testWidgets('FR-002 Share hands this one card to the share sheet as a '
-        'Datebook file', (tester) async {
+    testWidgets('FR-002 Share hands a picture of this card to the share '
+        'sheet', (tester) async {
       final container = await pumpApp(tester);
       await openFront(tester);
+      final share = container.read(shareServiceProvider) as FakeShareService;
 
       await tester.tap(inDetail(find.byTooltip('Share')));
+      await tester.pump();
+      // Drawing and encoding the picture happen outside the test's clock.
+      await tester.runAsync(() async {
+        for (var i = 0; i < 100 && share.shared.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
       await tester.pumpAndSettle();
 
-      final share = container.read(shareServiceProvider) as FakeShareService;
       expect(share.shared, hasLength(1));
       final file = share.shared.single;
-      expect(file.name, endsWith('.datebook'));
+      expect(file.name, 'Mum.png');
       expect(file.origin, isNotNull);
-      final preview = readDatebook(
-        file.bytes,
-        today: const LocalDate(2027, 1, 1),
-      );
-      expect(preview.cards.map((card) => card.occasionId), ['mum']);
-      expect(preview.circles, isEmpty);
-      expect(preview.photos, isEmpty);
+      expect(file.bytes.take(8), [137, 80, 78, 71, 13, 10, 26, 10]);
+      // A PNG's header holds its width and height: 1080 by 1350, 4:5.
+      final header = ByteData.sublistView(Uint8List.fromList(file.bytes));
+      expect((header.getUint32(16), header.getUint32(20)), (1080, 1350));
+      expect(find.text("Couldn't make the file. Try again."), findsNothing);
     });
 
     testWidgets('S2.3 Delete, confirmed, leaves the detail; the person '

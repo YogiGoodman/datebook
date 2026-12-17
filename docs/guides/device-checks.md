@@ -189,7 +189,7 @@ Have cards in a circle, one person with a photo, an "In memory" day, and Contact
 7. Export **Calendar file (.ics)** and add it to Calendar: each date repeats every year as an all-day event, named "Mum's birthday", and a 29 February date shows on 28 February in common years.
 8. Export **Spreadsheet (CSV)** and open it in Numbers or Sheets: one row per date with name, kind, date, label and circles; accented names read correctly.
 9. With VoiceOver or TalkBack, the formats, the chips, each card's tick and the switch read their names and states.
-10. Hold a card and tap **Share**, then open a card and tap **Share** in its actions row: each time the share sheet offers a `.datebook` file with just that card. Send it to yourself, open it, and the import preview shows that one card, with no photo. On iPad the sheet points at the screen and doesn't crash.
+10. Hold a card and tap **Share**, then open a card and tap **Share** in its actions row: each time the share sheet offers a portrait picture named after the person (such as `Mum.png`): the card's colour edge to edge, the face or photo in faint rings, the name, a line such as "Turns 61 · 10 January" and a small "Datebook" at the foot, with no countdown. It is light even in dark mode. A remembrance day has one ring. Send it in Gmail, WhatsApp or Messages: it arrives as an image, uncropped. On iPad the sheet points at the screen and doesn't crash (D124).
 
 ## 9. Keyboard, large text and appearance (all screens)
 

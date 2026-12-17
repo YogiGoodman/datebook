@@ -50,7 +50,7 @@ class CardDetailScreen extends ConsumerWidget {
       return;
     }
     if (action == CardAction.share) {
-      unawaited(shareCardFrom(context, ref, occasionId));
+      unawaited(shareCardFrom(context, ref, state.card));
       return;
     }
     if (action != CardAction.delete) return;

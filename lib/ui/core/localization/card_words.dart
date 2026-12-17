@@ -91,6 +91,13 @@ final class CardWords {
     return meaning.isEmpty ? when : _strings.allDatesLine(meaning, when);
   }
 
+  /// "Turns 61 · 10 January", under the name in a shared picture (D124).
+  String shareLine(CardView card) {
+    final when = _monthDay.format(_utc(card.on));
+    final meaning = this.meaning(card);
+    return meaning.isEmpty ? when : _strings.allDatesLine(meaning, when);
+  }
+
   /// "January", a month's heading in All dates in the current year.
   String monthName(LocalDate first) => _monthName.format(_utc(first));
 
