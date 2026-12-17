@@ -2,7 +2,7 @@
 
 **Status:** Built (iPhone checked 15 December 2026; Android check left) · **Milestone:** M2 · **Depends on:** 002, 003
 
-One quiet note a week before each month that has dates in it, saying who and what, plus an optional nudge the day before for chosen people. A full year is booked ahead with the operating system, so nothing is missed even if the app isn't opened for months, and the app never runs in the background. Rules come from [D33](../../docs/reference/ux-decision-log.md#decision-log), [D67](../../docs/reference/ux-decision-log.md#decision-log), [D68](../../docs/reference/ux-decision-log.md#decision-log), the [v1 plan](../../docs/reference/v1-architecture-plan.md#monthly-reminders) and the [date and time guide](../../docs/guides/date-and-time.md#reminders-and-time-zones).
+One quiet note a week before each month that has dates in it, saying who and what, plus a nudge the day before, on for everyone unless the person turned it off when notifications were explained, and changeable on every card (C11, A34). A full year is booked ahead with the operating system, so nothing is missed even if the app isn't opened for months, and the app never runs in the background. Rules come from [D33](../../docs/reference/ux-decision-log.md#decision-log), [D67](../../docs/reference/ux-decision-log.md#decision-log), [D68](../../docs/reference/ux-decision-log.md#decision-log), the [v1 plan](../../docs/reference/v1-architecture-plan.md#monthly-reminders) and the [date and time guide](../../docs/guides/date-and-time.md#reminders-and-time-zones).
 
 Asking for notification permission belongs to the card editor (spec 007), and the digest switch and time to settings (spec 009). This spec books whatever the permission and settings allow.
 
@@ -47,7 +47,7 @@ Asking for notification permission belongs to the card editor (spec 007), and th
 
 1. **Given** 80 cards with nudges on, spread across every month, **when** reminders are planned, **then** exactly 64 are planned, all 12 digests among them, and the nudges kept are the earliest.
 
-### Story 5: A nudge the day before, for chosen people (P2)
+### Story 5: A nudge the day before (P2)
 
 **Acceptance scenarios**
 

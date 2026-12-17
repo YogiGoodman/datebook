@@ -217,3 +217,10 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Context.** Call and Message on the day (spec 012 story 4) open the system Phone and Messages apps with a number. Flutter has no API for opening `tel:` and `sms:` links.
 - **Decision.** [url_launcher](https://pub.dev/packages/url_launcher) (BSD-3, Flutter team), 6.3, wrapped by `PhoneService` in `lib/data/services/phone/`. The number is read from Contacts when today's cards are built, through `ContactsService.phoneOf`, and is never stored (FR-005, the owner's choice on 17 December 2026).
 - **Consequences.** No permission is needed. The person confirms the call or message in the system app. Android declares the `tel` and `sms` intents in `<queries>`. Tests use a fake.
+
+### A34. The day-before nudge is offered once and on by default (C11, constitution 1.2)
+
+- **Context.** C11 kept the day-before nudge off by default, so the only reminder most people got was the monthly digest a week before each month. A birthday on the 28th was flagged about five weeks ahead and never again. The v1 review on 17 December 2026 named this the biggest risk to the app being recommended, and the owner chose to make "never miss a birthday" true by default.
+- **Decision.** C11 now has the nudge offered once, in the sheet that explains notifications after the first card, as a switch that starts on. Keeping it on turns the nudge on for every card and for new cards; each card keeps its own switch. The digest stays at most one a month.
+- **Consequences.** Someone who keeps the default gets one note the day before each date, at the digest time, as well as the monthly digest. People who want only the digest turn it off in one tap, at the moment they decide about notifications. Specs 004 and 007 change in the pull request that builds it.
+- **Source.** The owner, 17 December 2026; [HIG Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications) (people should be able to choose which notifications they get, and choose it in context).
