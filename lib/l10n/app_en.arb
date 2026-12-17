@@ -684,9 +684,13 @@
   "@explainTitle": {
     "description": "Title of the one-time explanation before the system asks for notifications."
   },
-  "explainBody": "It lists that month's dates, so nothing catches you out. Datebook sends nothing else.",
+  "explainBody": "It lists that month's dates, so nothing catches you out.",
   "@explainBody": {
     "description": "Body of the one-time notifications explanation."
+  },
+  "explainDayBefore": "Also remind me the day before each date",
+  "@explainDayBefore": {
+    "description": "A switch in the notifications explanation, on to start with, that turns on the day-before nudge for every card (C11, A34)."
   },
   "explainTurnOn": "Turn on",
   "@explainTurnOn": {

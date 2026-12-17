@@ -1256,6 +1256,58 @@ void main() {
       expect(find.text('Turn on'), findsNothing);
     });
 
+    testWidgets('A34 the explanation offers the day-before nudge, on; kept '
+        'on, the first card and new ones have it', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+      await save(tester);
+
+      final offer = find.widgetWithText(
+        SwitchListTile,
+        'Also remind me the day before each date',
+      );
+      expect(tester.widget<SwitchListTile>(offer).value, isTrue);
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      final mum = library.people.values.firstWhere((p) => p.name == 'Mum');
+      expect(mum.remindDayBefore, isTrue);
+      await openNew(tester);
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.widgetWithText(SwitchListTile, 'Remind me the day before'),
+            )
+            .value,
+        isTrue,
+      );
+    });
+
+    testWidgets('A34 turned off in the explanation, new cards start without '
+        'the nudge', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Mum');
+      await save(tester);
+      await tester.tap(find.text('Also remind me the day before each date'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      final mum = library.people.values.firstWhere((p) => p.name == 'Mum');
+      expect(mum.remindDayBefore, isFalse);
+      await openNew(tester);
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.widgetWithText(SwitchListTile, 'Remind me the day before'),
+            )
+            .value,
+        isFalse,
+      );
+    });
+
     testWidgets('S4.3 after Not now it never shows again', (tester) async {
       await pumpApp(tester);
       await openNew(tester);

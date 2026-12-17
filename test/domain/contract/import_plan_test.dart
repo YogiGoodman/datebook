@@ -32,6 +32,24 @@ void main() {
     expect(plan.circles, isEmpty);
   });
 
+  test('A34 people from Contacts take the day-before default', () {
+    final preview = readVCard(fixture('google_contacts.vcf'), today: today);
+    List<bool> reminds({required bool byDefault}) => [
+      for (final card in planImport(
+        preview,
+        preview.cards,
+        peopleColors: const [],
+        existingCircles: const [],
+        newId: ids(),
+        remindByDefault: byDefault,
+      ).cards)
+        for (final person in card.people) person.remindDayBefore,
+    ];
+
+    expect(reminds(byDefault: true), everyElement(isTrue));
+    expect(reminds(byDefault: false), everyElement(isFalse));
+  });
+
   test('a .datebook keeps ids, colours and photos, and restores circles', () {
     final preview = readDatebook(
       fixtureBytes('version1.datebook'),
