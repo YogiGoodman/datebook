@@ -1,4 +1,5 @@
 import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/contract/duplicates.dart';
 import 'package:datebook/domain/contract/import_plan.dart';
 import 'package:datebook/domain/contract/import_preview.dart';
@@ -116,6 +117,9 @@ class ImportViewModel extends AsyncNotifier<ImportState> {
       existingCircles: await ref.read(circlesProvider.future),
       newId: newId,
       photoNames: photoNames,
+      remindByDefault: await ref
+          .read(settingsRepositoryProvider)
+          .readFlag(SettingsFlag.dayBeforeByDefault),
     );
     final saved = await ref
         .read(cardRepositoryProvider)

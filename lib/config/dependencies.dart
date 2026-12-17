@@ -138,6 +138,7 @@ final rebookRemindersProvider = Provider<RebookReminders>((ref) {
 final explainNotificationsProvider = Provider<ExplainNotifications>(
   (ref) => ExplainNotifications(
     settings: ref.watch(settingsRepositoryProvider),
+    cards: ref.watch(cardRepositoryProvider),
     notifications: ref.watch(notificationServiceProvider),
     rebook: () => ref.read(rebookRemindersProvider)(),
   ),

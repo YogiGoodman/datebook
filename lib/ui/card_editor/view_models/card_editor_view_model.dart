@@ -1,5 +1,6 @@
 import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/card/card_repository.dart';
+import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
@@ -103,6 +104,9 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     final circles = await ref.read(circlesProvider.future);
     final circlesByPerson = await ref.read(circlesByPersonProvider.future);
     final photosDirectory = await ref.read(photoRepositoryProvider).directory();
+    final dayBefore = await ref
+        .read(settingsRepositoryProvider)
+        .readFlag(SettingsFlag.dayBeforeByDefault);
     final people = {
       for (final card in cards)
         for (final person in card.people) person.id: person,
@@ -121,6 +125,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
             people: [_newPerson(target.name?.trim() ?? '')],
             kind: OccasionKind.birthday,
             color: _newColor(people),
+            remindDayBefore: dayBefore,
             circleIds: {?target.circleId},
           )
         : CardDraft(
