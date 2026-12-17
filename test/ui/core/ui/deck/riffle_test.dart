@@ -69,22 +69,4 @@ void main() {
       expect(riffleIndices(0), isEmpty);
     });
   });
-
-  group('riffleOntoIndices', () {
-    test('flips back through the cards after the target, onto it', () {
-      expect(riffleOntoIndices(0, last: 19), [7, 6, 5, 4, 3, 2, 1, 0]);
-    });
-
-    test('near the end, flips forward through the cards before it', () {
-      expect(riffleOntoIndices(18, last: 19), [11, 12, 13, 14, 15, 16, 17, 18]);
-    });
-
-    test('a short deck flips from the front and ends on the target', () {
-      expect(riffleOntoIndices(2, last: 3), [0, 1, 2]);
-    });
-
-    test('one card flips nothing', () {
-      expect(riffleOntoIndices(0, last: 0), isEmpty);
-    });
-  });
 }

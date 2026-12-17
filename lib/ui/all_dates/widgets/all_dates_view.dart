@@ -6,25 +6,32 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/date_stack.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/stack_entering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Every coming date by month, shown in place of Coming up's cards when
 /// the bar's toggle is on (spec 016, D115, D121).
 class AllDatesView extends ConsumerWidget {
-  const AllDatesView({super.key});
+  const AllDatesView({this.entering, super.key});
+
+  /// Drives each month's cards sliding down from under its name (D122).
+  final Animation<double>? entering;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      AllDatesList(sections: ref.watch(allDatesViewModelProvider) ?? const []);
+  Widget build(BuildContext context, WidgetRef ref) => AllDatesList(
+    sections: ref.watch(allDatesViewModelProvider) ?? const [],
+    entering: entering,
+  );
 }
 
 /// Each month's name and count over its cards as a stack: every card shows
 /// its face, name and countdown, and the open one shows whole with its date.
 class AllDatesList extends StatefulWidget {
-  const AllDatesList({required this.sections, super.key});
+  const AllDatesList({required this.sections, this.entering, super.key});
 
   final List<MonthSection> sections;
+  final Animation<double>? entering;
 
   @override
   State<AllDatesList> createState() => _AllDatesListState();
@@ -32,7 +39,7 @@ class AllDatesList extends StatefulWidget {
 
 class _AllDatesListState extends State<AllDatesList> {
   /// Each month's open card, by the month's first day; a month not here
-  /// opens its soonest.
+  /// opens its last.
   final _open = <LocalDate, String>{};
 
   @override
@@ -86,12 +93,21 @@ class _AllDatesListState extends State<AllDatesList> {
                   ],
                 ),
               ),
-              DateStack(
-                cards: cards,
-                open: cards.any((c) => c.occasionId == _open[month])
-                    ? _open[month]!
-                    : DateStack.firstOpen(cards),
-                onTap: (card) => setState(() => _open[month] = card.occasionId),
+              // Clipped, so entering cards come out from under the name.
+              ClipRect(
+                child: DateStack(
+                  cards: cards,
+                  open: cards.any((c) => c.occasionId == _open[month])
+                      ? _open[month]!
+                      : DateStack.firstOpen(cards),
+                  onTap: (card) =>
+                      setState(() => _open[month] = card.occasionId),
+                  wrap: (card, child) => StackEntering(
+                    animation: widget.entering,
+                    index: cards.indexOf(card),
+                    child: child,
+                  ),
+                ),
               ),
             ],
           ),

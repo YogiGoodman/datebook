@@ -1,6 +1,7 @@
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
 import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
+import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:flutter/widgets.dart';
@@ -247,7 +248,19 @@ void main() {
         expect(find.text('8 of 10'), findsOneWidget);
       }
 
-      testWidgets('D122 Cards riffles back onto the card that was open', (
+      double stackScale(WidgetTester tester) => tester
+          .widget<ScaleTransition>(
+            find
+                .ancestor(
+                  of: find.byType(CardStack),
+                  matching: find.byType(ScaleTransition),
+                )
+                .first,
+          )
+          .scale
+          .value;
+
+      testWidgets('D122 Cards brings the stack back rising, at its card', (
         tester,
       ) async {
         await pumpHome(tester, tenCards(), platform: platform);
@@ -255,17 +268,28 @@ void main() {
         await _open(tester);
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 1));
-        final overlay = tester.widget<RiffleOverlay>(
-          find.byType(RiffleOverlay),
-        );
-        expect(overlay.cards, hasLength(8));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 50));
         expect(find.byType(RiffleOverlay), findsNothing);
+        expect(stackScale(tester), lessThan(1));
+        expect(find.text('8 of 10'), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(stackScale(tester), 1);
         expect(find.text('8 of 10'), findsOneWidget);
       });
 
-      testWidgets('D122 with Reduce Motion, Cards goes straight back', (
+      testWidgets('D122 All dates slides each month down from its name', (
+        tester,
+      ) async {
+        await pumpHome(tester, tenCards(), platform: platform);
+        await tester.tap(find.byTooltip('All dates'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        final moving = tester.getTopLeft(inView('Ann')).dy;
+        await tester.pumpAndSettle();
+        expect(moving, lessThan(tester.getTopLeft(inView('Ann')).dy));
+      });
+
+      testWidgets('D122 with Reduce Motion, the switch only fades', (
         tester,
       ) async {
         await pumpHome(tester, tenCards(), platform: platform);
@@ -273,11 +297,16 @@ void main() {
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         await atPriya(tester);
-        await _open(tester);
+        await tester.tap(find.byTooltip('All dates'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        final top = tester.getTopLeft(inView('Ann')).dy;
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(inView('Ann')).dy, top);
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 1));
-        expect(find.byType(RiffleOverlay), findsNothing);
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(stackScale(tester), 1);
         await tester.pumpAndSettle();
         expect(find.text('8 of 10'), findsOneWidget);
       });

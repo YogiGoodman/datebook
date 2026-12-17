@@ -21,12 +21,12 @@ void addFamily() {
     ..circleMembers['family'] = ['Ann', 'Ben'];
 }
 
+/// The opacity [child] is shown at, through every fade above it.
 double opacityOf(WidgetTester tester, Finder child) => tester
-    .widget<FadeTransition>(
-      find.ancestor(of: child, matching: find.byType(FadeTransition)).first,
+    .widgetList<FadeTransition>(
+      find.ancestor(of: child, matching: find.byType(FadeTransition)),
     )
-    .opacity
-    .value;
+    .fold(1, (opacity, fade) => opacity * fade.opacity.value);
 
 void main() {
   setUp(() {

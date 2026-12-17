@@ -44,7 +44,7 @@ class ComingUpScreen extends ConsumerStatefulWidget {
 }
 
 class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _stack = GlobalKey<CardStackState>();
   PageController? _controller;
   var _index = 0;
@@ -76,6 +76,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     WidgetsBinding.instance.removeObserver(this);
     _controller?.dispose();
     _circlesController?.dispose();
+    _switch.dispose();
     super.dispose();
   }
 
@@ -165,6 +166,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   void _pick(CardView card, ComingUpState state) {
     _closeSearch();
     setState(() => _allDates = false);
+    _switch.value = 1;
     _moveTo(
       state.cards.indexWhere((c) => c.occasionId == card.occasionId),
       state,
@@ -175,13 +177,22 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   /// for when it comes back (D121).
   var _allDates = false;
 
+  /// Plays each switch: All dates' cards slide down from under each month's
+  /// name; the stack comes back with its front card rising a little (D122).
+  late final _switch = AnimationController(vsync: this, value: 1);
+
+  late final _switchFade = CurvedAnimation(
+    parent: _switch,
+    curve: const Interval(0, AppMotion.switchFadePart, curve: AppMotion.enter),
+  );
+
   void _toggleAllDates() {
     setState(() => _allDates = !_allDates);
-    if (_allDates) return;
-    // Back to the cards like a book falling open at the page (D122).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _stack.currentState?.riffleOnto(_index);
-    });
+    _switch
+      ..duration = MediaQuery.disableAnimationsOf(context)
+          ? AppMotion.circleFade
+          : AppMotion.expandDuration
+      ..forward(from: 0);
   }
 
   void _setCircleIndex(int index, List<CircleView> circles) {
@@ -367,23 +378,41 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
               excluding: _allDates,
               child: TickerMode(
                 enabled: !_allDates,
-                child: PullToSearch(
-                  onPull: _openSearch,
-                  child: CardStack(
-                    key: _stack,
-                    cards: cards,
-                    controller: _controller!,
-                    onIndexChanged: (index) => _setIndex(index, state),
-                    onOpen: (card) =>
-                        unawaited(context.push(Routes.card(card.occasionId))),
-                    onAction: _onAction,
-                    onCircle: (card) => unawaited(_openCircle(card)),
+                child: FadeTransition(
+                  opacity: _switchFade,
+                  child: ScaleTransition(
+                    scale: MediaQuery.disableAnimationsOf(context)
+                        ? kAlwaysCompleteAnimation
+                        : Tween(begin: AppMotion.switchScale, end: 1.0).animate(
+                            CurvedAnimation(
+                              parent: _switch,
+                              curve: AppMotion.expandCurve,
+                            ),
+                          ),
+                    child: PullToSearch(
+                      onPull: _openSearch,
+                      child: CardStack(
+                        key: _stack,
+                        cards: cards,
+                        controller: _controller!,
+                        onIndexChanged: (index) => _setIndex(index, state),
+                        onOpen: (card) => unawaited(
+                          context.push(Routes.card(card.occasionId)),
+                        ),
+                        onAction: _onAction,
+                        onCircle: (card) => unawaited(_openCircle(card)),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          if (_allDates) const AllDatesView(),
+          if (_allDates)
+            FadeTransition(
+              opacity: _switchFade,
+              child: AllDatesView(entering: _switch),
+            ),
         ],
       ),
     };
