@@ -6,7 +6,6 @@ import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/circles/view_models/circle_view_model.dart';
 import 'package:datebook/ui/circles/widgets/add_to_circle.dart';
-import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
@@ -14,18 +13,17 @@ import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
-import 'package:datebook/ui/core/ui/card_size.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
-import 'package:datebook/ui/core/ui/date_card.dart';
+import 'package:datebook/ui/core/ui/date_stack.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Inside a circle: the lid, and its people as one overlapping stack of
-/// upright cards, 76pt of each showing (story 2, D39 to D44).
+/// Inside a circle: the lid, and its people as a date stack (story 2, D39,
+/// D42 to D44, D120).
 class CircleScreen extends ConsumerWidget {
   const CircleScreen({required this.circleId, super.key});
 
@@ -216,55 +214,52 @@ class Lid extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: onBack,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.lidHeight),
-          child: CardSurface(
-            fill: fill,
-            ink: ink,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.m),
-              child: Row(
-                spacing: AppSpacing.m,
-                children: [
-                  BarSymbolButton(
-                    label: strings.backButton,
-                    ios: CupertinoIcons.chevron_back,
-                    android: Icons.arrow_back,
-                    onPressed: onBack,
-                    color: ink,
-                    fill: buttonFill,
-                  ),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            circle.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.of(context).sheetTitle
-                                .copyWith(color: ink),
-                          ),
-                          Text(
-                            strings.circleCount(circle.count),
-                            style: AppText.of(context).cardDetail
-                                .copyWith(color: ink),
-                          ),
-                        ],
-                      ),
+        child: CardSurface(
+          fill: fill,
+          ink: ink,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            child: Row(
+              spacing: AppSpacing.m,
+              children: [
+                BarSymbolButton(
+                  label: strings.backButton,
+                  ios: CupertinoIcons.chevron_back,
+                  android: Icons.arrow_back,
+                  onPressed: onBack,
+                  color: ink,
+                  fill: buttonFill,
+                ),
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          circle.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.of(context).sheetTitle
+                              .copyWith(color: ink),
+                        ),
+                        Text(
+                          strings.circleCount(circle.count),
+                          style: AppText.of(context).cardDetail
+                              .copyWith(color: ink),
+                        ),
+                      ],
                     ),
                   ),
-                  BarEditButton(
-                    label: strings.cardActionEdit,
-                    icon: CardAction.edit.icon,
-                    onPressed: onEdit,
-                    color: ink,
-                    fill: buttonFill,
-                  ),
-                ],
-              ),
+                ),
+                BarEditButton(
+                  label: strings.cardActionEdit,
+                  icon: CardAction.edit.icon,
+                  onPressed: onEdit,
+                  color: ink,
+                  fill: buttonFill,
+                ),
+              ],
             ),
           ),
         ),
@@ -273,10 +268,11 @@ class Lid extends StatelessWidget {
   }
 }
 
-/// The people, one overlapping stack: each card shows its top 76pt and the
-/// last shows whole; it scrolls when taller than the screen (D40, D41).
-/// They come out from under the lid 30ms apart, the first five only (D43).
-class _Pile extends StatelessWidget {
+/// The people as a stack of date cards, soonest first, as in All dates: one
+/// shows whole and a tap opens another in place; a tap on the open one opens
+/// the card (D40, owner's fourth review). They come out from under the lid
+/// 30ms apart, the first five only (D43).
+class _Pile extends StatefulWidget {
   const _Pile({
     required this.cards,
     required this.onOpen,
@@ -288,78 +284,50 @@ class _Pile extends StatelessWidget {
   final void Function(CardView card, CardAction action) onAction;
 
   @override
+  State<_Pile> createState() => _PileState();
+}
+
+class _PileState extends State<_Pile> {
+  String? _open;
+
+  @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final words = CardWords.of(context);
+    final cards = widget.cards;
+    if (cards.isEmpty) return const SizedBox.expand();
     final route = ModalRoute.of(context)?.animation;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final rect = cardRect(
-          Size(box.maxWidth, box.maxHeight + AppSizes.pileEdge),
-          behindCount: 0,
-        );
-        final width = rect.width;
-        final height = math.min(rect.height, box.maxHeight);
-        final total = AppSizes.pileEdge * (cards.length - 1) + height;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.m),
-          child: Center(
-            child: SizedBox(
-              width: width,
-              height: total,
-              child: Stack(
-                children: [
-                  for (final (index, card) in cards.indexed)
-                    Positioned(
-                      top: AppSizes.pileEdge * index,
-                      left: 0,
-                      right: 0,
-                      height: height,
-                      child: _Entering(
-                        animation: route,
-                        index: index,
-                        reduceMotion: reduceMotion,
-                        child: Semantics(
-                          container: true,
-                          label: words.sentence(card),
-                          onTap: () => onOpen(card.occasionId),
-                          onTapHint: strings.cardActionOpen,
-                          customSemanticsActions: {
-                            for (final action in CardAction.values)
-                              if (action.enabled)
-                                CustomSemanticsAction(
-                                  label: action.label(strings),
-                                ): () =>
-                                    onAction(card, action),
-                          },
-                          child: CardActionsMenu(
-                            onSelected: (action) => onAction(card, action),
-                            builder: (context, {required lifted}) =>
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  excludeFromSemantics: true,
-                                  onTap: () => onOpen(card.occasionId),
-                                  child: CardHero(
-                                    occasionId: card.occasionId,
-                                    child: DateCard(
-                                      card: card,
-                                      inPile: true,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                    ),
-                                  ),
-                                ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.m,
+        0,
+        AppSpacing.m,
+        AppSpacing.l + MediaQuery.paddingOf(context).bottom,
+      ),
+      child: DateStack(
+        cards: cards,
+        open: cards.any((c) => c.occasionId == _open)
+            ? _open!
+            : DateStack.firstOpen(cards),
+        onTap: (card) => setState(() => _open = card.occasionId),
+        onTapOpen: (card) => widget.onOpen(card.occasionId),
+        actions: (card) => {
+          for (final action in CardAction.values)
+            if (action.enabled)
+              CustomSemanticsAction(label: action.label(strings)): () =>
+                  widget.onAction(card, action),
+        },
+        wrap: (card, child) => _Entering(
+          animation: route,
+          index: cards.indexOf(card),
+          reduceMotion: reduceMotion,
+          child: CardActionsMenu(
+            onSelected: (action) => widget.onAction(card, action),
+            builder: (context, {required lifted}) =>
+                CardHero(occasionId: card.occasionId, child: child),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -396,7 +364,7 @@ class _Entering extends StatelessWidget {
       builder: (context, child) => Transform.translate(
         offset: Offset(
           0,
-          -(AppSizes.pileEdge * index + AppSizes.pileEdge) * (1 - curved.value),
+          -AppSizes.stackPeek * (index + 1) * (1 - curved.value),
         ),
         child: child,
       ),

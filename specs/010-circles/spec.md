@@ -19,8 +19,8 @@ Optional groups of people (Family, School, Work), shown as a second stack beside
 
 **Acceptance scenarios**
 
-1. **Given** a circle card, **when** tapped, **then** it shrinks into a lid and its people slide out beneath it as one overlapping stack of upright cards, 76pt of each visible (D39 to D41, D43).
-2. **Given** the people stack, **when** a card is tapped, **then** it pulls out full size as the opened card (spec 006); its Close or swiping it down puts it back (D40; the owner chose the opened card on 16 December 2026, so a tap on its face, which holds Call and Message, does not). The opened card covers the screen as everywhere else, so no pile shows to tap; the owner chose Close and swipe down only on 16 December 2026.
+1. **Given** a circle card, **when** tapped, **then** it shrinks into a lid and its people slide out beneath it as a stack of date cards, soonest first, as in All dates: one card shows whole with its date tile and the others their face, name, "Birthday · 9 Jun" and countdown (D39, D40, D43, D120).
+2. **Given** the people stack, **when** a folded card is tapped, **then** it opens in place and the open one folds, as in All dates (D119, D120); **when** the open card is tapped, **then** it pulls out full size as the opened card (spec 006); its Close or swiping it down puts it back (D40; the owner chose the opened card on 16 December 2026, so a tap on its face, which holds Call and Message, does not). The opened card covers the screen as everywhere else, so no pile shows to tap; the owner chose Close and swipe down only on 16 December 2026.
 3. **Given** inside a circle, **when** the person taps the lid, its Back button, swipes from the left edge (iOS) or uses Android back, **then** the people gather back into the circle card (D42).
 4. **Given** any open, close or pull-out, **when** interrupted, **then** it reverses from where it is (D44).
 
@@ -70,3 +70,8 @@ The owner asked for these on the evening of 16 December 2026.
 - **The lid is Back, the name and Edit (D118).** Inside a circle the lid shows Back, the circle's name with "Circle · N people", and **Edit**, the word as on the opened card (D96), which opens Edit circle. The folder of faces and + go: + read as "add" but opened the circle's editor, and the faces repeated the pile just below. Amends story 3.1 and D101.
 - **Add to circle stays open (D117).** Each tap ticks or unticks a circle at once and the list stays up for the next, until Done, as the editor's Circles menu does. New circle still closes it and asks for a name. Amends D112.
 
+## Decided at the owner's fourth review of 17 December 2026
+
+- **The people are a stack like All dates (D120).** Each card showed only a 76pt strip over the next, and the last was the whole opened card with its large face, which was hard to read. The circle now uses All dates' stack: compact cards with a readable line, one open, the next card tucked over its edge with no gap. A tap on a folded card opens it in place; a tap on the open card opens the opened card. The hold menu stays. Amends stories 2.1 and 2.2, D40 and D41.
+- **The lid fits its content (D120).** Its 96pt height was kept for the folder of faces, which D118 removed, so it held empty space. It is now as tall as Back, the name and the count with the usual margin.
+- **The stack opens its soonest card.** In circles and All dates a stack opens its soonest card first, as Coming up leads with the next date. The owner chose this over the last card on 17 December 2026.

@@ -27,7 +27,7 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 
 - **Opening.** The circle card flies into a lid at the top as a `Hero` with `transitionOnUserGestures` (D39). The people's cards slide out beneath it with 30ms of stagger for the first five (D43).
 - **The lid** shows the circle's name and count. It has Back on the leading side and Edit on the trailing side, as the bar buttons are drawn (D97, D118).
-- **The people** are one overlapping vertical stack of upright person cards, 76pt of each visible (D41). It scrolls when it is taller than the screen.
+- **The people** are a `DateStack` (`lib/ui/core/ui/date_stack.dart`, shared with All dates), soonest first, one card open (D120). It scrolls when it is taller than the screen.
 - **Back.** Back, a tap on the lid, the iOS edge swipe and Android's predictive back all pop the route (D42). A route's animation reverses from wherever it is, so an interrupted open or close turns round without waiting (D44).
 - **Reduce Motion** turns the open and the close into a 150ms cross-fade (D43).
 
@@ -62,7 +62,7 @@ Create is dimmed until there is a name (story 1.3). Created, the sheet closes an
 | `lib/ui/core/ui/card_actions.dart` | ui | Add to circle enabled, with its submenu |
 | `lib/data/repositories/circle/` | repositories | `updateCircle`, for the edit form |
 | `lib/routing/routes.dart`, `router.dart` | routing | `/circles/:circleId`, `/circles/new` and `/circles/:circleId/edit` as sheets |
-| `lib/ui/core/themes/app_spacing.dart`, `app_motion.dart` | ui | The 76pt edge (D41), the 30ms stagger and its five-card cap, the 150ms cross-fade (D43) |
+| `lib/ui/core/themes/app_spacing.dart`, `app_motion.dart` | ui | The stack's peek (D120), the 30ms stagger and its five-card cap, the 150ms cross-fade (D43) |
 | `lib/l10n/app_en.arb` | ui | The screens' strings, "Circle · N people" as a plural |
 | `test/ui/circles/...`, `test/ui/core/ui/circle_card_test.dart`, `test/data/repositories/circle/circle_repository_test.dart` | test | Stories 1 to 4, FR-001 to FR-003, `updateCircle` |
 
@@ -86,7 +86,7 @@ The data layer is already built (spec 003): `CircleRepository` has `watchCircles
 | Story 1.1 | `test/ui/circles/widgets/circles_stack_test.dart` | `'S1.1 no circles cross-fades to the intro card'`, `'D49 the intro is the only mention until a circle exists'` |
 | Story 1.2 | `test/ui/circles/widgets/circle_sheet_test.dart` | `'S1.2 Family, three ticks and Create in four taps'` |
 | Story 1.3 | same | `'S1.3 Create is dimmed without a name'`; also `'a new circle takes the colour fewest circles have'`, `'the people grid fits names at 200% text'` |
-| Story 2.1 | `test/ui/circles/widgets/circle_screen_test.dart` | `'S2.1 the lid and the people, 76pt of each'` |
+| Story 2.1 | `test/ui/circles/widgets/circle_screen_test.dart` | `'S2.1 the lid and the people as a stack, soonest open'` |
 | Story 2.2 | same | `'S2.2 a card pulls out as the opened card and goes back'` |
 | Story 2.3 | same | `'S2.3 Back and a tap on the lid gather them'`, `'S2.3 the iOS edge swipe gathers them'`, `'S2.3 a short iOS edge swipe stays'`, `"S2.3 Android's predictive back gathers them"`, `'S2.3 Android back gathers them'` |
 | Story 2.4 | same | `'S2.4 an interrupted open reverses from where it is'` |

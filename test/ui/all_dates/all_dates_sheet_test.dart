@@ -28,7 +28,7 @@ void main() {
         expect(find.text('1 date'), findsWidgets);
       });
 
-      testWidgets('S1.3 a month stacks its cards; the last shows its date', (
+      testWidgets('S1.3 a month stacks its cards; the soonest shows its date', (
         tester,
       ) async {
         final library = FakeLibrary();
@@ -38,12 +38,12 @@ void main() {
         await _open(tester);
         expect(find.text('2 dates'), findsOneWidget);
         expect(find.text('Ann'), findsOneWidget);
-        expect(find.text('Birthday · Jan 5'), findsOneWidget);
+        expect(find.text('Birthday · Jan 9'), findsOneWidget);
         expect(find.text('In 4 days'), findsOneWidget);
-        // Ben is last, so his card is whole: the tile, the kind, the weekday.
-        expect(find.text('Birthday · Jan 9'), findsNothing);
+        // Ann is soonest, so her card is whole: the tile, the kind, the weekday.
+        expect(find.text('Birthday · Jan 5'), findsNothing);
         expect(find.text('JAN'), findsWidgets);
-        expect(find.text('Saturday'), findsWidgets);
+        expect(find.text('Tuesday'), findsWidgets);
         expect(
           tester.getTopLeft(find.text('Ben')).dy,
           greaterThan(tester.getTopLeft(find.text('Ann')).dy),
@@ -103,14 +103,14 @@ void main() {
         addCard(library, 'Ben', month: 1, day: 9);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        final row = labelled('Ann, Birthday, ');
+        final row = labelled('Ben, Birthday, ');
         expect(row, findsOneWidget);
         expect(
           tester.getSemantics(row),
           isSemantics(isButton: true, hasTapAction: true, isExpanded: false),
         );
         expect(
-          tester.getSemantics(labelled('Ben, Birthday, ')),
+          tester.getSemantics(labelled('Ann, Birthday, ')),
           isSemantics(isButton: false, hasTapAction: false, isExpanded: true),
         );
         expect(
@@ -129,33 +129,37 @@ void main() {
         addCard(library, 'Cal', month: 1, day: 12);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        final annTop = tester.getTopLeft(find.text('Ann')).dy;
+        final benTop = tester.getTopLeft(find.text('Ben')).dy;
         final calTop = tester.getTopLeft(find.text('Cal')).dy;
-        // Cal, the last, is open; Ann and Ben show their lines.
-        expect(find.text('Birthday · Jan 12'), findsNothing);
-        expect(find.text('Birthday · Jan 5'), findsOneWidget);
-
-        await tester.tap(find.text('Ann'));
-        await tester.pumpAndSettle();
-        // Ann opens where she was and Cal folds, so only one card is whole.
-        expect(find.byType(CardDetailScreen), findsNothing);
+        // Ann, the soonest, is open; Ben and Cal show their lines.
         expect(find.text('Birthday · Jan 5'), findsNothing);
-        expect(find.text('Tuesday'), findsOneWidget);
         expect(find.text('Birthday · Jan 12'), findsOneWidget);
-        expect(find.text('Saturday'), findsNothing);
-        expect(tester.getTopLeft(find.text('Ann')).dy, closeTo(annTop, 8));
-        expect(tester.getTopLeft(find.text('Cal')).dy, greaterThan(calTop));
-
-        // Tapping the open card leaves it open.
-        await tester.tap(find.text('Ann'));
-        await tester.pumpAndSettle();
-        expect(find.text('Tuesday'), findsOneWidget);
 
         await tester.tap(find.text('Ben'));
         await tester.pumpAndSettle();
-        expect(find.text('Birthday · Jan 5'), findsOneWidget);
+        // Ben opens and Ann folds, so only one card is whole.
+        expect(find.byType(CardDetailScreen), findsNothing);
         expect(find.text('Birthday · Jan 9'), findsNothing);
-        expect(find.text('Birthday · Jan 12'), findsOneWidget);
+        expect(find.text('Saturday'), findsOneWidget);
+        expect(find.text('Birthday · Jan 5'), findsOneWidget);
+        expect(find.text('Tuesday'), findsNothing);
+        // Ann folding lifts Ben, and Ben's whole card pushes Cal down.
+        final ben = tester.getTopLeft(find.text('Ben')).dy;
+        expect(ben, lessThan(benTop));
+        expect(
+          tester.getTopLeft(find.text('Cal')).dy - ben,
+          greaterThan(calTop - benTop),
+        );
+
+        // Tapping the open card leaves it open.
+        await tester.tap(find.text('Ben'));
+        await tester.pumpAndSettle();
+        expect(find.text('Saturday'), findsOneWidget);
+
+        await tester.tap(find.text('Cal'));
+        await tester.pumpAndSettle();
+        expect(find.text('Birthday · Jan 9'), findsOneWidget);
+        expect(find.text('Birthday · Jan 12'), findsNothing);
       });
 
       testWidgets('D119 the open card meets the next with no gap', (
@@ -166,8 +170,6 @@ void main() {
         addCard(library, 'Ben', month: 1, day: 9);
         await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        await tester.tap(find.text('Ann'));
-        await tester.pumpAndSettle();
         // Ben's card meets Ann's with no gap, and leaves her date tile whole.
         final tileBottom = tester.getBottomLeft(find.text('5')).dy;
         final benCardTop =
