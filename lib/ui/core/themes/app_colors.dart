@@ -164,8 +164,57 @@ abstract final class CardPalette {
     inkDark: Color(0xFFF9E0E8),
   );
 
-  /// Also the tie-break order for a new card's colour.
-  static const values = [peach, butter, sage, mint, sky, lilac, rose];
+  static const coral = CardSwatch(
+    name: 'coral',
+    light: Color(0xFFFFC8BB),
+    inkLight: Color(0xFF501B14),
+    dark: Color(0xFF802920),
+    inkDark: Color(0xFFFFE4DE),
+  );
+  static const sand = CardSwatch(
+    name: 'sand',
+    light: Color(0xFFECDCCA),
+    inkLight: Color(0xFF3A2911),
+    dark: Color(0xFF534432),
+    inkDark: Color(0xFFF5E9DC),
+  );
+  static const lagoon = CardSwatch(
+    name: 'lagoon',
+    light: Color(0xFFB8E2EE),
+    inkLight: Color(0xFF003342),
+    dark: Color(0xFF074E5B),
+    inkDark: Color(0xFFD9EFF5),
+  );
+  static const periwinkle = CardSwatch(
+    name: 'periwinkle',
+    light: Color(0xFFD5D4F5),
+    inkLight: Color(0xFF24294E),
+    dark: Color(0xFF304188),
+    inkDark: Color(0xFFEAE9FB),
+  );
+  static const orchid = CardSwatch(
+    name: 'orchid',
+    light: Color(0xFFF3CEEB),
+    inkLight: Color(0xFF451D3F),
+    dark: Color(0xFF722A68),
+    inkDark: Color(0xFFFAE5F5),
+  );
+
+  /// In hue order, as the editor shows them (D125).
+  static const values = [
+    peach,
+    coral,
+    butter,
+    sand,
+    sage,
+    mint,
+    lagoon,
+    sky,
+    periwinkle,
+    lilac,
+    orchid,
+    rose,
+  ];
 
   static CardSwatch of(CardColor color) =>
       values.firstWhere((swatch) => swatch.name == color.name);

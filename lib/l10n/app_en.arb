@@ -667,7 +667,7 @@
   "@colorField": {
     "description": "Label above the card colour swatches."
   },
-  "colorName": "{color, select, peach{Peach} butter{Butter} sage{Sage} mint{Mint} sky{Sky} lilac{Lilac} rose{Rose} other{Colour}}",
+  "colorName": "{color, select, peach{Peach} butter{Butter} sage{Sage} mint{Mint} sky{Sky} lilac{Lilac} rose{Rose} coral{Coral} sand{Sand} lagoon{Lagoon} periwinkle{Periwinkle} orchid{Orchid} other{Colour}}",
   "@colorName": {
     "description": "A card colour's name, read by screen readers on its swatch.",
     "placeholders": {

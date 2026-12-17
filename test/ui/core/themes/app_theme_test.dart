@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,16 +41,25 @@ void main() {
     }
   });
 
-  test('the palette has the seven card colours in order (D06)', () {
+  test('the palette has the twelve card colours in hue order (D06, D125)', () {
     expect(CardPalette.values.map((s) => s.name), [
       'peach',
+      'coral',
       'butter',
+      'sand',
       'sage',
       'mint',
+      'lagoon',
       'sky',
+      'periwinkle',
       'lilac',
+      'orchid',
       'rose',
     ]);
+    expect(
+      CardPalette.values.map((s) => s.name),
+      CardColor.values.map((c) => c.name),
+    );
   });
 
   test('a swatch picks fill and ink by brightness', () {
@@ -70,11 +80,16 @@ void main() {
       [for (final swatch in CardPalette.values) swatch.fill(Brightness.dark)],
       const [
         Color(0xFF743411),
+        Color(0xFF802920),
         Color(0xFF5B4300),
+        Color(0xFF534432),
         Color(0xFF24502C),
         Color(0xFF00504C),
+        Color(0xFF074E5B),
         Color(0xFF21467D),
+        Color(0xFF304188),
         Color(0xFF553782),
+        Color(0xFF722A68),
         Color(0xFF7E2648),
       ],
     );
@@ -96,6 +111,35 @@ void main() {
       expect(
         contrast(secondary, fill),
         greaterThanOrEqualTo(4.5),
+        reason: swatch.name,
+      );
+    }
+  });
+
+  test('D04 D125 every light card colour passes AA, initials included', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
+    }
+
+    for (final swatch in CardPalette.values) {
+      final fill = swatch.fill(Brightness.light);
+      final ink = swatch.ink(Brightness.light);
+      final secondary = Color.alphaBlend(
+        ink.withValues(alpha: AppColors.secondaryInkAlpha),
+        fill,
+      );
+      final sphere = swatch.sphere(Brightness.light).first;
+      expect(contrast(ink, fill), greaterThanOrEqualTo(9), reason: swatch.name);
+      expect(
+        contrast(secondary, fill),
+        greaterThanOrEqualTo(4.5),
+        reason: swatch.name,
+      );
+      expect(
+        contrast(const Color(0xFFFFFFFF), sphere),
+        greaterThanOrEqualTo(3),
         reason: swatch.name,
       );
     }

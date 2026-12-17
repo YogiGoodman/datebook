@@ -27,8 +27,8 @@ void main() {
     );
     final sam = plan.cards[1].people.single;
     expect(plan.cards[2].people.single, same(sam));
-    expect(plan.cards[0].people.single.color, CardColor.butter);
-    expect(sam.color, CardColor.sage);
+    expect(plan.cards[0].people.single.color, CardColor.coral);
+    expect(sam.color, CardColor.butter);
     expect(plan.circles, isEmpty);
   });
 

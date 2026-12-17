@@ -70,8 +70,8 @@ void main() {
     expect(state.draft.year, isNull);
     expect(state.draft.circleIds, isEmpty);
     expect(state.draft.remindDayBefore, isFalse);
-    // Mum is peach, so the next free colour is butter (FR-003).
-    expect(state.draft.color, CardColor.butter);
+    // Mum is peach, so the next free colour is coral (FR-003).
+    expect(state.draft.color, CardColor.coral);
     expect(state.hasChanges, isFalse);
   });
 
