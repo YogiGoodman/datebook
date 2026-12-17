@@ -116,7 +116,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | `kindOther` | Other |
 | `occasionField`, `kindOther` | Occasion, Other |
 | `labelField`, `labelHint` | Name of the occasion, For example, Name day |
-| `secondPerson`, `secondPersonHint` | With, Choose or type a name |
+| `secondPerson` | With |
 | `colorField`, `colorName` | Colour, the seven colour names (a select on the colour) |
 | `circleField`, `noCircle` | Circle, No circle |
 | `dayBeforeField` | Remind me the day before |
@@ -134,7 +134,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 - **Editing a person edits them on every card.** Name, colour, photo and the nudge belong to the person (data model), so changing Mum's colour on her birthday changes her name-day card too. The editor says nothing about it; it's what people expect of a contact.
 - **Delete in the editor** reuses spec 006's confirmation and leaves the editor and the detail behind it.
 - **Circles can only be picked, not made,** until spec 010; with no circles the field shows No circle and nothing else. The field is for new cards only: a person can be in several circles, and moving or removing them belongs to Circles (spec 010), so editing a card leaves circles alone.
-- **The second person.** Suggestions come from people on cards, matched by name, never the first person. Choosing one puts that person on the card. Typing renames a second person who is new or was already on this card; typing over someone just chosen starts a new person, so nobody else is renamed by accident.
+- **The second person.** Typed by name, with no suggestions and no hint (D129, which replaced picking from people on cards). Typing names a new second person, or renames the one already on this card.
 - **In memory** turns the day-before nudge off when chosen; the person can turn it back on.
 - **The explanation follows the first saved card, not app launch** (D32), and only when notifications aren't already allowed.
 
@@ -146,7 +146,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 | View model | `test/ui/card_editor/view_models/card_editor_view_model_test.dart`: defaults, editing, one `saveCard`, 29 February refused, delete, no reset |
 | FR-001 | `test/routing/routes_test.dart` and the screen test: both routes, `circleId` pre-fills |
 | FR-002, story 1 | `test/ui/card_editor/widgets/card_editor_screen_test.dart`: + to saved card in four taps; one `saveCard`; Save dimmed and announced; defaults; platform pickers |
-| Story 2 | screen test: second person chosen or typed; one "Sam & Leah" card; In memory words |
+| Story 2 | screen test: second person typed, no names suggested; one "Sam & Leah" card; In memory words |
 | Story 3 | screen test: edit moves the card; Delete from the editor; discard confirmation |
 | Story 4 | `test/domain/use_cases/explain_notifications_test.dart` and the screen test: after a new card only, Turn on asks and rebooks, a decline books nothing, Not now, never again, 200% text |
 | Story 5 | screen test: colour live, the nudge saved, a photo chosen, saved and discarded; view model test: 3x size, replaced and unsaved photos removed; `test/data/repositories/photos/photo_repository_test.dart` with a fake picker; `card_view_test.dart` (PR D) |

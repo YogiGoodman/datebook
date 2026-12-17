@@ -56,7 +56,7 @@ Both end with "All tests passed!". On iOS, if you tapped Don't Allow earlier, de
 ## 2. Anniversary, In memory and Other (spec 007)
 
 1. Tap **+**. Type "Sam". Under Occasion, choose **Anniversary**. A "With" field appears.
-2. Type the first letters of a person already on a card and pick them from the list. Add a date and Save. One card names both people, such as "Sam & Leah".
+2. Type "Le" in With: no names are suggested, even if someone on a card starts with those letters. Finish typing "Leah", add a date and Save. One card names both people, such as "Sam & Leah".
 3. Tap **+** again. Type a name, choose **In memory**, add a date with **Include the year** on, and Save. The card shows no age and no celebratory words.
 4. Tap **+**. Type a name and choose **Other**. Save stays dimmed until "Name of the occasion" has a label such as "Name day". Save, and the card shows the label.
 

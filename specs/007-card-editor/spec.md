@@ -20,7 +20,7 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 
 **Acceptance scenarios**
 
-1. **Given** kind Anniversary, **when** the editor shows, **then** it offers a second person, chosen from existing people or typed as new.
+1. **Given** kind Anniversary, **when** the editor shows, **then** it offers a "With" field where the second person's name is typed; it suggests no names (D129).
 2. **Given** Sam and Leah on one anniversary, **when** saved, **then** one card "Sam & Leah" exists (D70).
 3. **Given** kind "In memory", **when** chosen, **then** the preview shows no age or celebratory words and the day-before nudge defaults off.
 

@@ -960,16 +960,27 @@ void main() {
   group('story 2', () {
     setUp(() => addCard('leah', 'Leah', month: 6, day: 1));
 
-    testWidgets('S2.1 and S2.2 an anniversary with someone chosen is one '
-        'card for both', (tester) async {
+    testWidgets('S2.1 the With field suggests no names (D129)', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await nameAndDate(tester, 'Sam K');
+      await chooseKind(tester, 'Anniversary');
+      final shown = find.text('Leah').evaluate().length;
+
+      await tester.enterText(find.widgetWithText(TextField, 'With'), 'Le');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Leah'), findsNWidgets(shown));
+      expect(find.text('Choose or type a name'), findsNothing);
+    });
+
+    testWidgets('S2.2 an anniversary for two is one card', (tester) async {
       await pumpApp(tester);
       await openNew(tester);
       await nameAndDate(tester, 'Sam K');
       await chooseKind(tester, 'Anniversary');
 
-      await tester.enterText(find.widgetWithText(TextField, 'With'), 'le');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Leah').last);
+      await tester.enterText(find.widgetWithText(TextField, 'With'), 'Leah');
       await tester.pumpAndSettle();
       await save(tester);
 
@@ -978,9 +989,8 @@ void main() {
       );
       final ids = library.occasionPeople[occasion.id]!;
       expect(ids, hasLength(2));
-      expect(ids.last, 'Leah');
       expect(library.people[ids.first]!.name, 'Sam K');
-      expect(library.people, hasLength(4));
+      expect(library.people[ids.last]!.name, 'Leah');
       expect(cardLabelled('Sam K & Leah,'), findsOneWidget);
     });
 
