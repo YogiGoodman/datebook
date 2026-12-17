@@ -187,6 +187,25 @@ void main() {
         expect(_ticks(tester), [true, true, true, true]);
       });
 
+      testWidgets('013 choosing a circle keeps the chips still', (
+        tester,
+      ) async {
+        await _pump(tester, platform);
+        await _choose(tester, 'Spreadsheet (CSV)');
+        final chips = find.byType(ChoiceChip);
+        final before = [
+          for (final e in chips.evaluate())
+            tester.getRect(find.byWidget(e.widget)),
+        ];
+        await tester.tap(find.text('Family'));
+        await tester.pumpAndSettle();
+        final after = [
+          for (final e in chips.evaluate())
+            tester.getRect(find.byWidget(e.widget)),
+        ];
+        expect(after, before);
+      });
+
       testWidgets('013 vCard says how many days it leaves out', (tester) async {
         final (share, _) = await _pump(tester, platform);
         await _choose(tester, 'Contact cards (vCard)');
