@@ -169,13 +169,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     );
   }
 
-  /// The stack moves to the card picked in All dates (spec 016 story 2).
-  Future<void> _openAllDates() async {
-    final picked = await context.push<String>(Routes.allDates);
-    final state = ref.read(comingUpViewModelProvider).value;
-    if (picked == null || state == null || !mounted) return;
-    _moveTo(state.cards.indexWhere((c) => c.occasionId == picked), state);
-  }
+  /// All dates is a look ahead; the stack stays where it was (D119).
+  void _openAllDates() => unawaited(context.push(Routes.allDates));
 
   void _setCircleIndex(int index, List<CircleView> circles) {
     setState(() => _circleIndex = index);
@@ -451,9 +446,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                             unawaited(context.push(Routes.settings)),
                         onAdd: newCard,
                         onSearch: cards.isEmpty ? null : _openSearch,
-                        onAllDates: cards.isEmpty
-                            ? null
-                            : () => unawaited(_openAllDates()),
+                        onAllDates: cards.isEmpty ? null : _openAllDates,
                         count: cards.length,
                         index: dotIndex,
                         onPrevious: () => moveDeck(

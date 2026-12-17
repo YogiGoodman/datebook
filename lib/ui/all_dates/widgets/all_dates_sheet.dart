@@ -16,8 +16,8 @@ import 'package:datebook/ui/core/ui/form_rows.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every coming date by month, as people (spec 016, D115). Pops with the
-/// occasion id of the row tapped.
+/// Every coming date by month (spec 016, D115). A tap on a card opens it in
+/// place within its month, as Wallet does (D119).
 class AllDatesSheet extends ConsumerWidget {
   const AllDatesSheet({super.key});
 
@@ -37,13 +37,7 @@ class AllDatesSheet extends ConsumerWidget {
                 _TopBar(
                   onClose: () => unawaited(Navigator.of(context).maybePop()),
                 ),
-                Expanded(
-                  child: AllDatesList(
-                    sections: sections,
-                    onPick: (card) =>
-                        Navigator.of(context).pop(card.occasionId),
-                  ),
-                ),
+                Expanded(child: AllDatesList(sections: sections)),
               ],
             ),
           ),
@@ -55,14 +49,25 @@ class AllDatesSheet extends ConsumerWidget {
 
 /// Each month's name and count over its cards as a stack: every card shows
 /// its face, name and countdown, and the last shows whole with its date.
-class AllDatesList extends StatelessWidget {
-  const AllDatesList({required this.sections, required this.onPick, super.key});
+class AllDatesList extends StatefulWidget {
+  const AllDatesList({required this.sections, super.key});
 
   final List<MonthSection> sections;
-  final ValueChanged<CardView> onPick;
+
+  @override
+  State<AllDatesList> createState() => _AllDatesListState();
+}
+
+class _AllDatesListState extends State<AllDatesList> {
+  /// The one card open in place; null when every stack is folded.
+  String? _open;
+
+  void _toggle(CardView card) =>
+      setState(() => _open = _open == card.occasionId ? null : card.occasionId);
 
   @override
   Widget build(BuildContext context) {
+    final sections = widget.sections;
     final strings = AppLocalizations.of(context);
     final words = CardWords.of(context);
     final theme = Theme.of(context);
@@ -111,7 +116,7 @@ class AllDatesList extends StatelessWidget {
                   ],
                 ),
               ),
-              _Stack(cards: cards, onPick: onPick),
+              _Stack(cards: cards, open: _open, onTap: _toggle),
             ],
           ),
         );
@@ -120,16 +125,19 @@ class AllDatesList extends StatelessWidget {
   }
 }
 
-/// A month's cards, each overlapping the one before; later cards lie on top.
+/// A month's cards, each overlapping the one before, later ones on top. The
+/// last card, and the one open, show whole; the next card starts below it.
 class _Stack extends StatelessWidget {
-  const _Stack({required this.cards, required this.onPick});
+  const _Stack({required this.cards, required this.open, required this.onTap});
 
   final List<CardView> cards;
-  final ValueChanged<CardView> onPick;
+  final String? open;
+  final ValueChanged<CardView> onTap;
 
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     const padding = AppSpacing.s + AppSpacing.xs;
     final peek =
         2 * padding + scaler.scale(AppSizes.allDatesPeek - 2 * padding);
@@ -137,24 +145,39 @@ class _Stack extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, card) in cards.indexed)
-          if (i == cards.length - 1)
-            _StackCard(card: card, whole: true, onTap: () => onPick(card))
-          else
-            SizedBox(
-              height: peek,
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                maxHeight: peek + AppRadii.sheet.y,
-                child: SizedBox(
-                  height: peek + AppRadii.sheet.y,
-                  child: _StackCard(
-                    card: card,
-                    whole: false,
-                    onTap: () => onPick(card),
+          AnimatedSize(
+            duration: reduceMotion ? Duration.zero : AppMotion.settleDuration,
+            curve: AppMotion.expandCurve,
+            alignment: Alignment.topCenter,
+            child: switch ((i == cards.length - 1, card.occasionId == open)) {
+              (true, _) => _StackCard(card: card, whole: true, open: false),
+              (false, true) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s),
+                child: _StackCard(
+                  card: card,
+                  whole: true,
+                  open: true,
+                  onTap: () => onTap(card),
+                ),
+              ),
+              _ => SizedBox(
+                height: peek,
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  maxHeight: peek + AppRadii.sheet.y,
+                  child: SizedBox(
+                    height: peek + AppRadii.sheet.y,
+                    child: _StackCard(
+                      card: card,
+                      whole: false,
+                      open: false,
+                      onTap: () => onTap(card),
+                    ),
                   ),
                 ),
               ),
-            ),
+            },
+          ),
       ],
     );
   }
@@ -208,12 +231,18 @@ class _StackCard extends StatefulWidget {
   const _StackCard({
     required this.card,
     required this.whole,
-    required this.onTap,
+    required this.open,
+    this.onTap,
   });
 
   final CardView card;
   final bool whole;
-  final VoidCallback onTap;
+
+  /// Opened by a tap, so a screen reader says it is expanded.
+  final bool open;
+
+  /// Null for a month's last card, which always shows whole.
+  final VoidCallback? onTap;
 
   @override
   State<_StackCard> createState() => _StackCardState();
@@ -329,13 +358,16 @@ class _StackCardState extends State<_StackCard> {
     );
     return Semantics(
       container: true,
-      button: true,
+      button: widget.onTap != null,
+      expanded: widget.onTap == null ? null : widget.open,
       label: words.sentence(card),
       onTap: widget.onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _pressed = true),
+        onTapDown: widget.onTap == null
+            ? null
+            : (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),
         onTapCancel: () => setState(() => _pressed = false),
         onTap: widget.onTap,

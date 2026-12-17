@@ -1,5 +1,6 @@
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_sheet.dart';
+import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,13 +97,16 @@ void main() {
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
-        await pumpHome(tester, tenCards(), platform: platform);
+        final library = FakeLibrary();
+        addCard(library, 'Ann', month: 1, day: 5);
+        addCard(library, 'Ben', month: 1, day: 9);
+        await pumpHome(tester, library, platform: platform);
         await _open(tester);
         final row = labelled('Ann, Birthday, ');
         expect(row, findsOneWidget);
         expect(
           tester.getSemantics(row),
-          isSemantics(isButton: true, hasTapAction: true),
+          isSemantics(isButton: true, hasTapAction: true, isExpanded: false),
         );
         expect(
           tester.getSemantics(find.text('January')),
@@ -111,22 +115,31 @@ void main() {
         semantics.dispose();
       });
 
-      testWidgets('S2.1 a row moves the stack to its card', (tester) async {
-        await pumpHome(tester, tenCards(), platform: platform);
+      testWidgets('D119 a tap opens a card in place; a second folds it', (
+        tester,
+      ) async {
+        final library = FakeLibrary();
+        addCard(library, 'Ann', month: 1, day: 5);
+        addCard(library, 'Ben', month: 1, day: 9);
+        await pumpHome(tester, library, platform: platform);
         await _open(tester);
-        await tester.scrollUntilVisible(
-          find.text('Gus').hitTestable(),
-          200,
-          scrollable: find.descendant(
-            of: find.byType(AllDatesSheet),
-            matching: find.byType(Scrollable),
-          ),
-        );
+        final annTop = tester.getTopLeft(find.text('Ann')).dy;
+        final benTop = tester.getTopLeft(find.text('Ben')).dy;
+
+        await tester.tap(find.text('Ann'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Gus'));
+        // Ann's card is whole: the line goes, her weekday shows, Ben moves down.
+        expect(find.byType(AllDatesSheet), findsOneWidget);
+        expect(find.byType(CardDetailScreen), findsNothing);
+        expect(find.text('Birthday · Jan 5'), findsNothing);
+        expect(find.text('Tuesday'), findsOneWidget);
+        expect(tester.getTopLeft(find.text('Ann')).dy, closeTo(annTop, 8));
+        expect(tester.getTopLeft(find.text('Ben')).dy, greaterThan(benTop));
+
+        await tester.tap(find.text('Ann'));
         await tester.pumpAndSettle();
-        expect(find.byType(AllDatesSheet), findsNothing);
-        expect(find.text('7 of 10'), findsOneWidget);
+        expect(find.text('Birthday · Jan 5'), findsOneWidget);
+        expect(tester.getTopLeft(find.text('Ben')).dy, benTop);
       });
 
       testWidgets('S2.2 Close leaves the stack where it was', (tester) async {
