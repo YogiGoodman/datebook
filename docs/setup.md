@@ -77,6 +77,8 @@ Permission strings shown by the system live in `ios/Runner/Info.plist`. Today th
 
 Before a spec is marked done, run the [device checks](guides/device-checks.md) on an iPhone and an Android phone.
 
+To build for testers or the stores, an APK for friends, a Play bundle or a TestFlight upload, see [releasing](release.md).
+
 ## Changing the database
 
 1. Edit the tables in `lib/data/database/tables/` and bump `schemaVersion` in `app_database.dart`.

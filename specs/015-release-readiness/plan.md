@@ -21,7 +21,7 @@ Release readiness is mostly configuration, and the stores' own forms, rather tha
 | `ios/Runner/Info.plist` | platform | `ITSAppUsesNonExemptEncryption` false |
 | `android/app/build.gradle.kts` | platform | The release signing config from `key.properties` |
 | `docs/release.md` | docs | Making the upload key, building, uploading, version numbers (FR-001, FR-002) |
-| `docs/release/listing.md` | docs | Store text and privacy answers to paste (story 2.1, FR-003) |
+| `docs/release-listing.md` | docs | Store text and privacy answers to paste (story 2.1, FR-003) |
 
 ## Decisions
 
