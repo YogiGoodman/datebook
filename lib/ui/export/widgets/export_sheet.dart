@@ -180,6 +180,7 @@ class _Filters extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     Widget chip(String label, String? id) => ChoiceChip(
       label: Text(label),
+      showCheckmark: false,
       selected: state.filter == id,
       onSelected: (_) {
         unawaited(AppHaptics.selection());

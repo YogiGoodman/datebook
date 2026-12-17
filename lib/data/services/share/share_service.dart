@@ -21,6 +21,7 @@ final class ShareServiceLocal implements ShareService {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: _mimeType(name))],
+        title: name,
         sharePositionOrigin: origin,
       ),
     );
