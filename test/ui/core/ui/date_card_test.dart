@@ -4,6 +4,7 @@ import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
@@ -68,6 +69,49 @@ void main() {
     }
     expect(find.text('Birthday · Thursday'), findsOneWidget);
     expect(find.text('MJ'), findsOneWidget);
+  });
+
+  group('D127 the day itself', () {
+    Finder ring() => find.ancestor(
+      of: find.byType(FaceSphere),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).shape == BoxShape.circle,
+      ),
+    );
+    Color? glow(WidgetTester tester) =>
+        tester.widget<CardSurface>(find.byType(CardSurface)).glow;
+
+    testWidgets('another day has no ring and no glow', (tester) async {
+      await pumpCard(tester, mum());
+
+      expect(ring(), findsNothing);
+      expect(glow(tester), isNull);
+    });
+
+    testWidgets('on the day the face has a ring and the card a glow', (
+      tester,
+    ) async {
+      await pumpCard(tester, mum().copyWith(daysAway: 0));
+
+      expect(find.text('Today'), findsOneWidget);
+      expect(ring(), findsOneWidget);
+      expect(glow(tester), isNotNull);
+    });
+
+    testWidgets('an "In memory" day keeps the ring without the glow', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        mum().copyWith(daysAway: 0, kind: OccasionKind.memorial, count: null),
+      );
+
+      expect(ring(), findsOneWidget);
+      expect(glow(tester), isNull);
+    });
   });
 
   testWidgets('FR-006 no circle draws no mark', (tester) async {

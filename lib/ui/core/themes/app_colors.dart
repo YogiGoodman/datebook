@@ -47,6 +47,12 @@ abstract final class AppColors {
 
 /// How far colours are mixed for depth and shading (D24, D55, D80 to D83).
 abstract final class AppDepth {
+  /// On the day itself the card glows behind the face, towards white in
+  /// light and towards its ink in dark, and the face gets a ring (D127).
+  static const todayGlowLight = 0.5;
+  static const todayGlowDark = 0.16;
+  static const todayRing = 0.9;
+
   /// Share's picture: the glow behind the face, the rings around it, the
   /// face's ring and the name of the app (D124).
   static const shareGlow = 0.55;
