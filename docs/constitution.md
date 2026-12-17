@@ -1,6 +1,6 @@
 # Datebook constitution
 
-Version 1.1 · ratified 14 December 2026 · amended 14 December 2026
+Version 1.2 · ratified 14 December 2026 · amended 17 December 2026
 
 These are the rules every change to Datebook follows, whoever or whatever writes it. They are short on purpose. Each one is cited by number (for example **C4**) in specs, plans, reviews and commit messages. Where any other document disagrees with this one, this one wins.
 
@@ -56,7 +56,7 @@ Layout comes from the window the app has (size classes and safe areas), never fr
 
 ### C11. Quiet by default
 
-At most one digest a month, only for months with dates, plus an optional day-before nudge per person that is off by default. Haptics play at three moments only (threshold, save, selection). No badges, no streaks, no prompts to come back.
+At most one digest a month, only for months with dates, plus a day-before nudge per person. The nudge is offered once, when notifications are first explained, switched on there unless the person turns it off, and can be changed on every card. Missing a birthday is a worse failure than one extra note ([A34](architecture/decisions.md)). Haptics play at three moments only (threshold, save, selection). No badges, no streaks, no prompts to come back.
 
 ### C12. Tested, and checked on every push
 
