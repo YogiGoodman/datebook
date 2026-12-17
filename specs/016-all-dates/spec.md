@@ -23,15 +23,15 @@ The person taps the calendar button and sees everyone's next date for the coming
 
 ### Story 2: Look at a date (P1)
 
-From the year, the person taps someone and their card opens over All dates; closing it goes back to the year (D119).
+From the year, the person taps someone and their card opens out in place within its month, as a pass does in Wallet; a second tap folds it back (D119).
 
-**Why P1:** All dates is a quick look ahead, so a tap should show the card and come back, not leave the year.
+**Why P1:** All dates is a quick look ahead, so a tap should show the whole card without leaving the month.
 
-**Independent test:** tap a card in May, close it, and check that All dates is still there at May.
+**Independent test:** tap a card in May, check that it shows whole where it was and the cards below it moved down, then tap it again and check that it folds back.
 
 **Acceptance scenarios**
 
-1. **Given** All dates, **when** a card is tapped, **then** it grows into the opened card (spec 006) over All dates, with Close, Edit and its actions; Close or a swipe down shrinks it back into its place in the stack (owner, 16 December 2026, replacing "the sheet closes and the stack moves to that card").
+1. **Given** All dates, **when** a card in a stack is tapped, **then** it opens out in place to show whole, with its date tile, meaning and weekday, and the cards below it slide down; no screen opens over the list. Tapping it again folds it back. One card is open at a time, and the month's last card, already whole, does nothing. Edit, Delete and the card's actions stay on Coming up (owner, 16 December 2026, replacing "the sheet closes and the stack moves to that card" and then "it grows into the opened card over All dates").
 2. **Given** All dates, **when** Close or Android back is used, **then** it closes and Coming up's stack stays where it was. It closes as Settings does, which has no swipe down.
 
 ## Edge cases
