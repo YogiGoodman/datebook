@@ -119,6 +119,7 @@ void main() {
           containsAll(['Mum', 'Priya']),
         );
         expect(find.text('Mum'), findsWidgets);
+        expect(find.text('2 cards added'), findsOneWidget);
         // The notifications explanation follows, as after a first card (spec 007).
         expect(find.text('Not now'), findsOneWidget);
       });

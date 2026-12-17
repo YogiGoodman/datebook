@@ -113,15 +113,19 @@ Future<bool> confirmDelete(BuildContext context, CardView card) {
   );
 }
 
-/// Confirms, then runs [delete]; says so briefly if it failed.
+/// Confirms, then runs [delete], and says briefly how it went.
 Future<void> deleteAfterConfirming(
   BuildContext context,
   CardView card,
   Future<bool> Function() delete,
 ) async {
-  if (!await confirmDelete(context, card)) return;
-  if (await delete() || !context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(AppLocalizations.of(context).deleteFailed)),
+  if (!await confirmDelete(context, card) || !context.mounted) return;
+  final strings = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final deleted = await delete();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(deleted ? strings.cardDeleted : strings.deleteFailed),
+    ),
   );
 }
