@@ -22,7 +22,6 @@ class CardStack extends StatefulWidget {
     this.onOpen,
     this.onAction,
     this.onCircle,
-    this.turningIn,
     this.phones = const {},
     this.onDayAction,
     super.key,
@@ -41,9 +40,6 @@ class CardStack extends StatefulWidget {
 
   /// A tap on a card's circle mark, or its screen-reader action (D109).
   final ValueChanged<CardView>? onCircle;
-
-  /// The deck coming back from All dates (D122).
-  final Animation<double>? turningIn;
 
   /// Today's numbers by occasion id, for Call and Message (spec 012 story 4).
   final Map<String, List<DayPhone>> phones;
@@ -83,7 +79,6 @@ class CardStackState extends State<CardStack> {
       controller: widget.controller,
       onIndexChanged: widget.onIndexChanged,
       keyOf: (card) => card.occasionId,
-      turningIn: widget.turningIn,
       cardBuilder: (context, card, look) => DateCard(
         card: card,
         depthMix: look.depthMix,

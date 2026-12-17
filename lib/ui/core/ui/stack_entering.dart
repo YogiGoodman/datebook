@@ -25,17 +25,15 @@ class StackEntering extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entering = animation;
-    if (entering == null || MediaQuery.disableAnimationsOf(context)) {
-      return child;
-    }
+    // One tree shape either way, so a stack inside keeps its state.
+    final entering = MediaQuery.disableAnimationsOf(context) ? null : animation;
     final total = AppMotion.expandDuration.inMicroseconds;
     final start =
         AppMotion.circleStagger.inMicroseconds *
         math.min(index, AppMotion.circleStaggered - 1) /
         total;
     final curved = CurvedAnimation(
-      parent: entering,
+      parent: entering ?? kAlwaysCompleteAnimation,
       curve: Interval(start, 1, curve: AppMotion.expandCurve),
     );
     return AnimatedBuilder(
