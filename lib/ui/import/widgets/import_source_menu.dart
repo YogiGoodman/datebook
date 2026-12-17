@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/domain/contract/calendar_reader.dart';
 import 'package:datebook/domain/contract/contacts_reader.dart';
+import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/domain/contract/read_import_file.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
@@ -15,7 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Import's sources: an action sheet on iOS, a bottom sheet elsewhere (spec
-/// 012, D86). Calendar joins with its pull request.
+/// 012, D86).
 Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
   final strings = AppLocalizations.of(context);
   final sources = [
@@ -23,6 +25,11 @@ Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
       ImportSource.contacts,
       strings.importFromContacts,
       Icons.contacts_outlined,
+    ),
+    (
+      ImportSource.calendar,
+      strings.importFromCalendar,
+      Icons.calendar_month_outlined,
     ),
     (ImportSource.file, strings.importFromFile, Icons.description_outlined),
   ];
@@ -86,9 +93,11 @@ Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
   switch (source) {
     case ImportSource.contacts:
       await importContacts(context, ref);
+    case ImportSource.calendar:
+      await importCalendar(context, ref);
     case ImportSource.file:
       await importFile(context, ref);
-    case ImportSource.calendar || null:
+    case null:
       break;
   }
 }
@@ -102,8 +111,8 @@ Future<void> importContacts(BuildContext context, WidgetRef ref) async {
   final access = await contacts.request();
   ref.invalidate(contactsAccessProvider);
   if (!context.mounted) return;
-  if (access != ContactsAccess.allowed) {
-    if (before != ContactsAccess.declined) return;
+  if (access != DeviceAccess.allowed) {
+    if (before != DeviceAccess.declined) return;
     final strings = AppLocalizations.of(context);
     final open = await confirm(
       context,
@@ -124,6 +133,34 @@ Future<void> importContacts(BuildContext context, WidgetRef ref) async {
       extra: (source: ImportSource.contacts, preview: preview),
     ),
   );
+}
+
+/// Asks for Calendar only now (D32), then offers the calendars to choose
+/// from, leaving out Birthdays, which Contacts covers (story 3).
+Future<void> importCalendar(BuildContext context, WidgetRef ref) async {
+  final calendar = ref.read(calendarServiceProvider);
+  final before = await calendar.access();
+  final access = await calendar.request();
+  if (!context.mounted) return;
+  if (access != DeviceAccess.allowed) {
+    if (before != DeviceAccess.declined) return;
+    final strings = AppLocalizations.of(context);
+    final open = await confirm(
+      context,
+      title: strings.calendarOffTitle,
+      body: strings.calendarOffLine,
+      cancelLabel: strings.cancelButton,
+      confirmLabel: strings.openSettings,
+    );
+    if (open) await calendar.openSettings();
+    return;
+  }
+  final calendars = [
+    for (final c in await calendar.calendars())
+      if (!isBirthdaysCalendar(c)) c,
+  ];
+  if (!context.mounted) return;
+  unawaited(context.push(Routes.importCalendars, extra: calendars));
 }
 
 /// Picks a file and opens its preview (story 2.1).

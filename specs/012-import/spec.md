@@ -1,6 +1,6 @@
 # 012. Import
 
-**Status:** In progress (files, opening from outside and Contacts done; Calendar, Call and Message next) · **Milestone:** M5 · **Depends on:** 003, 004, 006
+**Status:** In progress (files, opening from outside, Contacts and Calendar done; Call and Message next) · **Milestone:** M5 · **Depends on:** 003, 004, 006
 
 Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCard, iCalendar and CSV files. Every source opens as a preview where cards can be picked or left out ([v1 plan](../../docs/reference/v1-architecture-plan.md#import-and-export), [journey 1](../../docs/reference/ux-decision-log.md#journeys), [date and time guide](../../docs/guides/date-and-time.md#import-and-export-formats)).
 
@@ -49,7 +49,7 @@ Moved here from spec 006, because the phone number comes from the contact a card
 - **FR-002**: Fixtures MUST cover Apple Contacts, Google Contacts and Outlook vCards, Apple and Google Calendar `.ics` exports, and Excel, Numbers and Google Sheets CSVs.
 - **FR-003**: Packages for Contacts, Calendar and file picking MUST each get a decision entry, and each MUST sit behind a service.
 - **FR-004**: The Datebook file type MUST be registered (iOS UTType, Android intent filter) so `.datebook` files open in the app.
-- **FR-005**: The phone number MUST come from the person's linked contact at the moment of use and never be stored [NEEDS CLARIFICATION: or stored on import from Contacts? Storing it adds a column and a privacy surface; reading live needs Contacts permission on the day]. Either way the person needs a contact link, a new column with a migration (C3).
+- **FR-005**: The phone number MUST come from the person's linked contact at the moment of use and never be stored (the owner's choice on 17 December 2026). The person needs a contact link, a new column with a migration (C3).
 
 ## Decided at the review of 16 December 2026
 

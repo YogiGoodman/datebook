@@ -49,6 +49,7 @@ abstract final class Routes {
 
   /// The import preview, with its `ImportRequest` as the route's extra.
   static const importPreview = '/import';
+  static const importCalendars = '/import/calendars';
 
   /// The export grid, with its `ExportFormat` as the route's extra.
   static const export = '/export';

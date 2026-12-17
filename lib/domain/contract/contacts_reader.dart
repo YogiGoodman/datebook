@@ -4,9 +4,6 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/search/fold.dart';
 
-/// Whether Datebook may read Contacts.
-enum ContactsAccess { notAsked, allowed, declined }
-
 /// A birthday or anniversary on a contact.
 typedef ContactDate = ({OccasionKind kind, int month, int day, int? year});
 

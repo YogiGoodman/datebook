@@ -450,7 +450,9 @@
   "@circlesClosingCount": {
     "description": "Under the title of the card after the last circle.",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "backToFirstCircle": "Back to the first circle",
@@ -1148,5 +1150,42 @@
   "welcomeContactsOff": "To import from Contacts, turn on Contacts for Datebook in Settings.",
   "@welcomeContactsOff": {
     "description": "Line on the welcome card once Contacts access was declined, saying where to turn it on."
+  },
+  "importEmptyCalendar": "No yearly all-day events in these calendars.",
+  "@importEmptyCalendar": {
+    "description": "The import preview from Calendar when the chosen calendars have no yearly all-day events."
+  },
+  "calendarOffTitle": "Calendar is off for Datebook",
+  "@calendarOffTitle": {
+    "description": "Title of the alert shown when Import from Calendar is tapped after Calendar access was declined."
+  },
+  "calendarOffLine": "To import yearly dates, turn on Calendar for Datebook in Settings.",
+  "@calendarOffLine": {
+    "description": "Message of the alert shown when Calendar access was declined; it says where to turn it on."
+  },
+  "calendarPickTitle": "Choose calendars",
+  "@calendarPickTitle": {
+    "description": "Title of the sheet where the person picks which calendars to import yearly events from."
+  },
+  "calendarPickLine": "Datebook makes a card from each yearly all-day event in the calendars you choose.",
+  "@calendarPickLine": {
+    "description": "Line above the list of calendars, saying what Import from Calendar reads."
+  },
+  "calendarPickCount": "{count, plural, =0{No calendars chosen} =1{1 calendar chosen} other{{count} calendars chosen}}",
+  "@calendarPickCount": {
+    "description": "Status at the bottom of the calendar choice: how many calendars are switched on.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarPickButton": "Show dates",
+  "@calendarPickButton": {
+    "description": "Button that reads the chosen calendars and opens the import preview."
+  },
+  "calendarNone": "No calendars on this phone that Datebook can read.",
+  "@calendarNone": {
+    "description": "The calendar choice when the device has no calendars to offer."
   }
 }

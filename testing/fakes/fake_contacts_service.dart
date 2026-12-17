@@ -1,27 +1,28 @@
 import 'package:datebook/data/services/contacts/contacts_service.dart';
 import 'package:datebook/domain/contract/contacts_reader.dart';
+import 'package:datebook/domain/contract/device_access.dart';
 
 final class FakeContactsService implements ContactsService {
   FakeContactsService({
-    this.status = ContactsAccess.notAsked,
-    this.answer = ContactsAccess.allowed,
+    this.status = DeviceAccess.notAsked,
+    this.answer = DeviceAccess.allowed,
     this.contacts = const [],
   });
 
-  ContactsAccess status;
+  DeviceAccess status;
 
   /// What the person answers when the prompt shows.
-  ContactsAccess answer;
+  DeviceAccess answer;
   List<ContactEntry> contacts;
   var prompts = 0;
   var settingsOpened = 0;
 
   @override
-  Future<ContactsAccess> access() async => status;
+  Future<DeviceAccess> access() async => status;
 
   @override
-  Future<ContactsAccess> request() async {
-    if (status == ContactsAccess.notAsked) {
+  Future<DeviceAccess> request() async {
+    if (status == DeviceAccess.notAsked) {
       prompts++;
       status = answer;
     }
@@ -30,7 +31,7 @@ final class FakeContactsService implements ContactsService {
 
   @override
   Future<List<ContactEntry>> read() async =>
-      status == ContactsAccess.allowed ? contacts : const [];
+      status == DeviceAccess.allowed ? contacts : const [];
 
   @override
   Future<void> openSettings() async => settingsOpened++;

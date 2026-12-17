@@ -169,3 +169,37 @@ class PickBottomBar extends StatelessWidget {
     );
   }
 }
+
+/// One line in place of the grid, with Done, which closes the sheet.
+class PickMessage extends StatelessWidget {
+  const PickMessage({required this.text, super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final done = Text(AppLocalizations.of(context).doneButton);
+    void close() => unawaited(Navigator.of(context).maybePop());
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.m,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
+            if (theme.platform == TargetPlatform.iOS)
+              CupertinoButton(onPressed: close, child: done)
+            else
+              TextButton(onPressed: close, child: done),
+          ],
+        ),
+      ),
+    );
+  }
+}

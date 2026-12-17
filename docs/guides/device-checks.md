@@ -145,7 +145,7 @@ Have cards in at least three months, a couple's anniversary, and one date today 
 
 Put a vCard from Contacts (share a contact as a card), a `.ics` export from Google Calendar and a CSV saved from Numbers or Excel where the phone can reach them (Files on iPhone, Downloads on Android). Have one person already in Datebook who is also in a file.
 
-1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with a line saying which files Datebook reads, **Import from Contacts**, **Import a file** and Cancel.
+1. Open Settings: **Import** sits above Export. Tap it: an action sheet on iPhone, a bottom sheet on Android, with a line saying which files Datebook reads, **Import from Contacts**, **Import from Calendar**, **Import a file** and Cancel.
 2. Tap **Import a file** and pick the vCard. The preview rises with ✕ and "From a file": the cards two to a row in their colours, each with a tick, and "N of N selected" with **Add N cards** at the bottom. Contacts saved without a year show no year.
 3. Pick the CSV: the person already in Datebook is unticked with "Already in Datebook". Tap a card: its tick goes and comes back, with a light tap each time. **Select none** dims Add; **Select all** ticks every card.
 4. Tap **Add**: you feel the save tap, the sheet closes and Coming up is on the soonest imported card. The first time, the notifications explanation follows.
@@ -161,6 +161,12 @@ Put a vCard from Contacts (share a contact as a card), a `.ics` export from Goog
 11. Nothing asks for Contacts at launch. On the welcome card tap **Import from Contacts**: the system prompt shows "Datebook reads birthdays and anniversaries to make cards. Nothing leaves your phone." Allow it (on iPhone, also try **Limit access** with two contacts chosen: only theirs appear).
 12. The preview says "From Contacts": a card per birthday and anniversary, the couple's anniversary as one card with both names, birthdays saved without a year showing none, and the contact already in Datebook unticked with "Already in Datebook". **Add** saves them as in step 4.
 13. Delete the app, install it again and tap **Don't Allow** at the prompt: nothing else shows, and the welcome card now reads **Add your first card** with a line saying where to turn Contacts on. In Settings, **Import** → **Import from Contacts** shows "Contacts is off for Datebook" with **Open Settings**, which opens Datebook's page in the system Settings. Turn Contacts on there and come back: the welcome card offers Import from Contacts again.
+
+**Calendar.** With a calendar holding a yearly all-day "Mum's birthday", a yearly "Diwali party" and some meetings, and the phone's Birthdays calendar on:
+
+14. Settings → **Import** → **Import from Calendar**: the system prompt shows "Datebook reads the yearly events in the calendars you choose to make cards. Nothing leaves your phone." Allow it.
+15. "Choose calendars" lists the phone's calendars with switches, all off, without Birthdays; **Show dates** is dimmed. Turn one on: "1 calendar chosen", and Show dates works. Tap it: the preview "From Calendar" replaces the list, with Mum's birthday and a "Diwali party" day, no year on either, and no meetings.
+16. Decline Calendar on a fresh install, then tap **Import from Calendar** again: "Calendar is off for Datebook" with **Open Settings**.
 
 ## 8a. Export (spec 013)
 
