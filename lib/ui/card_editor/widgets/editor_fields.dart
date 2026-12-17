@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion.dart';
-import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
@@ -76,45 +75,44 @@ class KindField extends StatelessWidget {
   }
 }
 
-/// An anniversary's second person: someone already in Datebook, or a new
-/// name (story 2.1).
-class SecondPersonField extends StatelessWidget {
+/// An anniversary's second person, typed by name; no names are suggested
+/// (D129).
+class SecondPersonField extends StatefulWidget {
   const SecondPersonField({
     required this.name,
-    required this.suggest,
     required this.onTyped,
-    required this.onChosen,
     super.key,
   });
 
   final String name;
-  final List<Person> Function(String query) suggest;
   final ValueChanged<String> onTyped;
-  final ValueChanged<Person> onChosen;
+
+  @override
+  State<SecondPersonField> createState() => _SecondPersonFieldState();
+}
+
+class _SecondPersonFieldState extends State<SecondPersonField> {
+  late final _controller = TextEditingController(text: widget.name);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return Autocomplete<Person>(
-      initialValue: TextEditingValue(text: name),
-      displayStringForOption: (person) => person.name,
-      optionsBuilder: (value) => suggest(value.text),
-      onSelected: onChosen,
-      fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            onTapOutside: dismissKeyboard,
-            decoration: formDecoration(
-              context,
-              label: strings.secondPerson,
-              hint: strings.secondPersonHint,
-              icon: EditorIcons.secondPerson,
-            ),
-            textCapitalization: TextCapitalization.words,
-            onChanged: onTyped,
-            onSubmitted: (_) => onSubmitted(),
-          ),
+    return TextField(
+      controller: _controller,
+      onTapOutside: dismissKeyboard,
+      decoration: formDecoration(
+        context,
+        label: strings.secondPerson,
+        icon: EditorIcons.secondPerson,
+      ),
+      textCapitalization: TextCapitalization.words,
+      onChanged: widget.onTyped,
     );
   }
 }

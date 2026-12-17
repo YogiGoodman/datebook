@@ -317,9 +317,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                                 _row(
                                   SecondPersonField(
                                     name: draft.people[1].name,
-                                    suggest: state.partnersFor,
                                     onTyped: _viewModel.nameSecond,
-                                    onChosen: _viewModel.chooseSecond,
                                   ),
                                 ),
                               if (draft.kind == OccasionKind.other)

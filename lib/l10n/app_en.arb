@@ -651,10 +651,6 @@
   "@secondPerson": {
     "description": "Label of an anniversary's second person field."
   },
-  "secondPersonHint": "Choose or type a name",
-  "@secondPersonHint": {
-    "description": "Hint inside an anniversary's second person field."
-  },
   "colorField": "Colour",
   "@colorField": {
     "description": "Label above the card colour swatches."

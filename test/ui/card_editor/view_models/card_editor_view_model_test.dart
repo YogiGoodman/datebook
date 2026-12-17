@@ -209,31 +209,6 @@ void main() {
       expect(stateOf(newCard).draft.remindDayBefore, isFalse);
     });
 
-    test('partners are found by name, never the first person', () async {
-      const target = (occasionId: 'mum-birthday', circleId: null, name: null);
-      await open(target);
-
-      expect(stateOf(target).partnersFor('l').map((p) => p.id), ['leah']);
-      expect(stateOf(target).partnersFor('mum'), isEmpty);
-      expect(stateOf(target).partnersFor(' '), isEmpty);
-    });
-
-    test('typing over a chosen person starts a new one', () async {
-      final viewModel = await open(newCard);
-      viewModel
-        ..chooseKind(OccasionKind.anniversary)
-        ..chooseSecond(library.people['leah']!);
-      expect(stateOf(newCard).draft.people[1].id, 'leah');
-
-      viewModel.nameSecond('Leah B');
-      final second = stateOf(newCard).draft.people[1];
-      expect(second.id, isNot('leah'));
-      expect(second.name, 'Leah B');
-
-      viewModel.nameSecond('Leah Brown');
-      expect(stateOf(newCard).draft.people[1].id, second.id);
-    });
-
     test('typing renames a second person already on the card', () async {
       library.occasionPeople['mum-birthday'] = ['mum', 'leah'];
       library.occasions['mum-birthday'] = anOccasion(

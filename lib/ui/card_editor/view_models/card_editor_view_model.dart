@@ -67,18 +67,6 @@ abstract class CardEditorState with _$CardEditorState {
         ],
     };
   }
-
-  /// People to offer as an anniversary's second person, by name.
-  List<Person> partnersFor(String query) {
-    final text = query.trim().toLowerCase();
-    if (text.isEmpty) return const [];
-    final first = draft.people.first.id;
-    return [
-      for (final person in people.values)
-        if (person.id != first && person.name.toLowerCase().contains(text))
-          person,
-    ]..sort((a, b) => a.name.compareTo(b.name));
-  }
 }
 
 final cardEditorViewModelProvider = AsyncNotifierProvider.autoDispose
@@ -209,28 +197,11 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
 
   /// Typing renames a second person who is new or was already on the card;
   /// typing over someone chosen from the list starts a new person instead.
-  void nameSecond(String name) => edit((draft) {
-    final second = draft.people[1];
-    final keep =
-        !state.requireValue.people.containsKey(second.id) ||
-        state.requireValue.original.people.any((p) => p.id == second.id);
-    return draft.copyWith(
-      people: [
-        draft.people.first,
-        keep ? second.copyWith(name: name) : _newPerson(name),
-      ],
-    );
-  });
-
-  void chooseSecond(Person person) => edit(
+  void nameSecond(String name) => edit(
     (draft) => draft.copyWith(
       people: [
         draft.people.first,
-        DraftPerson(
-          id: person.id,
-          name: person.name,
-          photoPath: person.photoPath,
-        ),
+        draft.people[1].copyWith(name: name),
       ],
     ),
   );
