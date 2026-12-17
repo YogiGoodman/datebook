@@ -89,16 +89,17 @@ void main() {
       expect(library.settings[SettingsFlag.dayBeforeByDefault.key], 'true');
     });
 
-    test(
-      'turned off, nothing changes and new cards start without it',
-      () async {
-        add('mum', 'Mum', OccasionKind.birthday);
+    test('turned off, it turns off for the cards so far and new cards '
+        'start without it', () async {
+      add('mum', 'Mum', OccasionKind.birthday);
+      library.people['Mum'] = library.people['Mum']!.copyWith(
+        remindDayBefore: true,
+      );
 
-        await explain.answer(turnOn: true, dayBefore: false);
+      await explain.answer(turnOn: true, dayBefore: false);
 
-        expect(library.people['Mum']!.remindDayBefore, isFalse);
-        expect(library.settings[SettingsFlag.dayBeforeByDefault.key], 'false');
-      },
-    );
+      expect(library.people['Mum']!.remindDayBefore, isFalse);
+      expect(library.settings[SettingsFlag.dayBeforeByDefault.key], 'false');
+    });
   });
 }

@@ -1,7 +1,7 @@
 import 'package:datebook/domain/reminders/reminder_settings.dart';
 import 'package:datebook/utils/result.dart';
 
-/// One-time hints, stored under [key] and false until written.
+/// Flags stored under [key], reading [fallback] until written.
 enum SettingsFlag {
   pagingSeen('hint.pagingSeen'),
   holdSeen('hint.holdSeen'),
@@ -11,11 +11,12 @@ enum SettingsFlag {
   notificationsAsked('notifications.asked'),
 
   /// New cards start with the day-before nudge on (C11, A34).
-  dayBeforeByDefault('reminders.dayBeforeByDefault');
+  dayBeforeByDefault('reminders.dayBeforeByDefault', fallback: true);
 
-  const SettingsFlag(this.key);
+  const SettingsFlag(this.key, {this.fallback = false});
 
   final String key;
+  final bool fallback;
 }
 
 /// Missing or unreadable values read as their defaults.
