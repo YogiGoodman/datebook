@@ -136,11 +136,8 @@ abstract final class AppSizes {
   /// show a photo uncropped, drawn at 1080 by 1350 pixels (D124).
   static const double shareWidth = 360;
 
-  /// The light that runs once round the card on the day itself: its line,
-  /// its soft band and the share of the edge it covers (D127).
-  static const double todayLoopLine = 3;
-  static const double todayLoopBand = 9;
-  static const double todayLoopLength = 0.3;
+  /// The border of a birthday or anniversary card on the day itself (D127).
+  static const double todayEdge = 2;
   static const double shareHeight = 450;
   static const double sharePixelRatio = 3;
   static const double shareSphere = 168;

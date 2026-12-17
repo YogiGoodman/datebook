@@ -47,14 +47,6 @@ abstract final class AppColors {
 
 /// How far colours are mixed for depth and shading (D24, D55, D80 to D83).
 abstract final class AppDepth {
-  /// The soft band under the light that runs round the card on the day
-  /// itself (D127).
-  static const todayLoopGlow = 0.35;
-
-  /// The light is the card's own hue, bright and clear, in either theme.
-  static const todayLoopLightness = 0.62;
-  static const todayLoopSaturation = 0.75;
-
   /// Share's picture: the glow behind the face, the rings around it, the
   /// face's ring and the name of the app (D124).
   static const shareGlow = 0.55;
@@ -93,6 +85,8 @@ final class CardSwatch {
     required this.inkLight,
     required this.dark,
     required this.inkDark,
+    required this.accentLight,
+    required this.accentDark,
   });
 
   /// As stored in `people.color`.
@@ -101,6 +95,14 @@ final class CardSwatch {
   final Color inkLight;
   final Color dark;
   final Color inkDark;
+
+  /// The border of the card on the day itself: L* 45 in light, 75 in dark,
+  /// at least 3:1 against the fill (D127).
+  final Color accentLight;
+  final Color accentDark;
+
+  Color accent(Brightness brightness) =>
+      brightness == Brightness.dark ? accentDark : accentLight;
 
   Color fill(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
@@ -128,6 +130,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF4A2310),
     dark: Color(0xFF743411),
     inkDark: Color(0xFFFBE3D2),
+    accentLight: Color(0xFFA1572F),
+    accentDark: Color(0xFFFAA478),
   );
   static const butter = CardSwatch(
     name: 'butter',
@@ -135,6 +139,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF3E2C06),
     dark: Color(0xFF5B4300),
     inkDark: Color(0xFFF8EDCB),
+    accentLight: Color(0xFF85661A),
+    accentDark: Color(0xFFDBB365),
   );
   static const sage = CardSwatch(
     name: 'sage',
@@ -142,6 +148,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF1C3A1A),
     dark: Color(0xFF24502C),
     inkDark: Color(0xFFDDEFD9),
+    accentLight: Color(0xFF2D793E),
+    accentDark: Color(0xFF7ECA88),
   );
   static const mint = CardSwatch(
     name: 'mint',
@@ -149,6 +157,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF0F3532),
     dark: Color(0xFF00504C),
     inkDark: Color(0xFFD6F0EC),
+    accentLight: Color(0xFF0B7772),
+    accentDark: Color(0xFF0BCEC5),
   );
   static const sky = CardSwatch(
     name: 'sky',
@@ -156,6 +166,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF16304F),
     dark: Color(0xFF21467D),
     inkDark: Color(0xFFDCE8F8),
+    accentLight: Color(0xFF3C6AB4),
+    accentDark: Color(0xFF9BB8FF),
   );
   static const lilac = CardSwatch(
     name: 'lilac',
@@ -163,6 +175,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF30184F),
     dark: Color(0xFF553782),
     inkDark: Color(0xFFEAE0F7),
+    accentLight: Color(0xFF7B5CA5),
+    accentDark: Color(0xFFCDA9F9),
   );
   static const rose = CardSwatch(
     name: 'rose',
@@ -170,6 +184,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF4A1528),
     dark: Color(0xFF7E2648),
     inkDark: Color(0xFFF9E0E8),
+    accentLight: Color(0xFFAD486C),
+    accentDark: Color(0xFFFF9BBA),
   );
 
   static const coral = CardSwatch(
@@ -178,6 +194,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF501B14),
     dark: Color(0xFF73332F),
     inkDark: Color(0xFFFFE4DE),
+    accentLight: Color(0xFFAD4D47),
+    accentDark: Color(0xFFFF9F96),
   );
   static const sand = CardSwatch(
     name: 'sand',
@@ -185,6 +203,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF3A2911),
     dark: Color(0xFF534432),
     inkDark: Color(0xFFF5E9DC),
+    accentLight: Color(0xFF8E621E),
+    accentDark: Color(0xFFE4AF68),
   );
   static const lagoon = CardSwatch(
     name: 'lagoon',
@@ -192,6 +212,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF003342),
     dark: Color(0xFF074E5B),
     inkDark: Color(0xFFD9EFF5),
+    accentLight: Color(0xFF087588),
+    accentDark: Color(0xFF1CCAE9),
   );
   static const periwinkle = CardSwatch(
     name: 'periwinkle',
@@ -199,6 +221,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF24294E),
     dark: Color(0xFF3D4375),
     inkDark: Color(0xFFEAE9FB),
+    accentLight: Color(0xFF5A65B0),
+    accentDark: Color(0xFFAFB2FE),
   );
   static const orchid = CardSwatch(
     name: 'orchid',
@@ -206,6 +230,8 @@ abstract final class CardPalette {
     inkLight: Color(0xFF451D3F),
     dark: Color(0xFF66355E),
     inkDark: Color(0xFFFAE5F5),
+    accentLight: Color(0xFF9A508E),
+    accentDark: Color(0xFFEF9EE0),
   );
 
   /// In hue order, as the editor shows them (D125).

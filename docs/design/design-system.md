@@ -6,22 +6,22 @@ The card looks the same on every platform. Everything the operating system owns 
 
 ## Colour
 
-`AppColors` holds the page and ink colours. `CardPalette` holds the twelve card colour pairs, in hue order; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88 and D91, all at HCT tone 30; coral, sand, lagoon, periwinkle and orchid from D125).
+`AppColors` holds the page and ink colours. `CardPalette` holds the twelve card colour pairs, in hue order; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88 and D91, all at HCT tone 30; coral, sand, lagoon, periwinkle and orchid from D125). The accent is the border of a birthday or anniversary card on the day itself: L* 45 in light and 75 in dark, at least 3:1 against the card ([D127](../reference/ux-decision-log.md#decision-log)).
 
-| Name | Light card | Light ink | Dark card | Dark ink |
-|---|---|---|---|---|
-| `peach` | `#F7D0AE` | `#4A2310` | `#743411` | `#FBE3D2` |
-| `coral` | `#FFC8BB` | `#501B14` | `#73332F` | `#FFE4DE` |
-| `butter` | `#F3E1B3` | `#3E2C06` | `#5B4300` | `#F8EDCB` |
-| `sand` | `#ECDCCA` | `#3A2911` | `#534432` | `#F5E9DC` |
-| `sage` | `#CFE5CC` | `#1C3A1A` | `#24502C` | `#DDEFD9` |
-| `mint` | `#CBE6E3` | `#0F3532` | `#00504C` | `#D6F0EC` |
-| `lagoon` | `#B8E2EE` | `#003342` | `#074E5B` | `#D9EFF5` |
-| `sky` | `#C9DBF2` | `#16304F` | `#21467D` | `#DCE8F8` |
-| `periwinkle` | `#D5D4F5` | `#24294E` | `#3D4375` | `#EAE9FB` |
-| `lilac` | `#E1D3F1` | `#30184F` | `#553782` | `#EAE0F7` |
-| `orchid` | `#F3CEEB` | `#451D3F` | `#66355E` | `#FAE5F5` |
-| `rose` | `#F4D3DE` | `#4A1528` | `#7E2648` | `#F9E0E8` |
+| Name | Light card | Light ink | Light accent | Dark card | Dark ink | Dark accent |
+|---|---|---|---|---|---|---|
+| `peach` | `#F7D0AE` | `#4A2310` | `#A1572F` | `#743411` | `#FBE3D2` | `#FAA478` |
+| `coral` | `#FFC8BB` | `#501B14` | `#AD4D47` | `#73332F` | `#FFE4DE` | `#FF9F96` |
+| `butter` | `#F3E1B3` | `#3E2C06` | `#85661A` | `#5B4300` | `#F8EDCB` | `#DBB365` |
+| `sand` | `#ECDCCA` | `#3A2911` | `#8E621E` | `#534432` | `#F5E9DC` | `#E4AF68` |
+| `sage` | `#CFE5CC` | `#1C3A1A` | `#2D793E` | `#24502C` | `#DDEFD9` | `#7ECA88` |
+| `mint` | `#CBE6E3` | `#0F3532` | `#0B7772` | `#00504C` | `#D6F0EC` | `#0BCEC5` |
+| `lagoon` | `#B8E2EE` | `#003342` | `#087588` | `#074E5B` | `#D9EFF5` | `#1CCAE9` |
+| `sky` | `#C9DBF2` | `#16304F` | `#3C6AB4` | `#21467D` | `#DCE8F8` | `#9BB8FF` |
+| `periwinkle` | `#D5D4F5` | `#24294E` | `#5A65B0` | `#3D4375` | `#EAE9FB` | `#AFB2FE` |
+| `lilac` | `#E1D3F1` | `#30184F` | `#7B5CA5` | `#553782` | `#EAE0F7` | `#CDA9F9` |
+| `orchid` | `#F3CEEB` | `#451D3F` | `#9A508E` | `#66355E` | `#FAE5F5` | `#EF9EE0` |
+| `rose` | `#F4D3DE` | `#4A1528` | `#AD486C` | `#7E2648` | `#F9E0E8` | `#FF9BBA` |
 
 Rules:
 
