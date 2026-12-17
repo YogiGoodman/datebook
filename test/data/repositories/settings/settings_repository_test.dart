@@ -36,6 +36,20 @@ void main() {
         expect(await settings.readFlag(SettingsFlag.pagingSeen), isFalse);
       });
 
+      test('A34 the day-before nudge is on until turned off', () async {
+        expect(
+          await settings.readFlag(SettingsFlag.dayBeforeByDefault),
+          isTrue,
+        );
+
+        await settings.writeFlag(SettingsFlag.dayBeforeByDefault, value: false);
+
+        expect(
+          await settings.readFlag(SettingsFlag.dayBeforeByDefault),
+          isFalse,
+        );
+      });
+
       test('a time out of range reads as the default', () async {
         await repos.writeRawSetting('digest.time', '24:00');
 
@@ -54,9 +68,9 @@ void main() {
         expect(await settings.watchReminderSettings().first, evening);
       });
 
-      test('flags are false until written', () async {
+      test('flags read their fallback until written', () async {
         for (final flag in SettingsFlag.values) {
-          expect(await settings.readFlag(flag), isFalse);
+          expect(await settings.readFlag(flag), flag.fallback);
         }
 
         expect(

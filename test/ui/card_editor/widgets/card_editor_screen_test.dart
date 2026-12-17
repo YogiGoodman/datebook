@@ -1048,7 +1048,7 @@ void main() {
   });
 
   group('story 5', () {
-    testWidgets('S5.2 the day-before nudge is saved on the person', (
+    testWidgets('S5.2 the day-before switch is saved on the person', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -1059,7 +1059,7 @@ void main() {
       await save(tester);
 
       final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
-      expect(mum.remindDayBefore, isTrue);
+      expect(mum.remindDayBefore, isFalse);
     });
 
     testWidgets('S5.3 a swatch changes the card colour live', (tester) async {
