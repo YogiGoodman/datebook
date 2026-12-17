@@ -10,8 +10,9 @@ typedef AddChoice = ({String label, IconData icon, VoidCallback onPressed});
 /// Settings leading, the dots or counter centred, Add trailing (FR-005, D47).
 /// A null callback shows its button disabled until that screen's spec.
 /// With [addChoices], Add is a pull-down menu instead (spec 010). With
-/// [onAllDates] and [onSearch], the calendar button and Search sit before
-/// Add (specs 016 and 011).
+/// [onAllDates] and [onSearch], the All dates toggle and Search sit before
+/// Add (specs 016 and 011); while [allDates] is on, the middle says how many
+/// dates there are (D121).
 class BottomBar extends StatelessWidget {
   const BottomBar({
     required this.count,
@@ -23,6 +24,7 @@ class BottomBar extends StatelessWidget {
     this.addChoices,
     this.onSearch,
     this.onAllDates,
+    this.allDates = false,
     super.key,
   });
 
@@ -36,6 +38,7 @@ class BottomBar extends StatelessWidget {
   final List<AddChoice>? addChoices;
   final VoidCallback? onSearch;
   final VoidCallback? onAllDates;
+  final bool allDates;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +93,12 @@ class BottomBar extends StatelessWidget {
           Expanded(
             child: count == 0
                 ? const SizedBox(height: AppSizes.dotsHeight)
+                : allDates
+                ? Text(
+                    strings.allDatesMonthCount(count),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  )
                 : PageDots(
                     count: count,
                     index: index,
@@ -97,15 +106,20 @@ class BottomBar extends StatelessWidget {
                     onNext: onNext,
                   ),
           ),
-          if (onAllDates case final allDates?)
+          if (onAllDates case final toggle?)
             IconButton(
-              tooltip: strings.allDatesButton,
-              onPressed: allDates,
-              icon: Icon(
-                Theme.of(context).platform == TargetPlatform.iOS
-                    ? CupertinoIcons.calendar
-                    : Icons.calendar_month_outlined,
-              ),
+              tooltip: allDates ? strings.cardsButton : strings.allDatesButton,
+              isSelected: allDates,
+              onPressed: toggle,
+              style: allDates
+                  ? IconButton.styleFrom(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                    )
+                  : null,
+              icon: const Icon(Icons.event_note_outlined),
+              selectedIcon: const Icon(Icons.view_day_outlined),
             ),
           if (onSearch case final search?)
             IconButton(

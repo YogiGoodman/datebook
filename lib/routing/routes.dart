@@ -5,8 +5,6 @@ abstract final class Routes {
   static const editCardPattern = '/card/:occasionId/edit';
   static const settings = '/settings';
 
-  /// Every coming date by month (spec 016).
-  static const allDates = '/all-dates';
   static const newCirclePath = '/circles/new';
   static const circlePattern = '/circles/:circleId';
   static const editCirclePattern = '/circles/:circleId/edit';

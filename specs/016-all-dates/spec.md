@@ -2,21 +2,21 @@
 
 **Status:** Built; device check left · **Milestone:** M4 · **Depends on:** 005, 010, 011
 
-The whole year at a glance: a calendar button in Coming up's bottom bar opens every coming date, grouped by month, as people rather than cards. Coming up shows one date at a time; this shows them all, so the person can see a busy month coming, or check who's in March, without swiping through the stack. The owner asked for it on 16 December 2026 and chose this design the same day, after six rounds of mockups (D115).
+The whole year at a glance: a toggle in Coming up's bottom bar shows every coming date in place of the cards, grouped by month, as people rather than cards. Coming up shows one date at a time; this shows them all, so the person can see a busy month coming, or check who's in March, without swiping through the stack. The owner asked for it on 16 December 2026 and chose this design the same day, after six rounds of mockups (D115).
 
 ## User stories
 
 ### Story 1: See the year (P1)
 
-The person taps the calendar button and sees everyone's next date for the coming twelve months, a month at a time, with how far away each is.
+The person taps the All dates toggle and sees everyone's next date for the coming twelve months, a month at a time, with how far away each is.
 
 **Why P1:** it is the feature.
 
-**Independent test:** with cards in three months, tap the calendar button and check the months, rows and countdowns against the cards.
+**Independent test:** with cards in three months, tap the All dates toggle and check the months, rows and countdowns against the cards.
 
 **Acceptance scenarios**
 
-1. **Given** Coming up with cards, **when** the calendar button in the bottom bar is tapped, **then** All dates opens as a sheet with "All dates" and Close (✕, as in Settings; D96), starting at the current month.
+1. **Given** Coming up with cards, **when** the All dates toggle in the bottom bar is tapped, **then** Coming up shows every date by month in place of the cards, starting at the current month; the switch and the bar stay, the toggle shows the card-stack symbol on a tint, and the counter says how many dates there are (D121).
 2. **Given** All dates, **when** it shows, **then** the dates are grouped by month for the next 12 months, soonest first, each month under a small heading such as "JANUARY 2027"; months with no dates are left out.
 3. **Given** a month, **when** it shows, **then** its dates sit in one rounded group, one row each: the face with a thin gap and a ring in the card's colour, the name or the couple's names, one line such as "Turns 61 · 12 Jan · Tue" ("Birthday" when the year is unknown, "Anniversary", "In memory" or the label), and the countdown ("Tomorrow", "8 days") in a capsule in the card's colour.
 4. **Given** today's date, **when** All dates shows, **then** its row says "Today".
@@ -35,11 +35,11 @@ Each month shows one card whole, at first its soonest. The person taps another a
 2. **Given** a month, **when** a folded card is tapped, **then** it opens in place to show whole, with its date tile, meaning and weekday, and the month's open card folds, both in one spring; no screen opens over the list. Tapping the open card does nothing. The next card sits over the open card's bottom edge, as everywhere in the stack, with no gap. Edit, Delete and the card's actions stay on Coming up (owner, 16 and 17 December 2026, replacing "the sheet closes and the stack moves to that card", then "it grows into the opened card over All dates", then "a second tap folds it back").
 3. With Reduce Motion, the cards swap without the spring.
 4. Other months keep their open card.
-5. **Given** All dates, **when** Close or Android back is used, **then** it closes and Coming up's stack stays where it was. It closes as Settings does, which has no swipe down.
+5. **Given** All dates, **when** the toggle is tapped again, **then** the cards come back with the stack where it was; **when** a search result is picked, **then** the cards come back with the stack at that card (D121).
 
 ## Edge cases
 
-- No cards: the calendar button is hidden, as Search is, because the welcome card is the only thing to see.
+- No cards: the All dates toggle is hidden, as Search is, because the welcome card is the only thing to see.
 - A person with two dates (a birthday and an "other" day) has two rows, each labelled, as on their cards (D70).
 - A couple's card shows their card's face, both initials on one sphere, and both names (owner's third review).
 - 29 February in a common year shows on 28 February, as everywhere (C4).
@@ -48,7 +48,7 @@ Each month shows one card whole, at first its soonest. The person taps another a
 
 ## Requirements
 
-- **FR-001**: Coming up's bottom bar MUST have a calendar button between the counter and Search: the SF Symbol `calendar` on iOS and Material's `calendar_month` on Android, labelled "All dates" for screen readers and as its tooltip (source: owner, 16 December 2026; [HIG Toolbars: "Prefer simple, recognizable symbols"](https://developer.apple.com/design/human-interface-guidelines/toolbars)).
+- **FR-001**: Coming up's bottom bar MUST have an All dates toggle between the counter and Search that switches Coming up in place between the cards and All dates: a calendar page with rows (Material's `event_note`) while the cards show, named "All dates", and a stack of cards (Material's `view_day`) on a tint while All dates shows, named "Cards"; each name is its tooltip and is spoken with its selected state (owner, 17 December 2026; [HIG Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars), [M3 icon buttons (toggle)](https://m3.material.io/components/icon-buttons/guidelines), D121).
 - **FR-002**: All dates MUST show the same dates as Coming up, in the same order, grouped by calendar month; no new table or query (C1).
 - **FR-003**: Each month MUST show its name as a heading with its number of dates, over its cards as a stack, each overlapping the one before, one card whole, at first the soonest (owner's third review, amending the grouped list; [HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) for headings that separate groups, D40 for the stack).
 - **FR-004**: Each card MUST be filled with its own colour and ink, as on Coming up (D04, D115).
@@ -61,7 +61,7 @@ Each month shows one card whole, at first its soonest. The person taps another a
 
 ## Success criteria
 
-- **SC-001**: From Coming up, any date in the next 12 months is two taps away: the calendar button, then its card.
+- **SC-001**: From Coming up, any date in the next 12 months is two taps away: the All dates toggle, then its card.
 - **SC-002**: All dates with 200 cards opens and scrolls without a dropped frame on the reference phones (spec 015).
 
 ## Out of scope
@@ -82,5 +82,5 @@ On a phone the grouped list looked plain, and the owner chose the stacks design 
 - Its cards lie in a stack in their own colours, each overlapping the one before, as the cards inside a circle do (D40). Every card shows its face, the names, what and when ("Turns 61 · 12 Jan") and the countdown ("In 8 days"). One card, at first the month's soonest, shows whole: its date tile, what it means and the weekday (D119).
 - A couple shows one face with both initials, as on their card.
 - At the first accessibility text size the countdown moves under the name and the line under it goes, so a card keeps to one face's height.
-- [NEEDS CLARIFICATION: the owner found the calendar symbol unclear ("looks like you can modify the date"). Asked on 16 December 2026 where All dates should live: a third view in the top switch (recommended), the words "All dates" in the bottom bar, or a clearer symbol. FR-001 changes with the answer.]
+- **All dates is a view of Coming up, switched in place (D121).** The owner found the calendar symbol unclear ("looks like you can modify the date") and, on 17 December 2026, after mockups of a third view in the top switch, words in the bar and an in-place switch, chose a toggle in the bar with a calendar page with rows, paired with a card-stack symbol to go back. All dates is another view of the same dates, so it changes Coming up in place, as Files switches icons and list, rather than opening a sheet with ✕. Amends story 1.1, story 2.5 and FR-001.
 

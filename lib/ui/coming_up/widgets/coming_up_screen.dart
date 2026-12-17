@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
+import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
 import 'package:datebook/ui/card_editor/widgets/notifications_explainer.dart';
 import 'package:datebook/ui/circles/view_models/circles_view_model.dart';
 import 'package:datebook/ui/circles/widgets/add_to_circle.dart';
@@ -163,14 +164,18 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
 
   void _pick(CardView card, ComingUpState state) {
     _closeSearch();
+    setState(() => _allDates = false);
     _moveTo(
       state.cards.indexWhere((c) => c.occasionId == card.occasionId),
       state,
     );
   }
 
-  /// All dates is a look ahead; the stack stays where it was (D119).
-  void _openAllDates() => unawaited(context.push(Routes.allDates));
+  /// Coming up as every date by month, in place; the stack keeps its place
+  /// for when it comes back (D121).
+  var _allDates = false;
+
+  void _toggleAllDates() => setState(() => _allDates = !_allDates);
 
   void _setCircleIndex(int index, List<CircleView> circles) {
     setState(() => _circleIndex = index);
@@ -326,7 +331,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
         ? (_circleIndex < shownCircles.length
               ? shownCircles[_circleIndex].color
               : null)
-        : (_index < cards.length ? cards[_index].color : null);
+        : (_index < cards.length && !_allDates ? cards[_index].color : null);
     final tint = frontColor == null
         ? page
         : Color.lerp(
@@ -345,18 +350,34 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     final Widget comingUp = switch (state) {
       null => const SizedBox.expand(),
       _ when cards.isEmpty => _EmptyStack(onAdd: newCard),
-      final state => PullToSearch(
-        onPull: _openSearch,
-        child: CardStack(
-          key: _stack,
-          cards: cards,
-          controller: _controller!,
-          onIndexChanged: (index) => _setIndex(index, state),
-          onOpen: (card) =>
-              unawaited(context.push(Routes.card(card.occasionId))),
-          onAction: _onAction,
-          onCircle: (card) => unawaited(_openCircle(card)),
-        ),
+      final state => Stack(
+        fit: StackFit.expand,
+        children: [
+          // Kept built while hidden, so the stack comes back where it was.
+          Offstage(
+            offstage: _allDates,
+            child: ExcludeFocus(
+              excluding: _allDates,
+              child: TickerMode(
+                enabled: !_allDates,
+                child: PullToSearch(
+                  onPull: _openSearch,
+                  child: CardStack(
+                    key: _stack,
+                    cards: cards,
+                    controller: _controller!,
+                    onIndexChanged: (index) => _setIndex(index, state),
+                    onOpen: (card) =>
+                        unawaited(context.push(Routes.card(card.occasionId))),
+                    onAction: _onAction,
+                    onCircle: (card) => unawaited(_openCircle(card)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_allDates) const AllDatesView(),
+        ],
       ),
     };
     final Widget circleSide = circles == null
@@ -446,7 +467,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                             unawaited(context.push(Routes.settings)),
                         onAdd: newCard,
                         onSearch: cards.isEmpty ? null : _openSearch,
-                        onAllDates: cards.isEmpty ? null : _openAllDates,
+                        onAllDates: cards.isEmpty ? null : _toggleAllDates,
+                        allDates: _allDates && cards.isNotEmpty,
                         count: cards.length,
                         index: dotIndex,
                         onPrevious: () => moveDeck(

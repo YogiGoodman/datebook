@@ -5,7 +5,7 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/all_dates/view_models/all_dates_view_model.dart';
-import 'package:datebook/ui/all_dates/widgets/all_dates_sheet.dart';
+import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,12 +64,12 @@ final _sections = groupByMonth([
 void main() {
   for (final MapEntry(key: name, value: variant) in goldenVariants.entries) {
     for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-      testWidgets('AllDatesSheet ${platform.name} $name', (tester) async {
+      testWidgets('AllDatesView ${platform.name} $name', (tester) async {
         await pumpComponent(
           tester,
           ProviderScope(
             overrides: [allDatesViewModelProvider.overrideWithValue(_sections)],
-            child: const AllDatesSheet(),
+            child: const Scaffold(body: SafeArea(child: AllDatesView())),
           ),
           size: const Size(390, 700),
           brightness: variant.brightness,
@@ -77,7 +77,7 @@ void main() {
           platform: platform,
         );
         await expectLater(
-          find.byType(AllDatesSheet),
+          find.byType(AllDatesView),
           matchesGoldenFile('all_dates/${platform.name}_$name.png'),
         );
       });
