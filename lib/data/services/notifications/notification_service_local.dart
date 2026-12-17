@@ -47,7 +47,7 @@ final class NotificationServiceLocal implements NotificationService {
   Future<void> initialize({required void Function(String route) onTap}) =>
       _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_notification'),
           iOS: DarwinInitializationSettings(
             requestAlertPermission: false,
             requestSoundPermission: false,

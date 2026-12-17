@@ -25,6 +25,7 @@ datebook/
 ├── testing/                   Fakes and builders shared by test/ and integration_test/
 ├── integration_test/          Runs on real devices and simulators
 ├── tool/                      Scripts for contributors, such as check.sh (setup, after every merge)
+│   └── app_icon/              App icon SVG masters and generate.sh, which renders every icon file (017)
 ├── drift_schemas/             One JSON snapshot per database schema version
 ├── android/
 └── ios/
