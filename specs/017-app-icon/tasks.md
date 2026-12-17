@@ -6,4 +6,5 @@
 - [x] T4 Adaptive icon XML, `roundIcon`, keep rule
 - [x] T5 Point notifications at `@drawable/ic_notification`
 - [x] T6 `test/platform/app_icon_test.dart`
-- [ ] T7 Device check: iPhone in light, dark and tinted; Android with round and squircle masks, Themed icons, and a test notification
+- [x] T7 Device check on iPhone (owner, 17 December 2026)
+- [ ] T8 Device check on Android: round and squircle masks, Themed icons, and a test notification
