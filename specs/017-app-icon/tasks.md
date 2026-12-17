@@ -7,4 +7,4 @@
 - [x] T5 Point notifications at `@drawable/ic_notification`
 - [x] T6 `test/platform/app_icon_test.dart`
 - [x] T7 Device check on iPhone (owner, 17 December 2026)
-- [ ] T8 Device check on Android: round and squircle masks, Themed icons, and a test notification
+- [x] T8 Device check on Android: round and squircle masks, Themed icons, and a test notification (owner, 17 December 2026)
