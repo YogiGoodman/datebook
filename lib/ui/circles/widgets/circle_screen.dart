@@ -17,6 +17,7 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/date_stack.dart';
 import 'package:datebook/ui/core/ui/stack_entering.dart';
+import 'package:datebook/ui/export/widgets/share_card_action.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,7 +44,7 @@ class CircleScreen extends ConsumerWidget {
       case CardAction.addToCircle:
         unawaited(addToCircle(context, ref, card.occasionId));
       case CardAction.share:
-        break;
+        unawaited(shareCardFrom(context, ref, card.occasionId));
       case CardAction.delete:
         final viewModel = ref.read(circleViewModelProvider(circleId).notifier);
         unawaited(

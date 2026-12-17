@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 /// The hold menu's actions, in menu order; Delete is last (D62).
 enum CardAction { edit, addToCircle, share, delete }
 
-/// Actions whose screens exist; Share stays disabled until spec 013
-/// (spec 006 FR-004).
+/// Actions whose screens exist (spec 006 FR-004); all of them since Share.
 const enabledCardActions = {
   CardAction.edit,
   CardAction.addToCircle,
+  CardAction.share,
   CardAction.delete,
 };
 
