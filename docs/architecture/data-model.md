@@ -122,6 +122,7 @@ The export format is a public contract, treated like an API (C3).
 {
   "format": "datebook",
   "formatVersion": 1,
+  "appVersion": "1.0.0",
   "exportedAt": "2026-12-14T09:00:00Z",
   "people": [
     { "id": "6f1c…", "name": "Sam", "color": "sky", "photo": "photos/6f1c….jpg",
@@ -140,7 +141,8 @@ The export format is a public contract, treated like an API (C3).
 ```
 
 - `exportedAt` is the only instant in the file, written in UTC with a `Z`.
-- `circles`, `photo`, `notes`, `year`, `label` and `remindDayBefore` are optional. A missing list reads as empty, and a missing flag reads as its default.
+- `appVersion` is the Datebook version that wrote the file, so a reader too old for it can say which version it needs.
+- `appVersion`, `circles`, `photo`, `notes`, `year`, `label` and `remindDayBefore` are optional. A missing list reads as empty, and a missing flag reads as its default.
 - Re-importing matches on `id`: a known id updates the card, an unknown id adds one, and a likely duplicate (same name and same date under a different id) starts unticked in the preview.
 
 The pre-build review called this shape `formatVersion 2`, because the v1 plan's nested format came first. That earlier format never shipped, so the first released shape is version 1 ([decision A9](decisions.md#a9-first-released-file-format-is-formatversion-1)).
