@@ -248,45 +248,38 @@ void main() {
         expect(find.text('8 of 10'), findsOneWidget);
       }
 
-      double stackScale(WidgetTester tester) => tester
-          .widget<ScaleTransition>(
-            find
-                .ancestor(
-                  of: find.byType(CardStack),
-                  matching: find.byType(ScaleTransition),
-                )
-                .first,
-          )
-          .scale
-          .value;
+      double stackRight(WidgetTester tester) =>
+          tester.getTopRight(find.byType(CardStack)).dx;
 
-      testWidgets('D122 Cards brings the stack back rising, at its card', (
+      testWidgets('D122 Cards turns the stack in like a page, at its card', (
         tester,
       ) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await atPriya(tester);
+        final right = stackRight(tester);
         await _open(tester);
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 120));
         expect(find.byType(RiffleOverlay), findsNothing);
-        expect(stackScale(tester), lessThan(1));
-        expect(find.text('8 of 10'), findsOneWidget);
+        expect(stackRight(tester), lessThan(right));
         await tester.pumpAndSettle();
-        expect(stackScale(tester), 1);
+        expect(stackRight(tester), right);
         expect(find.text('8 of 10'), findsOneWidget);
       });
 
-      testWidgets('D122 All dates slides each month down from its name', (
+      testWidgets('D122 All dates: only the first open card rises in', (
         tester,
       ) async {
         await pumpHome(tester, tenCards(), platform: platform);
         await tester.tap(find.byTooltip('All dates'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        final moving = tester.getTopLeft(inView('Ann')).dy;
+        final first = tester.getTopLeft(inView('Ann')).dy;
+        final second = tester.getTopLeft(inView('Ben')).dy;
         await tester.pumpAndSettle();
-        expect(moving, lessThan(tester.getTopLeft(inView('Ann')).dy));
+        expect(first, greaterThan(tester.getTopLeft(inView('Ann')).dy));
+        expect(second, tester.getTopLeft(inView('Ben')).dy);
       });
 
       testWidgets('D122 with Reduce Motion, the switch only fades', (
@@ -297,6 +290,7 @@ void main() {
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         await atPriya(tester);
+        final right = stackRight(tester);
         await tester.tap(find.byTooltip('All dates'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
@@ -306,7 +300,7 @@ void main() {
         await tester.tap(find.byTooltip('Cards'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        expect(stackScale(tester), 1);
+        expect(stackRight(tester), right);
         await tester.pumpAndSettle();
         expect(find.text('8 of 10'), findsOneWidget);
       });

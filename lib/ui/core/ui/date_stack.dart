@@ -21,6 +21,7 @@ class DateStack extends StatelessWidget {
     this.onTapOpen,
     this.actions,
     this.wrap,
+    this.wrapSlot,
     super.key,
   });
 
@@ -42,8 +43,13 @@ class DateStack extends StatelessWidget {
   /// Wraps each card, for a hold menu or a hero.
   final Widget Function(CardView card, Widget child)? wrap;
 
+  /// Wraps each card's slot, outside its clip, to move it whole.
+  final Widget Function(CardView card, Widget slot)? wrapSlot;
+
   /// The last card, which a stack opens first, as nothing covers it.
   static String firstOpen(List<CardView> cards) => cards.last.occasionId;
+
+  static Widget _same(CardView card, Widget slot) => slot;
 
   Widget _wrapped(CardView card, Widget child) =>
       wrap == null ? child : wrap!(card, child);
@@ -63,22 +69,25 @@ class DateStack extends StatelessWidget {
             tween: Tween(end: card.occasionId == open ? 1 : 0),
             duration: reduceMotion ? Duration.zero : AppMotion.expandDuration,
             curve: AppMotion.expandCurve,
-            builder: (context, t, _) => _Slot(
-              reveal: t,
-              peek: peek,
-              tucked: i < cards.length - 1,
-              child: _wrapped(
-                card,
-                _StackCard(
-                  card: card,
-                  reveal: t,
-                  tucked: i < cards.length - 1,
-                  actions: actions?.call(card),
-                  onTap: card.occasionId != open
-                      ? () => onTap(card)
-                      : onTapOpen == null
-                      ? null
-                      : () => onTapOpen!(card),
+            builder: (context, t, _) => (wrapSlot ?? _same)(
+              card,
+              _Slot(
+                reveal: t,
+                peek: peek,
+                tucked: i < cards.length - 1,
+                child: _wrapped(
+                  card,
+                  _StackCard(
+                    card: card,
+                    reveal: t,
+                    tucked: i < cards.length - 1,
+                    actions: actions?.call(card),
+                    onTap: card.occasionId != open
+                        ? () => onTap(card)
+                        : onTapOpen == null
+                        ? null
+                        : () => onTapOpen!(card),
+                  ),
                 ),
               ),
             ),
