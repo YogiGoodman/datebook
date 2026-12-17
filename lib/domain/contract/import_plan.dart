@@ -35,6 +35,7 @@ Map<String, CardColor> previewColors(
 /// story 1.3). Ids from a `.datebook` file are kept; everyone else gets a
 /// new id from [newId] and their [previewColors] colour.
 /// [photoNames] maps a photo's path in the file to its stored file name.
+/// People from other sources take [remindByDefault] (C11, A34).
 ({
   List<OccasionCard> cards,
   List<({Circle circle, List<String> memberIds})> circles,
@@ -46,6 +47,7 @@ planImport(
   required List<Circle> existingCircles,
   required String Function() newId,
   Map<String, String> photoNames = const {},
+  bool remindByDefault = false,
 }) {
   final colors = previewColors(preview, peopleColors);
   final people = <String, Person>{};
@@ -58,7 +60,10 @@ planImport(
         color: colors[key]!,
         photoPath: from.photo == null ? null : photoNames[from.photo],
         notes: from.notes,
-        remindDayBefore: from.remindDayBefore,
+        // A Datebook file says for itself; other sources take the default.
+        remindDayBefore: from.id == null
+            ? remindByDefault
+            : from.remindDayBefore,
         contactId: from.contactId,
       );
     });

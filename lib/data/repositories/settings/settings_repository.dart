@@ -7,7 +7,10 @@ enum SettingsFlag {
   notificationsExplained('notifications.explained'),
 
   /// The system prompt was requested at least once.
-  notificationsAsked('notifications.asked');
+  notificationsAsked('notifications.asked'),
+
+  /// New cards start with the day-before nudge on (C11, A34).
+  dayBeforeByDefault('reminders.dayBeforeByDefault');
 
   const SettingsFlag(this.key);
 
