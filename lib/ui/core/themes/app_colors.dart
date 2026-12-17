@@ -174,7 +174,7 @@ abstract final class CardPalette {
     name: 'coral',
     light: Color(0xFFFFC8BB),
     inkLight: Color(0xFF501B14),
-    dark: Color(0xFF802920),
+    dark: Color(0xFF73332F),
     inkDark: Color(0xFFFFE4DE),
   );
   static const sand = CardSwatch(
@@ -195,14 +195,14 @@ abstract final class CardPalette {
     name: 'periwinkle',
     light: Color(0xFFD5D4F5),
     inkLight: Color(0xFF24294E),
-    dark: Color(0xFF304188),
+    dark: Color(0xFF3D4375),
     inkDark: Color(0xFFEAE9FB),
   );
   static const orchid = CardSwatch(
     name: 'orchid',
     light: Color(0xFFF3CEEB),
     inkLight: Color(0xFF451D3F),
-    dark: Color(0xFF722A68),
+    dark: Color(0xFF66355E),
     inkDark: Color(0xFFFAE5F5),
   );
 
