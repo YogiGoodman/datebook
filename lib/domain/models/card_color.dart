@@ -1,5 +1,19 @@
-/// The seven palette names stored in `people.color` and `circles.color` (D06).
-enum CardColor { peach, butter, sage, mint, sky, lilac, rose }
+/// The twelve palette names stored in `people.color` and `circles.color`, in
+/// hue order (D06, D125).
+enum CardColor {
+  peach,
+  coral,
+  butter,
+  sand,
+  sage,
+  mint,
+  lagoon,
+  sky,
+  periwinkle,
+  lilac,
+  orchid,
+  rose,
+}
 
 /// A new card's colour: the one least [taken], ties in palette order
 /// (spec 007 FR-003).

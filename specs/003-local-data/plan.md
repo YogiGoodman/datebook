@@ -19,7 +19,7 @@ flutter pub add dev:freezed dev:drift_dev
 
 | File | What it holds |
 |---|---|
-| `lib/domain/models/card_color.dart` | `enum CardColor { peach, butter, sage, mint, sky, lilac, rose }` |
+| `lib/domain/models/card_color.dart` | `enum CardColor { peach, butter, sage, mint, sky, lilac, rose }` (twelve since D125) |
 | `lib/domain/models/person.dart` | freezed `Person(id, name, color, photoPath?, notes?, remindDayBefore = false)` |
 | `lib/domain/models/occasion.dart` | `enum OccasionKind { birthday, anniversary, memorial, other }`; freezed `Occasion(id, kind, month, day, year?, label?)` |
 | `lib/domain/models/occasion_card.dart` | freezed `OccasionCard(occasion, people)` with `remindDayBefore` (any person) |

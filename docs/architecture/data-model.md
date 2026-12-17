@@ -27,7 +27,7 @@ All ids are UUID version 4 strings, created on the device. Stable ids are what l
 |---|---|---|
 | `id` | text, primary key | UUID v4 |
 | `name` | text | Trimmed, 1 to 100 characters |
-| `color` | text | One of `peach`, `butter`, `sage`, `mint`, `sky`, `lilac`, `rose` ([D06](../reference/ux-decision-log.md#decision-log)) |
+| `color` | text | One of `peach`, `coral`, `butter`, `sand`, `sage`, `mint`, `lagoon`, `sky`, `periwinkle`, `lilac`, `orchid`, `rose` ([D06](../reference/ux-decision-log.md#decision-log), D125). Stored by name, so new colours need no migration; an older app reading an unknown name in a `.datebook` falls back as for any unknown colour |
 | `photo_path` | text, nullable | File name inside the app's photos folder, never an absolute path |
 | `notes` | text, nullable | Up to 2,000 characters |
 | `remind_day_before` | boolean, default false | The optional day-before nudge ([D68](../reference/ux-decision-log.md#decision-log)) |

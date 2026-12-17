@@ -31,12 +31,12 @@ void main() {
 
     test('ties go in palette order', () {
       expect(
-        leastUsedColor([CardColor.peach, CardColor.peach, CardColor.butter]),
-        CardColor.sage,
+        leastUsedColor([CardColor.peach, CardColor.peach, CardColor.coral]),
+        CardColor.butter,
       );
       expect(
         leastUsedColor([...CardColor.values, CardColor.peach]),
-        CardColor.butter,
+        CardColor.coral,
       );
     });
   });
