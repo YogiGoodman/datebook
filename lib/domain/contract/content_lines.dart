@@ -111,3 +111,30 @@ final class ContentLine {
     );
   }
 }
+
+/// Escapes a text value: backslash, comma, semicolon and line breaks.
+String escapeText(String value) => value
+    .replaceAll(r'\', r'\\')
+    .replaceAll(',', r'\,')
+    .replaceAll(';', r'\;')
+    .replaceAll('\r\n', r'\n')
+    .replaceAll('\n', r'\n');
+
+/// Folds [line] into lines of at most 75 octets, each continuation starting
+/// with a space, without splitting a character (RFC 6350 §3.2).
+String foldLine(String line) {
+  const limit = 75;
+  final out = StringBuffer();
+  var octets = 0;
+  for (final rune in line.runes) {
+    final char = String.fromCharCode(rune);
+    final size = utf8.encode(char).length;
+    if (octets + size > limit) {
+      out.write('\r\n ');
+      octets = 1;
+    }
+    out.write(char);
+    octets += size;
+  }
+  return out.toString();
+}

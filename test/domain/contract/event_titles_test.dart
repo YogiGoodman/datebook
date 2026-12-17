@@ -37,4 +37,17 @@ void main() {
     expect(read('Birthday'), ('Birthday', OccasionKind.other, 'Birthday'));
     expect(cardFromTitle('  '), isNull);
   });
+
+  test('013 In memory of is a memorial', () {
+    expect(read('In memory of Grandad'), (
+      'Grandad',
+      OccasionKind.memorial,
+      null,
+    ));
+    expect(read('in memory of Ann & Bob'), (
+      'Ann | Bob',
+      OccasionKind.memorial,
+      null,
+    ));
+  });
 }

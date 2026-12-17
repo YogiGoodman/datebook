@@ -38,7 +38,7 @@ ImportPreview readCsv(
     final card = person == null || parsed == null || occasionKind == null
         ? null
         : PreviewCard(
-            people: [PreviewPerson(name: person)],
+            people: _people(person, occasionKind),
             kind: occasionKind,
             month: parsed.month,
             day: parsed.day,
@@ -144,4 +144,18 @@ List<List<String>> _rows(String text) {
   }
   if (cell.isNotEmpty || row.isNotEmpty) rows.add(row..add(cell.toString()));
   return rows;
+}
+
+final _pair = RegExp(r'\s+&\s+');
+
+/// "Sam & Leah" on an anniversary is the couple, as spec 013 writes it.
+List<PreviewPerson> _people(String name, OccasionKind kind) {
+  final names = name.split(_pair);
+  if (kind == OccasionKind.anniversary && names.length == 2) {
+    final both = [for (final part in names) acceptName(part)];
+    if (both case [final String first, final String second]) {
+      return [PreviewPerson(name: first), PreviewPerson(name: second)];
+    }
+  }
+  return [PreviewPerson(name: name)];
 }
