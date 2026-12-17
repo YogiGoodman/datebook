@@ -1,6 +1,6 @@
 # 015. Release readiness
 
-**Status:** Draft · **Milestone:** M6 · **Depends on:** every spec before it
+**Status:** Planned; in progress · **Milestone:** M6 · **Depends on:** every spec before it
 
 Everything between a working app and one in the App Store and Google Play: icons, launch screen, signing, privacy labels, store listings and the device test pass ([pre-build review](../../docs/reference/pre-build-review.md), D36, D79).
 
