@@ -27,6 +27,7 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,9 +84,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     }
   }
 
-  void _say(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+  void _say(String message) => Note.of(context).show(message);
 
   Future<void> _pickDate(
     CardEditorState state, {

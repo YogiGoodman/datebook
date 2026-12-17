@@ -3,6 +3,7 @@ import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:datebook/ui/core/ui/hold_menu.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The hold menu's actions, in menu order; Delete is last (D62).
@@ -121,11 +122,7 @@ Future<void> deleteAfterConfirming(
 ) async {
   if (!await confirmDelete(context, card) || !context.mounted) return;
   final strings = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
+  final note = Note.of(context);
   final deleted = await delete();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(deleted ? strings.cardDeleted : strings.deleteFailed),
-    ),
-  );
+  note.show(deleted ? strings.cardDeleted : strings.deleteFailed);
 }

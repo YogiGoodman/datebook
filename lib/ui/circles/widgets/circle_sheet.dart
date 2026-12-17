@@ -13,6 +13,7 @@ import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/form_rows.dart';
+import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,9 +57,7 @@ class _CircleSheetState extends ConsumerState<CircleSheet> {
       case Ok(:final value):
         Navigator.of(context).pop(value);
       case Err():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
-        );
+        Note.of(context).show(AppLocalizations.of(context).saveFailed);
     }
   }
 
