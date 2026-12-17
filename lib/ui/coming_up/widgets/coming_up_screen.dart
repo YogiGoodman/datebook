@@ -22,6 +22,7 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
+import 'package:datebook/ui/core/ui/page_turn.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -177,8 +178,8 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
   /// for when it comes back (D121).
   var _allDates = false;
 
-  /// Plays each switch: All dates' cards slide down from under each month's
-  /// name; the stack comes back with its front card rising a little (D122).
+  /// Plays each switch: All dates fades in as its first open card rises into
+  /// place; the cards come back as one page turning in (D122).
   late final _switch = AnimationController(vsync: this, value: 1);
 
   late final _switchFade = CurvedAnimation(
@@ -191,7 +192,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     _switch
       ..duration = MediaQuery.disableAnimationsOf(context)
           ? AppMotion.circleFade
-          : AppMotion.expandDuration
+          : _allDates
+          ? AppMotion.expandDuration
+          : AppMotion.pageTurnDuration
       ..forward(from: 0);
   }
 
@@ -379,16 +382,11 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
               child: TickerMode(
                 enabled: !_allDates,
                 child: FadeTransition(
-                  opacity: _switchFade,
-                  child: ScaleTransition(
-                    scale: MediaQuery.disableAnimationsOf(context)
-                        ? kAlwaysCompleteAnimation
-                        : Tween(begin: AppMotion.switchScale, end: 1.0).animate(
-                            CurvedAnimation(
-                              parent: _switch,
-                              curve: AppMotion.expandCurve,
-                            ),
-                          ),
+                  opacity: MediaQuery.disableAnimationsOf(context)
+                      ? _switchFade
+                      : kAlwaysCompleteAnimation,
+                  child: PageTurn(
+                    animation: _switch,
                     child: PullToSearch(
                       onPull: _openSearch,
                       child: CardStack(
