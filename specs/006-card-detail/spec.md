@@ -22,6 +22,7 @@ Opening a card shows everything about that date and that person: every date they
 1. **Given** a card, **when** it is long-pressed, **then** the platform context menu offers Edit, Add to circle, Share and Delete, Delete last and in red (D62).
 2. **Given** the opened detail, **when** shown, **then** the same four actions are available in it.
 3. **Given** Delete, **when** chosen, **then** a confirmation names what will be deleted ("Delete Mum's birthday?") and nothing is deleted without it (C3).
+4. **Given** the hold menu open on Android, **when** the card or anything else outside the menu is tapped, **then** the menu closes, the card doesn't open and no focus ring is left on it (D62).
 
 ## Requirements
 

@@ -3,10 +3,13 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/routing/router.dart';
+import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
+import 'package:datebook/ui/core/ui/bar_buttons.dart';
+import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
@@ -745,6 +748,50 @@ void main() {
 
   group('spec 006 story 2: options on hold', () {
     setUp(() => addCards(3));
+
+    testWidgets('S2.4 Android: a tap outside the menu only closes it', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await holdFront(tester);
+      expect(find.text('Add to circle'), findsOneWidget);
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(PageView)) + const Offset(60, 60),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add to circle'), findsNothing);
+      expect(find.byType(CardDetailScreen), findsNothing);
+      expect(
+        tester
+            .widgetList<CardSurface>(find.byType(CardSurface))
+            .where((surface) => surface.focused),
+        isEmpty,
+      );
+    });
+
+    testWidgets('S2.4 no focus ring after the menu closes by touch', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await holdFront(tester);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PageView));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BarCloseButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add to circle'), findsNothing);
+      expect(
+        tester
+            .widgetList<CardSurface>(find.byType(CardSurface))
+            .where((surface) => surface.focused),
+        isEmpty,
+      );
+    });
 
     testWidgets('S2.3 Delete, confirmed, removes only that date', (
       tester,
