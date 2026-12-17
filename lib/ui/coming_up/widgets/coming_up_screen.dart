@@ -23,7 +23,6 @@ import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/circle_card.dart';
 import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
-import 'package:datebook/ui/core/ui/note_pill.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
 import 'package:datebook/ui/core/ui/stack_entering.dart';
 import 'package:datebook/ui/export/widgets/share_card_action.dart';
@@ -134,19 +133,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
     if (isNew) await explainNotificationsIfDue(context, ref);
   }
 
-  /// After the first card closes, a one-time tip names the hold menu, the
-  /// shorter way to the same actions (D128).
-  Future<void> _openCard(CardView card) async {
-    final note = Note.of(context);
-    final tip = AppLocalizations.of(context).holdTip;
-    await context.push(Routes.card(card.occasionId));
-    if (!mounted) return;
-    final viewModel = ref.read(comingUpViewModelProvider.notifier);
-    if (await viewModel.takeHoldTip()) note.show(tip, tip: true);
-  }
-
   void _onAction(CardView card, CardAction action) {
-    unawaited(ref.read(comingUpViewModelProvider.notifier).markHoldSeen());
     if (action == CardAction.edit) {
       unawaited(_openEditor(Routes.editCard(card.occasionId)));
     }
@@ -414,7 +401,9 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                         cards: cards,
                         controller: _controller!,
                         onIndexChanged: (index) => _setIndex(index, state),
-                        onOpen: (card) => unawaited(_openCard(card)),
+                        onOpen: (card) => unawaited(
+                          context.push(Routes.card(card.occasionId)),
+                        ),
                         onAction: _onAction,
                         onCircle: (card) => unawaited(_openCircle(card)),
                         phones: state.phones,

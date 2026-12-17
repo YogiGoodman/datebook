@@ -182,25 +182,6 @@ void main() {
     });
   });
 
-  group('D128 hold tip', () {
-    test('is taken once', () async {
-      await load();
-      final viewModel = container.read(comingUpViewModelProvider.notifier);
-
-      expect(await viewModel.takeHoldTip(), isTrue);
-      expect(await viewModel.takeHoldTip(), isFalse);
-    });
-
-    test('is never taken once the hold menu was used', () async {
-      await load();
-      final viewModel = container.read(comingUpViewModelProvider.notifier);
-
-      await viewModel.markHoldSeen();
-
-      expect(await viewModel.takeHoldTip(), isFalse);
-    });
-  });
-
   group('story 5 opening page', () {
     late ComingUpState state;
 

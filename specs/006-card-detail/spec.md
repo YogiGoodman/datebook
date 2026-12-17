@@ -22,7 +22,6 @@ Opening a card shows everything about that date and that person: every date they
 1. **Given** a card, **when** it is long-pressed, **then** the platform context menu offers Edit, Add to circle, Share and Delete, Delete last and in red (D62).
 2. **Given** the opened detail, **when** shown, **then** the same four actions are available in it.
 3. **Given** Delete, **when** chosen, **then** a confirmation names what will be deleted ("Delete Mum's birthday?") and nothing is deleted without it (C3).
-4. **Given** the hold menu has never been used, **when** the first card opened from Coming up closes, **then** a note says "Touch and hold a card to edit, share or delete it" once, and never again; using the hold menu first means it never shows (D128).
 
 ## Requirements
 

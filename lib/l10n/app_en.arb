@@ -523,10 +523,6 @@
   "@cardActionShare": {
     "description": "Card action that shares the card as a Datebook file."
   },
-  "holdTip": "Touch and hold a card to edit, share or delete it",
-  "@holdTip": {
-    "description": "One-time tip after the first card is closed, naming the hold menu (D128)."
-  },
   "cardActionDelete": "Delete",
   "@cardActionDelete": {
     "description": "Card action that deletes this date after a confirmation. Shown last and in red."

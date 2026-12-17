@@ -3,12 +3,10 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/routing/router.dart';
-import 'package:datebook/ui/card_detail/widgets/card_detail_screen.dart';
 import 'package:datebook/ui/coming_up/widgets/card_stack.dart';
 import 'package:datebook/ui/core/datebook_app.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
-import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
@@ -743,54 +741,6 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
       AppColors.pageDark,
     );
-  });
-
-  group('D128 the hold tip', () {
-    const tip = 'Touch and hold a card to edit, share or delete it';
-
-    setUp(() => addCards(3));
-
-    Future<void> openAndClose(WidgetTester tester) async {
-      await tester.tap(find.byType(PageView));
-      await tester.pumpAndSettle();
-      expect(find.byType(CardDetailScreen), findsOneWidget);
-      await tester.tap(find.byType(BarCloseButton));
-      await tester.pump();
-      await tester.pump();
-    }
-
-    testWidgets('shows once, after the first card closes', (tester) async {
-      final container = await pumpApp(tester);
-
-      await openAndClose(tester);
-      expect(find.text(tip), findsOneWidget);
-      expect(
-        await container
-            .read(settingsRepositoryProvider)
-            .readFlag(SettingsFlag.holdSeen),
-        isTrue,
-      );
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
-      expect(find.text(tip), findsNothing);
-
-      await openAndClose(tester);
-      expect(find.text(tip), findsNothing);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('never shows once the hold menu was used', (tester) async {
-      await pumpApp(tester);
-
-      await holdFront(tester);
-      await tester.tap(find.text('Share'));
-      await tester.pumpAndSettle();
-      await openAndClose(tester);
-
-      expect(find.text(tip), findsNothing);
-      await tester.pumpAndSettle();
-    });
   });
 
   group('spec 006 story 2: options on hold', () {
