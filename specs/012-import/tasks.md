@@ -20,8 +20,8 @@ Each task is a small step that leaves the build green. `[P]` marks tasks that ca
 
 ## Third pull request: Contacts
 
-- [ ] T009 `flutter_contacts` with its decision behind `ContactsService`; the contact mapper (stories 1.4, 1.5)
-- [ ] T010 From Contacts in Settings and on the welcome card, with the declined state (story 1.1, spec 008 story 2)
+- [x] T009 `flutter_contacts` with its decision behind `ContactsService`; the contact mapper (stories 1.4, 1.5)
+- [x] T010 From Contacts in Settings and on the welcome card, with the declined state (story 1.1, spec 008 story 2)
 
 ## Fourth pull request: Calendar
 

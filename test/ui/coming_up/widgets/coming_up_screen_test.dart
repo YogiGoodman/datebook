@@ -847,12 +847,11 @@ void main() {
       );
       expect(find.text('Start with an empty card'), findsOneWidget);
       expect(find.text('No dates yet'), findsNothing);
-      // Import from Contacts waits for spec 012, drawn disabled.
       final import = find.ancestor(
         of: find.text('Import from Contacts'),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       );
-      expect(tester.widget<ButtonStyleButton>(import).onPressed, isNull);
+      expect(tester.widget<ButtonStyleButton>(import).onPressed, isNotNull);
     });
 
     testWidgets('008 S1.2 Start with an empty card opens the editor', (

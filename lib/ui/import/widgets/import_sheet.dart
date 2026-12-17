@@ -61,6 +61,8 @@ class ImportSheet extends ConsumerWidget {
       ImportPreview(problem: ImportProblem.newerVersion, :final appVersion?) =>
         strings.importNewerVersion(appVersion),
       ImportPreview(problem: ImportProblem.newerVersion) => strings.importNewer,
+      ImportPreview(cards: []) when request.source == ImportSource.contacts =>
+        strings.importEmptyContacts,
       ImportPreview(cards: []) => strings.importEmptyFile,
       _ => null,
     };

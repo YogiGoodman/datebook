@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/domain/contract/contacts_reader.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/all_dates/widgets/all_dates_view.dart';
@@ -24,6 +26,7 @@ import 'package:datebook/ui/core/ui/circle_view.dart';
 import 'package:datebook/ui/core/ui/empty_card.dart';
 import 'package:datebook/ui/core/ui/page_turn.dart';
 import 'package:datebook/ui/core/ui/segmented_switch.dart';
+import 'package:datebook/ui/import/widgets/import_source_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -370,7 +373,12 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
 
     final Widget comingUp = switch (state) {
       null => const SizedBox.expand(),
-      _ when cards.isEmpty => _EmptyStack(onAdd: newCard),
+      _ when cards.isEmpty => _EmptyStack(
+        onAdd: newCard,
+        onImport: () => unawaited(importContacts(context, ref)),
+        contactsOff:
+            ref.watch(contactsAccessProvider).value == ContactsAccess.declined,
+      ),
       final state => Stack(
         fit: StackFit.expand,
         children: [
@@ -563,9 +571,18 @@ class _Side extends StatelessWidget {
 }
 
 class _EmptyStack extends StatelessWidget {
-  const _EmptyStack({required this.onAdd});
+  const _EmptyStack({
+    required this.onAdd,
+    required this.onImport,
+    required this.contactsOff,
+  });
 
   final VoidCallback onAdd;
+  final VoidCallback onImport;
+
+  /// Once Contacts is declined, the welcome offers a first card and says
+  /// where to turn Contacts on (spec 008 story 2.2).
+  final bool contactsOff;
 
   @override
   Widget build(BuildContext context) {
@@ -582,10 +599,15 @@ class _EmptyStack extends StatelessWidget {
               rect: rect,
               child: EmptyCard(
                 title: strings.welcomeTitle,
-                line: strings.emptyLine,
-                primaryLabel: strings.startEmptyCard,
+                line: contactsOff
+                    ? strings.welcomeContactsOff
+                    : strings.emptyLine,
+                primaryLabel: contactsOff
+                    ? strings.welcomeAddFirst
+                    : strings.startEmptyCard,
                 onPrimary: onAdd,
-                secondaryLabel: strings.importFromContacts,
+                secondaryLabel: contactsOff ? null : strings.importFromContacts,
+                onSecondary: contactsOff ? null : onImport,
               ),
             ),
           ],

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Restores booked reminders after a reboot. No exact-alarm permission (A7). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Import from Contacts reads birthdays and anniversaries only (spec 012, A31). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <application
         android:label="Datebook"
         android:allowBackup="true"

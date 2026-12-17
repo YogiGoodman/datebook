@@ -1,6 +1,6 @@
 # 012. Import
 
-**Status:** In progress (files and opening from outside done; Contacts, Calendar, Call and Message next) · **Milestone:** M5 · **Depends on:** 003, 004, 006
+**Status:** In progress (files, opening from outside and Contacts done; Calendar, Call and Message next) · **Milestone:** M5 · **Depends on:** 003, 004, 006
 
 Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCard, iCalendar and CSV files. Every source opens as a preview where cards can be picked or left out ([v1 plan](../../docs/reference/v1-architecture-plan.md#import-and-export), [journey 1](../../docs/reference/ux-decision-log.md#journeys), [date and time guide](../../docs/guides/date-and-time.md#import-and-export-formats)).
 
@@ -14,7 +14,7 @@ Bringing dates in from the phone's Contacts and Calendar, and from Datebook, vCa
 2. **Given** permission, **when** the preview opens, **then** each contact birthday and anniversary is a mini card, all ticked, and likely duplicates (same name and same date as an existing card) unticked; the bar reads "24 of 26 selected" with Add 24 cards.
 3. **Given** Add, **when** tapped, **then** the chosen cards are saved in one transaction, reminders are rebooked, and Coming up shows the soonest one with the save haptic.
 4. **Given** a contact birthday with no year (Apple's 1604 placeholder or a `--MMDD` value), **when** imported, **then** the year is empty.
-5. **Given** a contact with an anniversary and a linked partner who is also a contact, **when** imported, **then** one shared anniversary card is made [NEEDS CLARIFICATION: Contacts links partners inconsistently; otherwise make one card per contact?].
+5. **Given** a contact with an anniversary and a linked partner who is also a contact, **when** imported, **then** one shared anniversary card is made; otherwise each contact gets their own card (the owner's choice on 17 December 2026).
 
 ### Story 2: Import a file (P1)
 

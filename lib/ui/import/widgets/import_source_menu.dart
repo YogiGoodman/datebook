@@ -2,21 +2,28 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/config/dependencies.dart';
+import 'package:datebook/domain/contract/contacts_reader.dart';
 import 'package:datebook/domain/contract/read_import_file.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
+import 'package:datebook/ui/core/ui/confirm.dart';
 import 'package:datebook/ui/import/view_models/import_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Import's sources: an action sheet on iOS, a bottom sheet elsewhere (spec
-/// 012, D86). Contacts and Calendar join with their pull requests.
+/// 012, D86). Calendar joins with its pull request.
 Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
   final strings = AppLocalizations.of(context);
   final sources = [
+    (
+      ImportSource.contacts,
+      strings.importFromContacts,
+      Icons.contacts_outlined,
+    ),
     (ImportSource.file, strings.importFromFile, Icons.description_outlined),
   ];
   final ImportSource? source;
@@ -75,9 +82,48 @@ Future<void> chooseImportSource(BuildContext context, WidgetRef ref) async {
       ),
     );
   }
-  if (source == ImportSource.file && context.mounted) {
-    await importFile(context, ref);
+  if (!context.mounted) return;
+  switch (source) {
+    case ImportSource.contacts:
+      await importContacts(context, ref);
+    case ImportSource.file:
+      await importFile(context, ref);
+    case ImportSource.calendar || null:
+      break;
   }
+}
+
+/// Asks for Contacts only now (D32) and opens its preview (story 1). Once
+/// declined, the system won't ask again, so the tap says where to turn
+/// Contacts on.
+Future<void> importContacts(BuildContext context, WidgetRef ref) async {
+  final contacts = ref.read(contactsServiceProvider);
+  final before = await contacts.access();
+  final access = await contacts.request();
+  ref.invalidate(contactsAccessProvider);
+  if (!context.mounted) return;
+  if (access != ContactsAccess.allowed) {
+    if (before != ContactsAccess.declined) return;
+    final strings = AppLocalizations.of(context);
+    final open = await confirm(
+      context,
+      title: strings.contactsOffTitle,
+      body: strings.contactsOffLine,
+      cancelLabel: strings.cancelButton,
+      confirmLabel: strings.openSettings,
+    );
+    if (open) await contacts.openSettings();
+    return;
+  }
+  final today = await ref.read(todayProvider.future);
+  final preview = readContacts(await contacts.read(), today: today);
+  if (!context.mounted) return;
+  unawaited(
+    context.push(
+      Routes.importPreview,
+      extra: (source: ImportSource.contacts, preview: preview),
+    ),
+  );
 }
 
 /// Picks a file and opens its preview (story 2.1).
