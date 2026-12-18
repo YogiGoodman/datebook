@@ -17,10 +17,14 @@ class TodayPill extends StatelessWidget {
     required this.fill,
     required this.ink,
     required this.shape,
+    this.replays = false,
     super.key,
   });
 
   final String label;
+
+  /// A tap replays the card's balloons (D131).
+  final bool replays;
 
   /// The card's fill, drawn as the pill's text.
   final Color fill;
@@ -31,6 +35,19 @@ class TodayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pill = _pill(context);
+    if (!replays) return pill;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => CardBalloons.replay(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTarget),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: pill),
+      ),
+    );
+  }
+
+  Widget _pill(BuildContext context) {
     return DecoratedBox(
       decoration: ShapeDecoration(color: ink, shape: const StadiumBorder()),
       child: ConstrainedBox(
@@ -78,7 +95,8 @@ class TileCandle extends StatelessWidget {
 }
 
 /// Three balloons behind [child] that rise once from the card's bottom
-/// edge when [rise] is set, then rest in the top trailing corner (D131).
+/// edge when [rise] is set, then rest in the top trailing corner; a tap on
+/// them, or on the Today pill, plays the rise again (D131).
 class CardBalloons extends StatefulWidget {
   const CardBalloons({
     required this.colors,
@@ -99,18 +117,30 @@ class CardBalloons extends StatefulWidget {
   /// Called once, as the rise starts.
   final VoidCallback? onRise;
 
+  /// Plays the rise again for the balloons around [context], if any.
+  static void replay(BuildContext context) =>
+      context.findAncestorStateOfType<_CardBalloonsState>()?._play();
+
   @override
   State<CardBalloons> createState() => _CardBalloonsState();
 }
 
 class _CardBalloonsState extends State<CardBalloons>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
     duration: AppMotion.balloonRise,
     value: 1,
   );
   bool _risen = false;
+
+  /// With Reduce Motion a replay cross-fades the balloons in instead (D23).
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: AppMotion.circleFade,
+    value: 1,
+  );
+  late final _lifecycle = AppLifecycleListener(onResume: _maybeRise);
 
   late final _curved = CurvedAnimation(
     parent: _controller,
@@ -168,16 +198,30 @@ class _CardBalloonsState extends State<CardBalloons>
     _maybeRise();
   }
 
+  /// The day's rise waits until the card can be seen: the app in front
+  /// and no screen or sheet over Coming up, so it isn't spent unseen.
   void _maybeRise() {
-    if (_risen || !widget.rise) return;
-    _risen = true;
+    if (_risen || !widget.rise || !mounted) return;
     // With Reduce Motion the balloons are simply in place (D23).
     if (MediaQuery.disableAnimationsOf(context)) return;
+    final appInFront =
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (!appInFront || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+    _risen = true;
     // Reported after the frame, as it may change state that builds this.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onRise?.call();
     });
     _controller.forward(from: 0);
+  }
+
+  void _play() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _fade.forward(from: 0);
+    } else {
+      _controller.forward(from: 0);
+    }
   }
 
   /// A touch during the rise puts the balloons at rest.
@@ -186,15 +230,24 @@ class _CardBalloonsState extends State<CardBalloons>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
   void dispose() {
+    _lifecycle.dispose();
     _curved.dispose();
     _controller.dispose();
+    _fade.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Listener(
       onPointerDown: _settle,
       behavior: HitTestBehavior.translucent,
@@ -207,19 +260,31 @@ class _CardBalloonsState extends State<CardBalloons>
                 child: CustomPaint(
                   painter: _BalloonsPainter(
                     progress: _curved,
+                    fade: _fade,
                     lift: _lift,
                     tilt: _tilt,
                     colors: widget.colors,
                     ink: widget.ink,
                     shape: widget.shape,
                     highContrast: highContrast,
-                    rtl: Directionality.of(context) == TextDirection.rtl,
+                    rtl: rtl,
                   ),
                 ),
               ),
             ),
           ),
           widget.child,
+          // Above the content, over the resting balloons' bodies only.
+          PositionedDirectional(
+            top: AppSizes.balloonsTop + _bodies.top * _scale,
+            end: AppSizes.balloonsEnd + (_board.width - _bodies.right) * _scale,
+            width: _bodies.width * _scale,
+            height: _bodies.height * _scale,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _play,
+            ),
+          ),
         ],
       ),
     );
@@ -235,10 +300,12 @@ const _balloons = [
   (30.0, 62.0, 10.5, 12.5),
 ];
 const _stringsMeet = Offset(36, 136);
+const _scale = AppSizes.balloonsWidth / 72;
 
 class _BalloonsPainter extends CustomPainter {
   _BalloonsPainter({
     required this.progress,
+    required this.fade,
     required this.lift,
     required this.tilt,
     required this.colors,
@@ -246,9 +313,10 @@ class _BalloonsPainter extends CustomPainter {
     required this.shape,
     required this.highContrast,
     required this.rtl,
-  }) : super(repaint: progress);
+  }) : super(repaint: Listenable.merge([progress, fade]));
 
   final Animation<double> progress;
+  final Animation<double> fade;
   final Animatable<double> lift;
   final Animatable<double> tilt;
   final List<Color> colors;
@@ -260,12 +328,14 @@ class _BalloonsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = progress.value;
+    final shown = fade.value;
+    if (shown == 0) return;
     // The card draws no clipping layer (spec 005 FR-008); the painter keeps
     // its own drawing inside the card's corners instead.
     canvas
       ..save()
       ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, AppRadii.card));
-    final scale = AppSizes.balloonsWidth / _board.width;
+    const scale = _scale;
     final left = rtl
         ? AppSizes.balloonsEnd
         : size.width - AppSizes.balloonsEnd - AppSizes.balloonsWidth;
@@ -280,16 +350,22 @@ class _BalloonsPainter extends CustomPainter {
     final string = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = AppSizes.balloonString / scale
-      ..color = highContrast
-          ? ink
-          : ink.withValues(alpha: AppColors.balloonStringAlpha);
+      ..color =
+          (highContrast
+                  ? ink
+                  : ink.withValues(alpha: AppColors.balloonStringAlpha))
+              .withValues(
+                alpha:
+                    (highContrast ? 1 : AppColors.balloonStringAlpha) * shown,
+              );
     final highlight = Paint()
       ..color = AppColors.balloonHighlight.withValues(
-        alpha: highContrast ? 0 : AppColors.balloonHighlightAlpha,
+        alpha: highContrast ? 0 : AppColors.balloonHighlightAlpha * shown,
       );
 
     for (final (index, (cx, cy, rx, ry)) in _balloons.indexed) {
-      final body = Paint()..color = colors[index % colors.length];
+      final colour = colors[index % colors.length];
+      final body = Paint()..color = colour.withValues(alpha: colour.a * shown);
       final bottom = cy + ry;
       canvas.drawPath(
         Path()
@@ -365,12 +441,20 @@ class _BalloonsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BalloonsPainter old) =>
       old.progress != progress ||
+      old.fade != fade ||
       old.shape != shape ||
       old.ink != ink ||
       old.highContrast != highContrast ||
       old.rtl != rtl ||
       !listEquals(old.colors, colors);
 }
+
+/// The balloons' bodies on the board, without their strings.
+final _bodies = _balloons
+    .map(
+      (b) => Rect.fromLTRB(b.$1 - b.$3, b.$2 - b.$4, b.$1 + b.$3, b.$2 + b.$4),
+    )
+    .reduce((a, b) => a.expandToInclude(b));
 
 class _PillIconPainter extends CustomPainter {
   const _PillIconPainter({required this.shape, required this.color});

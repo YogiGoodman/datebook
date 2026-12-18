@@ -99,6 +99,7 @@ class DateCard extends StatelessWidget {
                     fill: fill,
                     ink: ink,
                     shape: shape,
+                    replays: !sideBySide,
                   ),
                 )
               : Text(

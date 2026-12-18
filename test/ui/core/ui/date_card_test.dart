@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
+import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
@@ -269,6 +272,168 @@ void main() {
       expect(risen, 0);
       expect(tester.hasRunningAnimations, isFalse);
       expect(find.byType(CardBalloons), findsOneWidget);
+    });
+
+    testWidgets('a tap on the Today pill replays the rise, not the card', (
+      tester,
+    ) async {
+      var opened = 0;
+      await pumpComponent(
+        tester,
+        Center(
+          child: GestureDetector(
+            onTap: () => opened++,
+            child: SizedBox(
+              width: 334,
+              height: 557,
+              child: DateCard(card: today(OccasionKind.birthday)),
+            ),
+          ),
+        ),
+        size: const Size(390, 640),
+      );
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await tester.tap(find.byType(TodayPill));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.hasRunningAnimations, isTrue);
+      expect(opened, 0);
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('MJ'));
+      expect(opened, 1);
+    });
+
+    testWidgets('a tap on the resting balloons replays the rise', (
+      tester,
+    ) async {
+      await pumpCard(tester, today(OccasionKind.anniversary));
+      final card = tester.getRect(find.byType(DateCard));
+
+      await tester.tapAt(
+        Offset(card.right - AppSizes.balloonsEnd - 30, card.top + 100),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    testWidgets('with Reduce Motion a replay fades the balloons in', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        today(OccasionKind.birthday),
+        disableAnimations: true,
+      );
+
+      await tester.tap(find.byType(TodayPill));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await tester.pump(AppMotion.circleFade);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('the day\'s rise waits while another screen covers the card', (
+      tester,
+    ) async {
+      var risen = 0;
+      final navigator = GlobalKey<NavigatorState>();
+      await pumpComponent(
+        tester,
+        Navigator(
+          key: navigator,
+          onGenerateInitialRoutes: (_, _) => [
+            MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+          ],
+        ),
+      );
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => Center(
+              child: SizedBox(
+                width: 334,
+                height: 557,
+                child: DateCard(
+                  card: today(OccasionKind.birthday),
+                  riseBalloons: true,
+                  onBalloonsRise: () => risen++,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(risen, 1);
+
+      // The same card built under a sheet waits for the sheet to close.
+      risen = 0;
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(risen, 0, reason: 'already risen once');
+    });
+
+    testWidgets('a card built under another screen rises once it shows', (
+      tester,
+    ) async {
+      var risen = 0;
+      final navigator = GlobalKey<NavigatorState>();
+      final rise = ValueNotifier(false);
+      addTearDown(rise.dispose);
+      await pumpComponent(
+        tester,
+        Navigator(
+          key: navigator,
+          onGenerateInitialRoutes: (_, _) => [
+            MaterialPageRoute<void>(
+              builder: (_) => Center(
+                child: SizedBox(
+                  width: 334,
+                  height: 557,
+                  child: ValueListenableBuilder(
+                    valueListenable: rise,
+                    builder: (_, value, _) => DateCard(
+                      card: today(OccasionKind.birthday),
+                      riseBalloons: value,
+                      onBalloonsRise: () => risen++,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      unawaited(
+        navigator.currentState!.push(
+          ModalBottomSheetRoute<void>(
+            builder: (_) => const SizedBox(height: 200),
+            isScrollControlled: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // A card saved for today while the editor or a sheet is open.
+      rise.value = true;
+      await tester.pumpAndSettle();
+      expect(risen, 0);
+
+      navigator.currentState!.pop();
+      await tester.pump();
+      await tester.pump();
+      expect(risen, 1);
+      expect(tester.hasRunningAnimations, isTrue);
     });
 
     testWidgets('a screen reader hears nothing new', (tester) async {
