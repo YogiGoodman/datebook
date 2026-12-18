@@ -5,6 +5,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/celebration.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/day_actions.dart';
@@ -28,6 +29,8 @@ class DateCard extends StatelessWidget {
     this.onCircle,
     this.onCall,
     this.onMessage,
+    this.riseBalloons = false,
+    this.onBalloonsRise,
     super.key,
   });
 
@@ -51,6 +54,11 @@ class DateCard extends StatelessWidget {
   final VoidCallback? onCall;
   final VoidCallback? onMessage;
 
+  /// The balloons of a birthday or anniversary on the day rise once
+  /// instead of resting in place (D131).
+  final bool riseBalloons;
+  final VoidCallback? onBalloonsRise;
+
   @override
   Widget build(BuildContext context) {
     final words = CardWords.of(context);
@@ -69,14 +77,34 @@ class DateCard extends StatelessWidget {
       AppSizes.sphere,
     );
 
+    // On the day itself the date tile turns to the ink (D127); a birthday
+    // or anniversary also keeps a border and celebrates (D127, D131).
+    final today = card.daysAway == 0;
+    final celebrating =
+        today &&
+        (card.kind == OccasionKind.birthday ||
+            card.kind == OccasionKind.anniversary);
+    final shape = card.kind == OccasionKind.anniversary
+        ? CelebrationShape.heart
+        : CelebrationShape.round;
     final circleLabel = words.circleLabel(card);
     final header = Row(
       children: [
         Expanded(
-          child: Text(
-            words.countdown(card.daysAway),
-            style: AppText.of(context).cardDetail.copyWith(color: ink),
-          ),
+          child: celebrating
+              ? Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TodayPill(
+                    label: words.countdown(card.daysAway),
+                    fill: fill,
+                    ink: ink,
+                    shape: shape,
+                  ),
+                )
+              : Text(
+                  words.countdown(card.daysAway),
+                  style: AppText.of(context).cardDetail.copyWith(color: ink),
+                ),
         ),
         if (circleLabel != null)
           Flexible(
@@ -91,8 +119,6 @@ class DateCard extends StatelessWidget {
           ),
       ],
     );
-    // On the day itself the date tile turns to the ink (D127).
-    final today = card.daysAway == 0;
     Widget sphereOf(double size) => FaceSphere(
       initials: CardWords.initials(card.names),
       photo: card.photo,
@@ -107,11 +133,22 @@ class DateCard extends StatelessWidget {
         .copyWith(color: ink);
     final footer = Row(
       children: [
-        DateTile(
-          month: words.tileMonth(card.on),
-          day: words.tileDay(card.on),
-          fill: today ? ink : Color.lerp(fill, page, AppDepth.tile)!,
-          ink: today ? fill : ink,
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            DateTile(
+              month: words.tileMonth(card.on),
+              day: words.tileDay(card.on),
+              fill: today ? ink : Color.lerp(fill, page, AppDepth.tile)!,
+              ink: today ? fill : ink,
+            ),
+            if (celebrating)
+              Positioned(
+                top: -TileCandle.height,
+                child: TileCandle(stripes: swatch.candle(brightness)),
+              ),
+          ],
         ),
         const SizedBox(width: AppSpacing.m),
         Expanded(
@@ -211,43 +248,64 @@ class DateCard extends StatelessWidget {
       );
     }
 
-    // A birthday or anniversary also keeps a border in its own colour all
-    // day (D127).
-    final edged =
-        today &&
-        (card.kind == OccasionKind.birthday ||
-            card.kind == OccasionKind.anniversary);
     final surface = CardSurface(
       fill: fill,
       ink: ink,
-      edge: edged ? swatch.accent(brightness) : null,
+      edge: celebrating ? swatch.accent(brightness) : null,
       edgeWidth: AppSizes.todayEdge,
       pressed: pressed,
       focused: focused,
-      child: LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          controller: scrollController,
-          physics: physics,
-          padding: const EdgeInsets.all(AppSpacing.l),
-          child: sideBySide
-              ? ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
+      child: _withBalloons(
+        show: celebrating && !sideBySide,
+        colors: swatch.balloons(brightness),
+        ink: ink,
+        shape: shape,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            controller: scrollController,
+            physics: physics,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: sideBySide
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (box.maxHeight - 2 * AppSpacing.l).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: IntrinsicHeight(
+                      child: sideBySideBody(box.maxWidth - 2 * AppSpacing.l),
+                    ),
+                  )
+                : stackedBody(
+                    box.maxWidth - 2 * AppSpacing.l,
+                    (box.maxHeight - 2 * AppSpacing.l).clamp(
                       0,
                       double.infinity,
                     ),
                   ),
-                  child: IntrinsicHeight(
-                    child: sideBySideBody(box.maxWidth - 2 * AppSpacing.l),
-                  ),
-                )
-              : stackedBody(
-                  box.maxWidth - 2 * AppSpacing.l,
-                  (box.maxHeight - 2 * AppSpacing.l).clamp(0, double.infinity),
-                ),
+          ),
         ),
       ),
     );
     return ExcludeSemantics(child: surface);
   }
+
+  /// No room beside the small sphere of a short card (D131).
+  Widget _withBalloons({
+    required bool show,
+    required List<Color> colors,
+    required Color ink,
+    required CelebrationShape shape,
+    required Widget child,
+  }) => show
+      ? CardBalloons(
+          colors: colors,
+          ink: ink,
+          shape: shape,
+          rise: riseBalloons,
+          onRise: onBalloonsRise,
+          child: child,
+        )
+      : child;
 }

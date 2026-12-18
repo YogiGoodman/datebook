@@ -61,6 +61,18 @@ abstract final class AppMotion {
   static final returnCurve = SpringCurve(returnToRest, returnDuration);
 
   static const expandDuration = Duration(milliseconds: 450);
+
+  /// The balloons' one rise on the day itself: from below the card, past
+  /// their place and back, tilting as they go (D131).
+  static const balloonRise = Duration(milliseconds: 2400);
+  static const balloonRiseCurve = Cubic(0.25, 0.8, 0.3, 1);
+  static const balloonRiseFrom = 470.0;
+  static const balloonOvershoot = 10.0;
+  static const balloonDip = 3.0;
+  static const balloonTiltStartDegrees = 4.0;
+  static const balloonTiltDegrees = 3.0;
+  static const balloonOvershootAt = 0.55;
+  static const balloonDipAt = 0.8;
   static final expandCurve = SpringCurve(expand, expandDuration);
 }
 

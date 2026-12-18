@@ -14,6 +14,8 @@ Future<void> pumpComponent(
   double textScale = 1,
   TargetPlatform platform = TargetPlatform.android,
   bool highContrast = false,
+  bool disableAnimations = false,
+  bool settle = true,
 }) async {
   await initializeDateFormatting();
   tester.view
@@ -24,6 +26,7 @@ Future<void> pumpComponent(
     ..textScaleFactorTestValue = textScale
     ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
       highContrast: highContrast,
+      disableAnimations: disableAnimations,
     );
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -39,7 +42,7 @@ Future<void> pumpComponent(
       home: Scaffold(body: child),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 /// Light, dark and 200% text, the three variants every shared component has

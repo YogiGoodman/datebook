@@ -1,3 +1,4 @@
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/reminders/reminder_settings.dart';
 import 'package:datebook/utils/result.dart';
 
@@ -29,4 +30,9 @@ abstract interface class SettingsRepository {
   Future<bool> readFlag(SettingsFlag flag);
 
   Future<Result<void>> writeFlag(SettingsFlag flag, {required bool value});
+
+  /// The day the balloons last rose, so they rise once a day (D131).
+  Future<LocalDate?> readCelebratedOn();
+
+  Future<Result<void>> writeCelebratedOn(LocalDate day);
 }

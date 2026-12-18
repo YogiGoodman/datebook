@@ -1,4 +1,6 @@
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
+import 'package:datebook/data/repositories/settings/settings_repository_drift.dart';
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/reminders/reminder_settings.dart';
 import 'package:datebook/utils/result.dart';
 
@@ -39,6 +41,19 @@ final class FakeSettingsRepository implements SettingsRepository {
     required bool value,
   }) async {
     _library.settings[flag.key] = '$value';
+    _library.changed();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<LocalDate?> readCelebratedOn() async =>
+      SettingsRepositoryDrift.parseDay(
+        _library.settings['celebration.lastDay'],
+      );
+
+  @override
+  Future<Result<void>> writeCelebratedOn(LocalDate day) async {
+    _library.settings['celebration.lastDay'] = '$day';
     _library.changed();
     return const Result.ok(null);
   }

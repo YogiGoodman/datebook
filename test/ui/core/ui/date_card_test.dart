@@ -6,6 +6,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/celebration.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
@@ -49,16 +50,28 @@ Future<void> pumpCard(
   CardView card, {
   Size cardSize = const Size(334, 557),
   double textScale = 1,
+  bool sideBySide = false,
+  bool riseBalloons = false,
+  VoidCallback? onBalloonsRise,
+  bool disableAnimations = false,
+  bool settle = true,
 }) => pumpComponent(
   tester,
   Center(
     child: SizedBox.fromSize(
       size: cardSize,
-      child: DateCard(card: card),
+      child: DateCard(
+        card: card,
+        sideBySide: sideBySide,
+        riseBalloons: riseBalloons,
+        onBalloonsRise: onBalloonsRise,
+      ),
     ),
   ),
   size: Size(cardSize.width + 56, cardSize.height + 80),
   textScale: textScale,
+  disableAnimations: disableAnimations,
+  settle: settle,
 );
 
 void main() {
@@ -121,6 +134,149 @@ void main() {
           );
         }
       }
+    });
+  });
+
+  group('D131 celebrating on the day', () {
+    CardView today(OccasionKind kind) =>
+        mum().copyWith(daysAway: 0, kind: kind);
+
+    testWidgets('a birthday shows the pill, the candle and round balloons', (
+      tester,
+    ) async {
+      await pumpCard(tester, today(OccasionKind.birthday));
+
+      expect(find.text('Today'), findsOneWidget);
+      expect(
+        tester.widget<TodayPill>(find.byType(TodayPill)).shape,
+        CelebrationShape.round,
+      );
+      expect(find.byType(TileCandle), findsOneWidget);
+      expect(
+        tester.widget<CardBalloons>(find.byType(CardBalloons)).shape,
+        CelebrationShape.round,
+      );
+    });
+
+    testWidgets('an anniversary celebrates with hearts', (tester) async {
+      await pumpCard(tester, today(OccasionKind.anniversary));
+
+      expect(
+        tester.widget<TodayPill>(find.byType(TodayPill)).shape,
+        CelebrationShape.heart,
+      );
+      expect(
+        tester.widget<CardBalloons>(find.byType(CardBalloons)).shape,
+        CelebrationShape.heart,
+      );
+    });
+
+    for (final kind in [OccasionKind.memorial, OccasionKind.other]) {
+      testWidgets('$kind keeps only the tile', (tester) async {
+        await pumpCard(tester, today(kind).copyWith(count: null));
+
+        expect(find.text('Today'), findsOneWidget);
+        expect(find.byType(TodayPill), findsNothing);
+        expect(find.byType(TileCandle), findsNothing);
+        expect(find.byType(CardBalloons), findsNothing);
+      });
+    }
+
+    testWidgets('fits at 200% text with nothing overflowing', (tester) async {
+      await pumpCard(tester, today(OccasionKind.anniversary), textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TodayPill), findsOneWidget);
+    });
+
+    testWidgets('another day has no celebration', (tester) async {
+      await pumpCard(tester, mum());
+
+      expect(find.byType(TodayPill), findsNothing);
+      expect(find.byType(TileCandle), findsNothing);
+      expect(find.byType(CardBalloons), findsNothing);
+    });
+
+    testWidgets('a short card keeps the pill and candle without balloons', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        today(OccasionKind.birthday),
+        cardSize: const Size(700, 320),
+        sideBySide: true,
+      );
+
+      expect(find.byType(TodayPill), findsOneWidget);
+      expect(find.byType(TileCandle), findsOneWidget);
+      expect(find.byType(CardBalloons), findsNothing);
+    });
+
+    testWidgets('the balloons rise once and report it', (tester) async {
+      var risen = 0;
+      Future<void> pump() => pumpCard(
+        tester,
+        today(OccasionKind.birthday),
+        riseBalloons: true,
+        onBalloonsRise: () => risen++,
+        settle: false,
+      );
+      await pump();
+      await tester.pump();
+
+      expect(risen, 1);
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await tester.pumpAndSettle();
+      await pump();
+      await tester.pumpAndSettle();
+
+      expect(risen, 1);
+    });
+
+    testWidgets('a touch during the rise puts the balloons at rest', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        today(OccasionKind.birthday),
+        riseBalloons: true,
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await tester.tap(find.byType(DateCard), warnIfMissed: false);
+      await tester.pump();
+
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('with Reduce Motion the balloons are simply in place', (
+      tester,
+    ) async {
+      var risen = 0;
+      await pumpCard(
+        tester,
+        today(OccasionKind.birthday),
+        riseBalloons: true,
+        onBalloonsRise: () => risen++,
+        disableAnimations: true,
+        settle: false,
+      );
+      await tester.pump();
+
+      expect(risen, 0);
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.byType(CardBalloons), findsOneWidget);
+    });
+
+    testWidgets('a screen reader hears nothing new', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCard(tester, today(OccasionKind.birthday));
+
+      expect(find.bySemanticsLabel(RegExp('.')), findsNothing);
+      handle.dispose();
     });
   });
 

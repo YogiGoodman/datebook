@@ -10,6 +10,13 @@ abstract final class AppColors {
   static const inkOnPageDark = Color(0xFFFBFAF7);
   static const secondaryInkAlpha = 0.75;
 
+  /// The candle's flame, the same on every card and in both themes (D131).
+  static const flameOuter = Color(0xFFF2A23A);
+  static const flameInner = Color(0xFFFFE3A1);
+  static const balloonHighlight = Color(0xFFFFFFFF);
+  static const balloonHighlightAlpha = 0.35;
+  static const balloonStringAlpha = 0.35;
+
   /// A filled field's container: Material's neutral tone 90 and tone 22 (D89).
   static const fieldLight = Color(0xFFE2E2E2);
   static const fieldDark = Color(0xFF353535);
@@ -68,6 +75,14 @@ abstract final class AppDepth {
   static const hairline = 0.12;
   static const inactiveDot = 0.3;
 
+  /// The balloons' second and third colours: the accent mixed towards the
+  /// fill or the ink, and the candle's stripe towards white (D131).
+  static const balloonLightMid = 0.45;
+  static const balloonLightDeep = 0.35;
+  static const balloonDarkMid = 0.5;
+  static const balloonDarkDeep = 0.35;
+  static const candleStripe = 0.55;
+
   /// How much of the page covers the stack while search is empty (spec 011).
   static const searchScrim = 0.7;
 
@@ -109,6 +124,31 @@ final class CardSwatch {
 
   Color ink(Brightness brightness) =>
       brightness == Brightness.dark ? inkDark : inkLight;
+
+  /// Three balloons in the card's own hue (D131).
+  List<Color> balloons(Brightness brightness) {
+    final accent = this.accent(brightness);
+    return brightness == Brightness.dark
+        ? [
+            accent,
+            Color.lerp(accent, inkDark, AppDepth.balloonDarkMid)!,
+            Color.lerp(accent, dark, AppDepth.balloonDarkDeep)!,
+          ]
+        : [
+            accent,
+            Color.lerp(accent, light, AppDepth.balloonLightMid)!,
+            Color.lerp(accent, inkLight, AppDepth.balloonLightDeep)!,
+          ];
+  }
+
+  /// The candle's two stripes (D131).
+  (Color, Color) candle(Brightness brightness) {
+    final accent = this.accent(brightness);
+    return (
+      accent,
+      Color.lerp(accent, AppColors.balloonHighlight, AppDepth.candleStripe)!,
+    );
+  }
 
   /// The face sphere's diagonal fill (D82).
   List<Color> sphere(Brightness brightness) => brightness == Brightness.dark

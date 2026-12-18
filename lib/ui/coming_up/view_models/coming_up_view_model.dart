@@ -17,6 +17,10 @@ abstract class ComingUpState with _$ComingUpState {
     required LocalDate today,
     required bool hintPending,
 
+    /// The front card celebrates today and its balloons haven't risen yet
+    /// today (D131).
+    @Default(false) bool balloonsPending,
+
     /// Today's cards' numbers from Contacts, by occasion id, for Call and
     /// Message (spec 012 story 4).
     @Default({}) Map<String, List<DayPhone>> phones,
@@ -54,9 +58,16 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
     final photos = await ref.watch(photosDirectoryProvider.future);
     final entries = upcoming(cards, today);
     final phones = await _phones(entries);
-    final seen = await ref
-        .read(settingsRepositoryProvider)
-        .readFlag(SettingsFlag.pagingSeen);
+    final settings = ref.read(settingsRepositoryProvider);
+    final seen = await settings.readFlag(SettingsFlag.pagingSeen);
+    final front = entries.isEmpty ? null : entries.first;
+    final celebrates =
+        front != null &&
+        front.daysAway == 0 &&
+        (front.card.occasion.kind == OccasionKind.birthday ||
+            front.card.occasion.kind == OccasionKind.anniversary);
+    final balloonsPending =
+        celebrates && await settings.readCelebratedOn() != today;
     return ComingUpState(
       cards: [
         for (final entry in entries)
@@ -64,6 +75,7 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
       ],
       today: today,
       hintPending: !seen,
+      balloonsPending: balloonsPending,
       phones: phones,
     );
   }
@@ -96,6 +108,14 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
   /// False when the delete failed; the stack follows the cards on success.
   Future<bool> delete(String occasionId) async =>
       ref.read(deleteCardProvider)(occasionId);
+
+  /// Once the balloons have risen, so they rise once a day (D131).
+  Future<void> markBalloonsRisen() async {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(balloonsPending: false));
+    await ref.read(settingsRepositoryProvider).writeCelebratedOn(current.today);
+  }
 
   /// Once the first-run nudge has played (FR-007).
   Future<void> markHintSeen() async {

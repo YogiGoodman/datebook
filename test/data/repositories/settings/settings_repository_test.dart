@@ -1,4 +1,5 @@
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/reminders/reminder_settings.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +87,28 @@ void main() {
           isTrue,
         );
         expect(await settings.readFlag(SettingsFlag.pagingSeen), isFalse);
+      });
+
+      test('D131 the balloons\' day reads back once written', () async {
+        expect(await settings.readCelebratedOn(), isNull);
+
+        expect(
+          await settings.writeCelebratedOn(const LocalDate(2026, 12, 18)),
+          isA<Ok<void>>(),
+        );
+
+        expect(
+          await settings.readCelebratedOn(),
+          const LocalDate(2026, 12, 18),
+        );
+      });
+
+      test('D131 an unreadable day reads as none', () async {
+        for (final value in ['yesterday', '2026-13-01', '2026-12-32']) {
+          await repos.writeRawSetting('celebration.lastDay', value);
+
+          expect(await settings.readCelebratedOn(), isNull, reason: value);
+        }
       });
     });
   }

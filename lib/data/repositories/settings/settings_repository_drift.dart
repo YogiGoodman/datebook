@@ -1,11 +1,13 @@
 import 'package:datebook/data/database/app_database.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
+import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/reminders/reminder_settings.dart';
 import 'package:datebook/utils/result.dart';
 import 'package:drift/drift.dart';
 
 const _digestEnabled = 'digest.enabled';
 const _digestTime = 'digest.time';
+const _celebratedOn = 'celebration.lastDay';
 
 final class SettingsRepositoryDrift implements SettingsRepository {
   SettingsRepositoryDrift(this._db);
@@ -55,6 +57,23 @@ final class SettingsRepositoryDrift implements SettingsRepository {
             ),
       );
 
+  @override
+  Future<LocalDate?> readCelebratedOn() async {
+    final row = await (_db.select(
+      _db.settings,
+    )..where((setting) => setting.key.equals(_celebratedOn))).getSingleOrNull();
+    return parseDay(row?.value);
+  }
+
+  @override
+  Future<Result<void>> writeCelebratedOn(LocalDate day) => Result.guard(
+    () => _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(key: _celebratedOn, value: '$day'),
+        ),
+  );
+
   SimpleSelectStatement<$SettingsTable, SettingRow> _reminderQuery() =>
       _db.select(_db.settings)
         ..where((setting) => setting.key.isIn([_digestEnabled, _digestTime]));
@@ -76,6 +95,21 @@ final class SettingsRepositoryDrift implements SettingsRepository {
     'false' => false,
     _ => null,
   };
+
+  static final _day = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+  /// A day written as `LocalDate.toString` does, or null.
+  static LocalDate? parseDay(String? value) {
+    final match = value == null ? null : _day.firstMatch(value);
+    if (match == null) return null;
+    final (year, month, day) = (
+      int.parse(match[1]!),
+      int.parse(match[2]!),
+      int.parse(match[3]!),
+    );
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return LocalDate(year, month, day);
+  }
 
   static final _time = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$');
 
