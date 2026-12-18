@@ -10,6 +10,13 @@ import 'package:material_ui/material_ui.dart';
 /// What a birthday or an anniversary celebrates with on the day (D131).
 enum CelebrationShape { round, heart }
 
+/// Asks every drawing of one card's balloons to play their rise again.
+/// Coming up draws each card twice, a visible copy and an invisible one
+/// that takes the taps, so a tap has to reach both (D131).
+class BalloonReplay extends ChangeNotifier {
+  void play() => notifyListeners();
+}
+
 /// "Today" in a pill of the card's ink, after a sparkle or a heart (D131).
 class TodayPill extends StatelessWidget {
   const TodayPill({
@@ -105,6 +112,7 @@ class CardBalloons extends StatefulWidget {
     required this.child,
     this.rise = false,
     this.onRise,
+    this.replays,
     super.key,
   });
 
@@ -117,9 +125,13 @@ class CardBalloons extends StatefulWidget {
   /// Called once, as the rise starts.
   final VoidCallback? onRise;
 
+  /// Shared by every drawing of the same card; without it a tap replays
+  /// only these balloons.
+  final BalloonReplay? replays;
+
   /// Plays the rise again for the balloons around [context], if any.
   static void replay(BuildContext context) =>
-      context.findAncestorStateOfType<_CardBalloonsState>()?._play();
+      context.findAncestorStateOfType<_CardBalloonsState>()?._tapped();
 
   @override
   State<CardBalloons> createState() => _CardBalloonsState();
@@ -195,7 +207,20 @@ class _CardBalloonsState extends State<CardBalloons>
   @override
   void didUpdateWidget(CardBalloons old) {
     super.didUpdateWidget(old);
+    if (old.replays != widget.replays) {
+      old.replays?.removeListener(_play);
+      widget.replays?.addListener(_play);
+    }
     _maybeRise();
+  }
+
+  void _tapped() {
+    final replays = widget.replays;
+    if (replays == null) {
+      _play();
+    } else {
+      replays.play();
+    }
   }
 
   /// The day's rise waits until the card can be seen: the app in front
@@ -217,6 +242,7 @@ class _CardBalloonsState extends State<CardBalloons>
   }
 
   void _play() {
+    if (!mounted) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _fade.forward(from: 0);
     } else {
@@ -233,10 +259,12 @@ class _CardBalloonsState extends State<CardBalloons>
   void initState() {
     super.initState();
     _lifecycle;
+    widget.replays?.addListener(_play);
   }
 
   @override
   void dispose() {
+    widget.replays?.removeListener(_play);
     _lifecycle.dispose();
     _curved.dispose();
     _controller.dispose();
@@ -282,7 +310,7 @@ class _CardBalloonsState extends State<CardBalloons>
             height: _bodies.height * _scale,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: _play,
+              onTap: _tapped,
             ),
           ),
         ],

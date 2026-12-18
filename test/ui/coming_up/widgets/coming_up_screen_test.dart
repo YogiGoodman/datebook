@@ -10,6 +10,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/ui/bar_buttons.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
+import 'package:datebook/ui/core/ui/celebration.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/deck/riffle.dart';
 import 'package:datebook/ui/core/ui/page_dots.dart';
@@ -192,6 +193,66 @@ void main() {
       expect(dotsLabel(tester), 'Card 1 of 2');
       semantics.dispose();
     });
+  });
+
+  group('D131 balloons in the deck', () {
+    /// How far each drawing of the balloons is through its rise, where 1
+    /// is at rest; the deck draws a visible copy and an input copy.
+    List<double> rises(WidgetTester tester) => [
+      for (final paint
+          in find
+              .descendant(
+                of: find.byType(CardBalloons),
+                matching: find.byType(CustomPaint),
+              )
+              .evaluate())
+        if ((paint.widget as CustomPaint).painter case final painter?
+            when '${painter.runtimeType}' == '_BalloonsPainter')
+          // The painter is private; its progress is what the card shows.
+          ((painter as dynamic).progress as Animation<double>).value,
+    ];
+
+    setUp(() {
+      addCard('Mum', month: 1, day: 1);
+      library.settings['celebration.lastDay'] = '2027-01-01';
+    });
+
+    for (final (name, target) in [
+      ('Today pill', find.byType(TodayPill)),
+      ('balloons', null),
+    ]) {
+      testWidgets('S1.9 a tap on the $name replays the visible balloons', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        expect(rises(tester), everyElement(1.0));
+
+        final card = tester.getRect(find.byType(DateCard).last);
+        final at = name == 'balloons'
+            ? Offset(card.right - 40, card.top + 100)
+            : tester.getCenter(target!.hitTestable().first);
+        Future<void> tapAndWatch() async {
+          await tester.tapAt(at);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+
+        await tapAndWatch();
+        expect(rises(tester), hasLength(greaterThanOrEqualTo(2)));
+        expect(rises(tester), everyElement(inExclusiveRange(0.0, 1.0)));
+        expect(find.byType(CardDetailScreen), findsNothing);
+
+        await tester.pumpAndSettle();
+        expect(rises(tester), everyElement(1.0));
+        await tapAndWatch();
+        expect(
+          rises(tester),
+          everyElement(inExclusiveRange(0.0, 1.0)),
+          reason: 'every tap replays',
+        );
+        await tester.pumpAndSettle();
+      });
+    }
   });
 
   group('story 2', () {
