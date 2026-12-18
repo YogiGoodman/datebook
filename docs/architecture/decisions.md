@@ -112,7 +112,8 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 
 ### A16. App identifiers
 
-- **Decision.** Dart package `datebook`. iOS bundle ID and Android application ID `com.yogigoodman.datebook`, chosen by the owner on 14 December 2026. These can't change once the app is published.
+- **Decision.** Dart package `datebook`. iOS bundle ID and Android application ID `com.smallhourscraft.datebook`, after the owner's developer name, Small Hours Craft. These can't change once the app is published. The Android namespace and Kotlin package, and the `com.yogigoodman.datebook.file` document type, keep the first name: users never see them and changing them gains nothing.
+- **History.** The owner chose `com.yogigoodman.datebook` on 14 December 2026. On 18 December 2026 Apple refused to register it to the new developer account, because the owner's personal Apple ID had already claimed it for on-device testing, and a personal team's App ID can't be released. Both IDs moved together so they match.
 
 ### A17. path_provider and uuid for storage location and ids
 
