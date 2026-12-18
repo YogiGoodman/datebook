@@ -5,6 +5,7 @@ import 'package:datebook/ui/core/localization/card_words.dart';
 import 'package:datebook/ui/core/ui/card_actions.dart';
 import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/celebration.dart';
 import 'package:datebook/ui/core/ui/closing_card.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/day_actions.dart';
@@ -58,6 +59,17 @@ class CardStack extends StatefulWidget {
 class CardStackState extends State<CardStack> {
   final _deck = GlobalKey<DeckState<CardView>>();
 
+  /// One per card, shared by the deck's visible and input copies (D131).
+  final _replays = <String, BalloonReplay>{};
+
+  @override
+  void dispose() {
+    for (final replay in _replays.values) {
+      replay.dispose();
+    }
+    super.dispose();
+  }
+
   /// Gathers the deck back to the first card (spec 005 story 3).
   void backToToday() => _deck.currentState?.backToToday();
 
@@ -106,6 +118,7 @@ class CardStackState extends State<CardStack> {
             widget.riseBalloons &&
             card.occasionId == widget.cards.first.occasionId,
         onBalloonsRise: widget.onBalloonsRise,
+        balloonReplay: _replays.putIfAbsent(card.occasionId, BalloonReplay.new),
       ),
       sentence: (context, card) => CardWords.of(context).sentence(card),
       ending: ({onBackToToday}) {

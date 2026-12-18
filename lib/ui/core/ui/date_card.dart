@@ -31,6 +31,7 @@ class DateCard extends StatelessWidget {
     this.onMessage,
     this.riseBalloons = false,
     this.onBalloonsRise,
+    this.balloonReplay,
     super.key,
   });
 
@@ -58,6 +59,9 @@ class DateCard extends StatelessWidget {
   /// instead of resting in place (D131).
   final bool riseBalloons;
   final VoidCallback? onBalloonsRise;
+
+  /// Shared by every drawing of this card, so a tap replays them all.
+  final BalloonReplay? balloonReplay;
 
   @override
   Widget build(BuildContext context) {
@@ -306,6 +310,7 @@ class DateCard extends StatelessWidget {
           shape: shape,
           rise: riseBalloons,
           onRise: onBalloonsRise,
+          replays: balloonReplay,
           child: child,
         )
       : child;
