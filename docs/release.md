@@ -49,7 +49,7 @@ In Play Console, upload `build/app/outputs/bundle/release/app-release.aab` to **
 
 ## iOS: TestFlight
 
-1. Join the Apple Developer Program, and in App Store Connect create the app with the bundle ID `com.yogigoodman.datebook`.
+1. Join the Apple Developer Program, and in App Store Connect create the app with the bundle ID `com.smallhourscraft.datebook`.
 2. In Xcode (`open ios/Runner.xcworkspace`), choose your team under **Runner › Signing & Capabilities**.
 3. Run `flutter build ipa --release`, then upload `build/ios/ipa/*.ipa` with the Transporter app, or archive from Xcode (**Product › Archive › Distribute App**).
 4. The build appears in TestFlight after processing. Testers on your team can install it at once. Testers outside it need Apple's beta review first.

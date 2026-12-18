@@ -17,8 +17,8 @@ flutter devices                       # find <ios> and <android>
 Start from a fresh install, so first-run behaviour shows:
 
 ```sh
-xcrun simctl uninstall booted com.yogigoodman.datebook    # iOS simulator
-adb -s <android> uninstall com.yogigoodman.datebook       # Android
+xcrun simctl uninstall booted com.smallhourscraft.datebook    # iOS simulator
+adb -s <android> uninstall com.smallhourscraft.datebook       # Android
 ```
 
 On a physical iPhone, delete the app from the Home Screen instead. A phone used for the first time needs the steps in [running on your own devices](../setup.md#running-on-your-own-devices).
