@@ -50,7 +50,7 @@ Moved here from spec 006, because the phone number comes from the contact a card
 - **FR-003**: Packages for Contacts, Calendar and file picking MUST each get a decision entry, and each MUST sit behind a service.
 - **FR-004**: The Datebook file type MUST be registered (iOS UTType, Android intent filter) so `.datebook` files open in the app. On iOS it conforms to `public.zip-archive` as well as `public.data`, and it is shared as `application/zip`, because Gmail on iPhone refused it as an unknown type (the owner's report, 17 December 2026).
 - **FR-005**: The phone number MUST come from the person's linked contact at the moment of use and never be stored (the owner's choice on 17 December 2026). The person needs a contact link, a new column with a migration (C3).
-- **FR-006**: Saved cards MUST be followed by a note (D123), saying how many were added ("12 cards added"), with no Undo, over Coming up at the soonest imported card (D123; the owner's choice on 17 December 2026).
+- **FR-006**: Saved cards MUST take the person to Coming up at the soonest imported card, with no note: the preview already said how many would be added (D123; the owner's choice on 18 December 2026, replacing the "12 cards added" note of 17 December).
 
 ## Decided at the review of 16 December 2026
 

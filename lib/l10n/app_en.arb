@@ -1034,15 +1034,6 @@
       }
     }
   },
-  "importDone": "{count, plural, =1{1 card added} other{{count} cards added}}",
-  "@importDone": {
-    "description": "Shown briefly at the bottom after imported cards are saved.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importFailed": "Couldn't add the cards. Try again.",
   "@importFailed": {
     "description": "When saving imported cards fails."

@@ -33,14 +33,11 @@ class ImportSheet extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final note = Note.of(context);
     final router = GoRouter.of(context);
-    final count =
-        ref.read(importViewModelProvider(request)).value?.ticked.length ?? 0;
     final saved = await viewModel.add();
     switch (saved) {
       case Ok(:final value):
         unawaited(AppHaptics.saved());
         router.go(Routes.comingUpAt(value, imported: true));
-        note.show(strings.importDone(count));
       case Err():
         note.show(strings.importFailed, failed: true);
     }
