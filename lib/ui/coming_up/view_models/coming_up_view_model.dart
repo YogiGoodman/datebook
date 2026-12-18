@@ -5,7 +5,6 @@ import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/routing/routes.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
-import 'package:datebook/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -96,7 +95,7 @@ class ComingUpViewModel extends AsyncNotifier<ComingUpState> {
 
   /// False when the delete failed; the stack follows the cards on success.
   Future<bool> delete(String occasionId) async =>
-      (await ref.read(cardRepositoryProvider).deleteOccasion(occasionId)) is Ok;
+      ref.read(deleteCardProvider)(occasionId);
 
   /// Once the first-run nudge has played (FR-007).
   Future<void> markHintSeen() async {

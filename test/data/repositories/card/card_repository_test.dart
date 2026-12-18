@@ -178,6 +178,21 @@ void main() {
         },
       );
 
+      test("spec 018 an anniversary's photo is kept, and handed back on "
+          'delete', () async {
+        final sam = aPerson(name: 'Sam');
+        final leah = aPerson(name: 'Leah');
+        final wedding = anOccasion(kind: OccasionKind.anniversary)
+            .copyWith(photoPath: 'us.jpg');
+        await cards.saveCard(wedding, [sam, leah]);
+
+        expect((await cards.loadCards()).single.occasion.photoPath, 'us.jpg');
+        expect(
+          await cards.deleteOccasion(wedding.id),
+          isA<Ok<String?>>().having((ok) => ok.value, 'photo', 'us.jpg'),
+        );
+      });
+
       test('S4.2 deleting a person leaves no orphan date', () async {
         final mum = aPerson();
         await cards.saveCard(anOccasion(), [mum]);

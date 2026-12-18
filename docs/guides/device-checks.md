@@ -75,7 +75,15 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 3. The photo shows on the card in Coming up, and in the detail when you tap the card.
 4. Edit again, pick a different photo, then **Cancel** and **Discard**. The card still shows the first photo.
 5. Edit again and tap the photo. iOS shows an action sheet with **Remove photo** (red, at the top), **Choose another photo** and **Cancel**; Android shows the same choices in a sheet from the bottom. Tap **Remove photo**: the initials come back. Tap **Save**: the card shows the initials everywhere (D86).
-6. On an anniversary, the circle shows both initials and isn't a button.
+6. On an anniversary, the circle shows both initials and is a button for the couple's own photo (section 3a).
+
+## 3a. An anniversary's photo (spec 018)
+
+1. Edit an anniversary for two people who each have their own photo. The sphere shows the initials. Tap it: the photo picker opens. Pick a photo of them together and Save.
+2. The anniversary shows the new photo on Coming up, in the opened card and in search. Each partner's own birthday card still shows their own photo, and a circle's faces show the people, not the couple (D130).
+3. Edit it, tap the photo, **Remove photo** and Save: the initials come back.
+4. Choose a photo again, then change the occasion to **Birthday** and Save: the card shows the first person's own photo.
+5. Export as Datebook, delete the anniversary, and import the file: the anniversary comes back with its photo.
 
 ## 4. Edit, move and delete (specs 006 and 007)
 

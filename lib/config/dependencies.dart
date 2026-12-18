@@ -26,6 +26,7 @@ import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/reminders/reminder_copy.dart';
+import 'package:datebook/domain/use_cases/delete_card.dart';
 import 'package:datebook/domain/use_cases/explain_notifications.dart';
 import 'package:datebook/domain/use_cases/rebook_reminders.dart';
 import 'package:datebook/domain/use_cases/turn_on_notifications.dart';
@@ -121,6 +122,13 @@ final reminderCopyProvider = Provider<Future<ReminderCopy> Function()>(
       () => ReminderCopyL10n.forLocales(
         WidgetsBinding.instance.platformDispatcher.locales,
       ),
+);
+
+final deleteCardProvider = Provider<DeleteCard>(
+  (ref) => DeleteCard(
+    cards: ref.watch(cardRepositoryProvider),
+    photos: ref.watch(photoRepositoryProvider),
+  ),
 );
 
 final rebookRemindersProvider = Provider<RebookReminders>((ref) {

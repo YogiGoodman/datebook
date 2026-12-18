@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -40,6 +40,9 @@ class AppDatabase extends _$AppDatabase {
       // A contact link for Call and Message (spec 012 FR-005).
       from1To2: (m, schema) =>
           m.addColumn(schema.people, schema.people.contactId),
+      // An anniversary's photo (spec 018 FR-004).
+      from2To3: (m, schema) =>
+          m.addColumn(schema.occasions, schema.occasions.photoPath),
     ),
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );

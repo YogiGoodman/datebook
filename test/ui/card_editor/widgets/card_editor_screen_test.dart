@@ -1193,13 +1193,31 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('an anniversary for two has no photo button', (tester) async {
+    testWidgets("S18.1.1 an anniversary's sphere chooses the couple's photo", (
+      tester,
+    ) async {
       await pumpApp(tester);
       await openNew(tester);
-
+      await nameAndDate(tester, 'Sam K');
       await chooseKind(tester, 'Anniversary');
+      await tester.enterText(find.widgetWithText(TextField, 'With'), 'Leah');
+      await tester.pumpAndSettle();
+      photos.next = 'us.jpg';
 
-      expect(find.bySemanticsLabel('Choose a photo'), findsNothing);
+      await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
+
+      expect(
+        tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
+        '/photos/us.jpg',
+      );
+      await save(tester);
+
+      final occasion = library.occasions.values.singleWhere(
+        (o) => o.kind == OccasionKind.anniversary,
+      );
+      expect(occasion.photoPath, 'us.jpg');
+      final sam = library.people.values.singleWhere((p) => p.name == 'Sam K');
+      expect(sam.photoPath, isNull);
     });
 
     testWidgets('a new card can join an existing circle', (tester) async {

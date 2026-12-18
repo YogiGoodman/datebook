@@ -108,10 +108,16 @@ final class CardRepositoryDrift implements CardRepository {
       Result.guard(() => _upsertPerson(person));
 
   @override
-  Future<Result<void>> deleteOccasion(String occasionId) => Result.guard(
-    () => (_db.delete(
-      _db.occasions,
-    )..where((occasion) => occasion.id.equals(occasionId))).go(),
+  Future<Result<String?>> deleteOccasion(String occasionId) => Result.guard(
+    () => _db.transaction(() async {
+      final query = _db.select(_db.occasions)
+        ..where((occasion) => occasion.id.equals(occasionId));
+      final photo = (await query.getSingleOrNull())?.photoPath;
+      await (_db.delete(
+        _db.occasions,
+      )..where((occasion) => occasion.id.equals(occasionId))).go();
+      return photo;
+    }),
   );
 
   @override
@@ -145,6 +151,7 @@ final class CardRepositoryDrift implements CardRepository {
             day: occasion.day,
             year: Value(occasion.year),
             label: Value(occasion.label),
+            photoPath: Value(occasion.photoPath),
           ),
         );
     await (_db.delete(
@@ -246,5 +253,6 @@ final class CardRepositoryDrift implements CardRepository {
     day: row.day,
     year: row.year,
     label: row.label,
+    photoPath: row.photoPath,
   );
 }

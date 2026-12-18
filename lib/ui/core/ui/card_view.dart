@@ -3,6 +3,7 @@ import 'package:datebook/domain/dates/upcoming.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/circle.dart';
 import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/models/person.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -34,7 +35,8 @@ abstract class CardView with _$CardView {
     int? count,
     String? label,
 
-    /// The photo's absolute path; only a card for one person has one.
+    /// The photo's absolute path: an anniversary's own, or the person's on a
+    /// card for one (spec 018).
     String? photo,
   }) = _CardView;
 
@@ -63,10 +65,18 @@ abstract class CardView with _$CardView {
       ],
       count: count,
       label: card.occasion.label,
-      photo: switch ((card.people, photosDirectory)) {
-        ([Person(:final photoPath?)], final folder?) => '$folder/$photoPath',
+      photo: switch ((_photoOf(card), photosDirectory)) {
+        (final name?, final folder?) => '$folder/$name',
         _ => null,
       },
     );
   }
+
+  /// An anniversary's own photo, never a partner's (spec 018 FR-003).
+  static String? _photoOf(OccasionCard card) => switch (card) {
+    OccasionCard(occasion: Occasion(kind: OccasionKind.anniversary)) =>
+      card.occasion.photoPath,
+    OccasionCard(people: [Person(:final photoPath)]) => photoPath,
+    _ => null,
+  };
 }

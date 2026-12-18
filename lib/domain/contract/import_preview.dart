@@ -39,6 +39,9 @@ abstract class PreviewCard with _$PreviewCard {
     int? year,
     String? label,
     String? occasionId,
+
+    /// An anniversary's own photo, by its path in the file (spec 018).
+    String? photo,
   }) = _PreviewCard;
 }
 

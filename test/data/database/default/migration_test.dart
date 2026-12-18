@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   late SchemaVerifier verifier;
@@ -61,4 +62,32 @@ void main() {
       expect(person.contactId, isNull);
     },
   );
+
+  test('C3 a date from version 2 keeps everything, with no photo', () async {
+    final schema = await verifier.schemaAt(2);
+    final before = v2.DatabaseAtV2(schema.newConnection());
+    await before
+        .into(before.occasions)
+        .insert(
+          v2.OccasionsCompanion.insert(
+            id: 'o1',
+            kind: 'anniversary',
+            month: 6,
+            day: 14,
+            year: const Value(2016),
+          ),
+        );
+    await before.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 3);
+    await db.close();
+
+    final after = v3.DatabaseAtV3(schema.newConnection());
+    addTearDown(after.close);
+    final occasion = await after.select(after.occasions).getSingle();
+    expect(occasion.kind, 'anniversary');
+    expect((occasion.month, occasion.day, occasion.year), (6, 14, 2016));
+    expect(occasion.photoPath, isNull);
+  });
 }

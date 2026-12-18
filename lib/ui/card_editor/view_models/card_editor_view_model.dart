@@ -132,6 +132,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
             day: editing.occasion.day,
             year: editing.occasion.year,
             label: editing.occasion.label,
+            photoPath: editing.occasion.photoPath,
             remindDayBefore: editing.remindDayBefore,
             circleIds: {
               for (final circle in circles)
@@ -195,8 +196,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
     );
   });
 
-  /// Typing renames a second person who is new or was already on the card;
-  /// typing over someone chosen from the list starts a new person instead.
+  /// Names the card's second person (D129).
   void nameSecond(String name) => edit(
     (draft) => draft.copyWith(
       people: [
@@ -209,50 +209,53 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
   /// Photos picked here and not yet saved, removed if the editor is left.
   final _picked = <String>[];
 
-  /// The system picker; the first person's photo, stored at 3x the sphere
-  /// (story 5.1). False when it failed.
+  /// The system picker, stored at 3x the sphere (story 5.1): an
+  /// anniversary's own photo, otherwise the first person's (spec 018).
+  /// False when it failed.
   Future<bool> choosePhoto() async {
     final result = await ref
         .read(photoRepositoryProvider)
         .choose(maxSize: photoMaxSize);
     if (result case Ok(value: final name?)) {
       _picked.add(name);
-      edit(
-        (draft) => draft.copyWith(
-          people: [
-            draft.people.first.copyWith(photoPath: name),
-            ...draft.people.skip(1),
-          ],
-        ),
-      );
+      edit((draft) => _withPhoto(draft, name));
     }
     return result is Ok;
   }
 
   /// Takes the photo off the card; its file goes when the card is saved
   /// (story 5.4).
-  void removePhoto() => edit(
-    (draft) => draft.copyWith(
-      people: [
-        draft.people.first.copyWith(photoPath: null),
-        ...draft.people.skip(1),
-      ],
-    ),
-  );
+  void removePhoto() => edit((draft) => _withPhoto(draft, null));
+
+  static CardDraft _withPhoto(CardDraft draft, String? name) =>
+      draft.kind == OccasionKind.anniversary
+      ? draft.copyWith(photoPath: name)
+      : draft.copyWith(
+          people: [
+            draft.people.first.copyWith(photoPath: name),
+            ...draft.people.skip(1),
+          ],
+        );
 
   /// The sphere's largest size, at 3x.
   static const photoMaxSize = AppSizes.sphere * 3;
 
   /// Removes photos picked but not kept.
-  Future<void> discard() => _removePhotos(keep: null);
+  Future<void> discard() => _removePhotos(keep: const {});
 
-  Future<void> _removePhotos({required String? keep}) async {
+  Future<void> _removePhotos({required Set<String> keep}) async {
     final photos = ref.read(photoRepositoryProvider);
     for (final name in _picked) {
-      if (name != keep) await photos.delete(name);
+      if (!keep.contains(name)) await photos.delete(name);
     }
     _picked.clear();
   }
+
+  /// The files a draft keeps: the first person's, and an anniversary's own.
+  static Set<String> _photosOf(CardDraft draft) => {
+    ?draft.people.first.photoPath,
+    if (draft.kind == OccasionKind.anniversary) ?draft.photoPath,
+  };
 
   static DraftPerson _newPerson([String name = '']) =>
       DraftPerson(id: newId(), name: name);
@@ -280,19 +283,17 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
           leaveCircles: before.difference(draft.circleIds),
         );
     if (saved is Ok) {
-      final photo = draft.people.first.photoPath;
-      final replaced = state.requireValue.original.people.first.photoPath;
-      await _removePhotos(keep: photo);
-      if (replaced != null && replaced != photo) {
-        await ref.read(photoRepositoryProvider).delete(replaced);
+      final keep = _photosOf(draft);
+      await _removePhotos(keep: keep);
+      for (final replaced in _photosOf(state.requireValue.original)) {
+        if (!keep.contains(replaced)) {
+          await ref.read(photoRepositoryProvider).delete(replaced);
+        }
       }
     }
     return saved;
   }
 
-  Future<bool> delete() async =>
-      (await ref
-              .read(cardRepositoryProvider)
-              .deleteOccasion(state.requireValue.draft.occasionId))
-          is Ok;
+  Future<bool> delete() =>
+      ref.read(deleteCardProvider)(state.requireValue.draft.occasionId);
 }

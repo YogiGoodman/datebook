@@ -1,6 +1,6 @@
 # 018. A photo for an anniversary
 
-**Status:** Draft · **Milestone:** [NEEDS CLARIFICATION: v1 (M3, before the first release) or v1.1? Recommended: v1, see open questions] · **Depends on:** 003, 007, 012, 013
+**Status:** Built; device check left · **Milestone:** M3, in v1 (owner, 17 December 2026) · **Depends on:** 003, 007, 012, 013
 
 An anniversary is two people, and today its card can only show their initials, because a photo belongs to one person. This spec lets a couple's anniversary have its own photo, chosen and removed exactly as a person's photo is, so the card that marks a wedding or a first date can show the two of them together. Each partner's own photo stays on their own cards. It was parked in spec 007 ("Anniversary photo: parked") because it needs a schema migration and a `.datebook` change (C3); the owner asked for it on 17 December 2026.
 
@@ -82,7 +82,8 @@ Yogi adds Sam and Leah's anniversary. He taps the sphere at the top of the edito
 - Occasion photos for birthdays, "In memory" or Other days.
 - Bumping `formatVersion`: an additive optional field doesn't need it (see open questions).
 
-## Open questions
+## Decided
 
-- [NEEDS CLARIFICATION: v1 or v1.1? Recommended: v1. v1 hasn't shipped, so the `.datebook` field joins the first released format instead of arriving as a change, and it is about one pull request of work while the store steps are with the owner. v1.1 would keep the release scope frozen.]
-- `formatVersion` stays 1 (proposed, decision A35 when built): the field is optional and additive, older readers pass over unknown fields by contract, and a bump would make every older app refuse the whole file over one photo.
+- **In v1** (owner, 17 December 2026): built before the first release, so the `.datebook` field joins the first released format.
+- **`formatVersion` stays 1** ([A35](../../docs/architecture/decisions.md#a35-an-anniversarys-photo-stays-in-formatversion-1)): the field is optional and additive, and older readers pass over it.
+- **Deleting a card deletes its photo** through one use case, `DeleteCard`, which every Delete calls.

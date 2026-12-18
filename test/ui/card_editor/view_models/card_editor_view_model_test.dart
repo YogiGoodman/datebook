@@ -277,4 +277,73 @@ void main() {
       expect(photos.deleted, ['new.jpg']);
     });
   });
+
+  group('an anniversary photo (spec 018)', () {
+    const target = (occasionId: 'wedding', circleId: null, name: null);
+
+    setUp(() {
+      library
+        ..people['mum'] = library.people['mum']!.copyWith(photoPath: 'mum.jpg')
+        ..people['dad'] = aPerson(id: 'dad', name: 'Dad')
+        ..occasions['wedding'] = anOccasion(
+          id: 'wedding',
+          kind: OccasionKind.anniversary,
+        )
+        ..occasionPeople['wedding'] = ['mum', 'dad'];
+    });
+
+    test("S1.1 a chosen photo goes on the occasion, not Mum's", () async {
+      final viewModel = await open(target);
+      photos.next = 'us.jpg';
+      await viewModel.choosePhoto();
+      await viewModel.save();
+
+      expect(library.occasions['wedding']!.photoPath, 'us.jpg');
+      expect(library.people['mum']!.photoPath, 'mum.jpg');
+      expect(photos.deleted, isEmpty);
+    });
+
+    test('S1.3 removing it deletes its file on save', () async {
+      library.occasions['wedding'] = library.occasions['wedding']!.copyWith(
+        photoPath: 'us.jpg',
+      );
+      final viewModel = await open(target);
+      expect(stateOf(target).draft.photoPath, 'us.jpg');
+
+      viewModel.removePhoto();
+      await viewModel.save();
+
+      expect(library.occasions['wedding']!.photoPath, isNull);
+      expect(library.people['mum']!.photoPath, 'mum.jpg');
+      expect(photos.deleted, ['us.jpg']);
+    });
+
+    test('leaving anniversary removes its photo on save', () async {
+      library.occasions['wedding'] = library.occasions['wedding']!.copyWith(
+        photoPath: 'us.jpg',
+      );
+      final viewModel = await open(target);
+      viewModel
+        ..chooseKind(OccasionKind.birthday)
+        ..chooseKind(OccasionKind.anniversary);
+      expect(stateOf(target).draft.photoPath, 'us.jpg');
+
+      viewModel.chooseKind(OccasionKind.birthday);
+      await viewModel.save();
+
+      expect(library.occasions['wedding']!.photoPath, isNull);
+      expect(library.people['mum']!.photoPath, 'mum.jpg');
+      expect(photos.deleted, ['us.jpg']);
+    });
+
+    test('deleting the card deletes its photo', () async {
+      library.occasions['wedding'] = library.occasions['wedding']!.copyWith(
+        photoPath: 'us.jpg',
+      );
+      final viewModel = await open(target);
+
+      expect(await viewModel.delete(), isTrue);
+      expect(photos.deleted, ['us.jpg']);
+    });
+  });
 }

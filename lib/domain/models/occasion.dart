@@ -14,5 +14,8 @@ abstract class Occasion with _$Occasion {
     required int day,
     int? year,
     String? label,
+
+    /// An anniversary's own photo, by file name (spec 018).
+    String? photoPath,
   }) = _Occasion;
 }

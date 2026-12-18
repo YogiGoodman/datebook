@@ -100,10 +100,17 @@ final class FakeCardRepository implements CardRepository {
       _write(() => _library.people[person.id] = person);
 
   @override
-  Future<Result<void>> deleteOccasion(String occasionId) => _write(() {
-    _library.occasions.remove(occasionId);
-    _library.occasionPeople.remove(occasionId);
-  });
+  Future<Result<String?>> deleteOccasion(String occasionId) async {
+    final photo = _library.occasions[occasionId]?.photoPath;
+    final done = await _write(() {
+      _library.occasions.remove(occasionId);
+      _library.occasionPeople.remove(occasionId);
+    });
+    return switch (done) {
+      Ok() => Result.ok(photo),
+      Err(:final error, :final stackTrace) => Result.err(error, stackTrace),
+    };
+  }
 
   @override
   Future<Result<void>> deletePerson(String personId) =>

@@ -224,3 +224,10 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Decision.** C11 now has the nudge offered once, in the sheet that explains notifications after the first card, as a switch that starts on. Keeping it on turns the nudge on for every card and for new cards; each card keeps its own switch. The digest stays at most one a month.
 - **Consequences.** Someone who keeps the default gets one note the day before each date, at the digest time, as well as the monthly digest. People who want only the digest turn it off in one tap, at the moment they decide about notifications. Specs 004 and 007 change in the pull request that builds it.
 - **Source.** The owner, 17 December 2026; [HIG Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications) (people should be able to choose which notifications they get, and choose it in context).
+
+### A35. An anniversary's photo stays in formatVersion 1
+
+- **Context.** Spec 018 gives an anniversary its own photo, stored on the occasion. The `.datebook` file needs to carry it.
+- **Decision.** An occasion gains an optional `photo`, in the same `photos/<id>.<ext>` form as a person's, and `formatVersion` stays 1. Readers pass over unknown fields by contract, and v1 hadn't shipped when it was added.
+- **Consequences.** An older reader imports the file and drops only the couple's photo; a bump would have made it refuse the whole file. Any later reader must treat a missing occasion `photo` as none.
+- **Source.** Spec 018, the data model's rules for the `.datebook` file (C3); the owner chose v1 for spec 018 on 17 December 2026.

@@ -79,6 +79,7 @@ planImport(
           day: card.day,
           year: card.year,
           label: card.label,
+          photoPath: card.photo == null ? null : photoNames[card.photo],
         ),
         people: [for (final person in card.people) personFor(person)],
       ),

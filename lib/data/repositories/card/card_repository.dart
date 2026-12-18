@@ -49,7 +49,8 @@ abstract interface class CardRepository {
 
   Future<Result<void>> savePerson(Person person);
 
-  Future<Result<void>> deleteOccasion(String occasionId);
+  /// The card's own photo, if it had one, for its file to be deleted.
+  Future<Result<String?>> deleteOccasion(String occasionId);
 
   /// Also deletes occasions left with nobody.
   Future<Result<void>> deletePerson(String personId);

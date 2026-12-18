@@ -31,6 +31,9 @@ void main() {
     expect(wedding.kind, OccasionKind.anniversary);
     expect(wedding.people.map((p) => p.id), ['p-sam', 'p-leah']);
     expect((wedding.month, wedding.day, wedding.year), (6, 14, 2016));
+    expect(wedding.photo, 'photos/o-wed.jpeg');
+    expect(preview.photos['photos/o-wed.jpeg'], [5, 6]);
+    expect(preview.cards.first.photo, isNull);
     final leap = preview.cards[1];
     expect((leap.month, leap.day, leap.year), (2, 29, null));
     expect(preview.cards[3].kind, OccasionKind.memorial);

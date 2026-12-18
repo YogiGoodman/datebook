@@ -1,4 +1,5 @@
 import 'package:datebook/domain/contract/datebook_reader.dart';
+import 'package:datebook/domain/contract/datebook_writer.dart';
 import 'package:datebook/domain/contract/import_plan.dart';
 import 'package:datebook/domain/contract/vcard_reader.dart';
 import 'package:datebook/domain/dates/local_date.dart';
@@ -6,6 +7,7 @@ import 'package:datebook/domain/models/card_color.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../testing/builders/builders.dart';
+import 'export_fixture.dart';
 import 'fixtures.dart';
 
 const today = LocalDate(2026, 12, 16);
@@ -71,6 +73,32 @@ void main() {
     );
     expect(plan.circles.single.circle.position, 4);
     expect(plan.circles.single.memberIds, ['p-sam']);
+  });
+
+  test("spec 018 an anniversary's photo comes back on the occasion", () {
+    final preview = readDatebook(
+      writeDatebook(exportSet()),
+      today: exportToday,
+    );
+    final plan = planImport(
+      preview,
+      preview.cards,
+      peopleColors: const [],
+      existingCircles: const [],
+      newId: ids(),
+      photoNames: {'photos/o-wed.jpeg': 'stored-us.jpg'},
+    );
+    final wedding = plan.cards.singleWhere((c) => c.occasion.id == 'o-wed');
+    expect(wedding.occasion.photoPath, 'stored-us.jpg');
+    expect(wedding.people.first.photoPath, isNull);
+  });
+
+  test('S18.3.3 a file from before spec 018 has no occasion photos', () {
+    final preview = readDatebook(
+      fixtureBytes('version1.datebook'),
+      today: today,
+    );
+    expect(preview.cards.map((c) => c.photo), everyElement(isNull));
   });
 
   test('a circle whose people are all left out is not restored', () {

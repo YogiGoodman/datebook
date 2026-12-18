@@ -26,25 +26,34 @@ List<int> writeDatebook(ExportSet set) {
       if (person.remindDayBefore) 'remindDayBefore': true,
     });
   }
+  final occasions = <Map<String, Object?>>[];
+  for (final card in set.cards) {
+    final occasion = card.occasion;
+    final bytes = occasion.kind == OccasionKind.anniversary
+        ? set.photos[occasion.id]
+        : null;
+    final photo = bytes == null
+        ? null
+        : 'photos/${occasion.id}.${_extension(occasion.photoPath)}';
+    if (photo != null) zip.addFile(ArchiveFile.bytes(photo, bytes!));
+    occasions.add({
+      'id': occasion.id,
+      'kind': occasion.kind.name,
+      'month': occasion.month,
+      'day': occasion.day,
+      'year': ?occasion.year,
+      if (occasion.kind == OccasionKind.other) 'label': ?occasion.label,
+      'photo': ?photo,
+      'personIds': [for (final person in card.people) person.id],
+    });
+  }
   final json = {
     'format': 'datebook',
     'formatVersion': datebookFormatVersion,
     'appVersion': ?set.appVersion,
     'exportedAt': utcStamp(set.exportedAt),
     'people': people,
-    'occasions': [
-      for (final card in set.cards)
-        {
-          'id': card.occasion.id,
-          'kind': card.occasion.kind.name,
-          'month': card.occasion.month,
-          'day': card.occasion.day,
-          'year': ?card.occasion.year,
-          if (card.occasion.kind == OccasionKind.other)
-            'label': ?card.occasion.label,
-          'personIds': [for (final person in card.people) person.id],
-        },
-    ],
+    'occasions': occasions,
     'circles': [
       for (final (:circle, :memberIds) in set.exportedCircles)
         {

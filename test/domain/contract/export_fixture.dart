@@ -34,7 +34,7 @@ ExportSet exportSet({DateTime? at}) => ExportSet(
         month: 6,
         day: 14,
         year: 2016,
-      ),
+      ).copyWith(photoPath: 'us.jpeg'),
       [sam, leah],
     ),
     card(
@@ -70,6 +70,7 @@ ExportSet exportSet({DateTime? at}) => ExportSet(
   ],
   photos: {
     'p-sam': [1, 2, 3, 4],
+    'o-wed': [5, 6],
   },
   exportedAt: at ?? DateTime.utc(2026, 12, 17, 9, 30, 5),
   today: exportToday,

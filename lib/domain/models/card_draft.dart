@@ -34,6 +34,10 @@ abstract class CardDraft with _$CardDraft {
     int? year,
     String? label,
 
+    /// An anniversary's own photo; other kinds use the first person's
+    /// (spec 018).
+    String? photoPath,
+
     /// The circles every person on the card is in (D111).
     @Default(<String>{}) Set<String> circleIds,
     @Default(false) bool remindDayBefore,
@@ -50,6 +54,11 @@ abstract class CardDraft with _$CardDraft {
       day != null &&
       (kind != OccasionKind.other || (label?.trim().isNotEmpty ?? false));
 
+  /// The photo the card shows: an anniversary's own, otherwise the first
+  /// person's (spec 018).
+  String? get shownPhoto =>
+      kind == OccasionKind.anniversary ? photoPath : people.first.photoPath;
+
   Occasion toOccasion() => Occasion(
     id: occasionId,
     kind: kind,
@@ -57,6 +66,7 @@ abstract class CardDraft with _$CardDraft {
     day: day!,
     year: year,
     label: kind == OccasionKind.other ? label?.trim() : null,
+    photoPath: kind == OccasionKind.anniversary ? photoPath : null,
   );
 
   /// Keeps what the editor doesn't show, such as notes; a new
