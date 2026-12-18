@@ -182,6 +182,70 @@ void main() {
     });
   });
 
+  group('D131 balloons rise once a day', () {
+    setUp(() => addPerson('Mum'));
+
+    test('are pending when the front card is a birthday today', () async {
+      addCard('mum', ['Mum'], month: 1, day: 1);
+
+      expect((await load()).balloonsPending, isTrue);
+    });
+
+    test('are pending for an anniversary today', () async {
+      addCard(
+        'wedding',
+        ['Mum'],
+        month: 1,
+        day: 1,
+        kind: OccasionKind.anniversary,
+      );
+
+      expect((await load()).balloonsPending, isTrue);
+    });
+
+    test('are not pending for "In memory" or another day', () async {
+      addCard(
+        'grandad',
+        ['Mum'],
+        month: 1,
+        day: 1,
+        kind: OccasionKind.memorial,
+      );
+      addCard('mum', ['Mum'], month: 1, day: 3);
+
+      expect((await load()).balloonsPending, isFalse);
+    });
+
+    test('are stored once risen and not pending again that day', () async {
+      addCard('mum', ['Mum'], month: 1, day: 1);
+      await load();
+
+      await container
+          .read(comingUpViewModelProvider.notifier)
+          .markBalloonsRisen();
+
+      expect(current().balloonsPending, isFalse);
+      expect(
+        await container.read(settingsRepositoryProvider).readCelebratedOn(),
+        const LocalDate(2027, 1, 1),
+      );
+    });
+
+    test('are pending again on the next birthday', () async {
+      library.settings['celebration.lastDay'] = '2026-12-31';
+      addCard('mum', ['Mum'], month: 1, day: 1);
+
+      expect((await load()).balloonsPending, isTrue);
+    });
+
+    test('are not pending when already risen today', () async {
+      library.settings['celebration.lastDay'] = '2027-01-01';
+      addCard('mum', ['Mum'], month: 1, day: 1);
+
+      expect((await load()).balloonsPending, isFalse);
+    });
+  });
+
   group('story 5 opening page', () {
     late ComingUpState state;
 

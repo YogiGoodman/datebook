@@ -85,6 +85,7 @@ One key and one value per row. Values are strings; the repository parses them an
 | `digest.enabled` | `true`, `false` | `true` |
 | `digest.time` | `HH:mm`, 24-hour | `09:00` |
 | `hint.pagingSeen` | `true`, `false` | `false` |
+| `celebration.lastDay` | `YYYY-MM-DD`, the local day the balloons last rose (D131) | none |
 | `notifications.explained` | `true`, `false` | `false` |
 
 ## Rules that keep the data sound

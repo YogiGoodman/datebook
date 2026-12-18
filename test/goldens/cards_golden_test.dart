@@ -32,7 +32,47 @@ Widget framed(Widget card) => Padding(
   child: SizedBox(width: 334, height: 557, child: card),
 );
 
+/// On the day itself, at rest (D127, D131).
+final mumToday = mum.copyWith(daysAway: 0);
+const wedding = CardView(
+  occasionId: 'wedding',
+  kind: OccasionKind.anniversary,
+  names: ['Sam', 'Leah'],
+  color: CardColor.sky,
+  on: LocalDate(2026, 12, 10),
+  daysAway: 0,
+  circles: [CircleMark(id: 'friends', name: 'Friends', color: CardColor.rose)],
+  count: 25,
+);
+
 void main() {
+  for (final brightness in Brightness.values) {
+    final name = brightness.name;
+    testWidgets('DateCard birthday today $name', (tester) async {
+      await pumpComponent(
+        tester,
+        framed(DateCard(card: mumToday)),
+        brightness: brightness,
+      );
+      await expectLater(
+        find.byType(DateCard),
+        matchesGoldenFile('cards/date_card_birthday_today_$name.png'),
+      );
+    });
+
+    testWidgets('DateCard anniversary today $name', (tester) async {
+      await pumpComponent(
+        tester,
+        framed(const DateCard(card: wedding)),
+        brightness: brightness,
+      );
+      await expectLater(
+        find.byType(DateCard),
+        matchesGoldenFile('cards/date_card_anniversary_today_$name.png'),
+      );
+    });
+  }
+
   for (final MapEntry(key: name, value: variant) in goldenVariants.entries) {
     testWidgets('DateCard $name', (tester) async {
       await pumpComponent(

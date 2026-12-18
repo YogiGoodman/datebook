@@ -24,6 +24,8 @@ class CardStack extends StatefulWidget {
     this.onCircle,
     this.phones = const {},
     this.onDayAction,
+    this.riseBalloons = false,
+    this.onBalloonsRise,
     super.key,
   });
 
@@ -44,6 +46,10 @@ class CardStack extends StatefulWidget {
   /// Today's numbers by occasion id, for Call and Message (spec 012 story 4).
   final Map<String, List<DayPhone>> phones;
   final void Function(DayPhone phone, {required bool message})? onDayAction;
+
+  /// The first card's balloons rise once today (D131).
+  final bool riseBalloons;
+  final VoidCallback? onBalloonsRise;
 
   @override
   State<CardStack> createState() => CardStackState();
@@ -96,6 +102,10 @@ class CardStackState extends State<CardStack> {
         onMessage: hasDay(card)
             ? () => unawaited(_day(card, message: true))
             : null,
+        riseBalloons:
+            widget.riseBalloons &&
+            card.occasionId == widget.cards.first.occasionId,
+        onBalloonsRise: widget.onBalloonsRise,
       ),
       sentence: (context, card) => CardWords.of(context).sentence(card),
       ending: ({onBackToToday}) {

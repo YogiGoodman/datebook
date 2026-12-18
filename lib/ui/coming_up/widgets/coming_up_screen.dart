@@ -407,6 +407,12 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen>
                         onAction: _onAction,
                         onCircle: (card) => unawaited(_openCircle(card)),
                         phones: state.phones,
+                        riseBalloons: state.balloonsPending,
+                        onBalloonsRise: () => unawaited(
+                          ref
+                              .read(comingUpViewModelProvider.notifier)
+                              .markBalloonsRisen(),
+                        ),
                         onDayAction: (phone, {required message}) {
                           final service = ref.read(phoneServiceProvider);
                           unawaited(

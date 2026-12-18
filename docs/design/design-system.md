@@ -6,7 +6,7 @@ The card looks the same on every platform. Everything the operating system owns 
 
 ## Colour
 
-`AppColors` holds the page and ink colours. `CardPalette` holds the twelve card colour pairs, in hue order; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88 and D91, all at HCT tone 30; coral, sand, lagoon, periwinkle and orchid from D125). The accent is the border of a birthday or anniversary card on the day itself: L* 45 in light and 75 in dark, at least 3:1 against the card ([D127](../reference/ux-decision-log.md#decision-log)).
+`AppColors` holds the page and ink colours. `CardPalette` holds the twelve card colour pairs, in hue order; a person's `color` field names one ([D06](../reference/ux-decision-log.md#decision-log); dark values from D88 and D91, all at HCT tone 30; coral, sand, lagoon, periwinkle and orchid from D125). The accent is the border of a birthday or anniversary card on the day itself: L* 45 in light and 75 in dark, at least 3:1 against the card ([D127](../reference/ux-decision-log.md#decision-log)). On the same days `CardSwatch.balloons` and `CardSwatch.candle` mix the accent into the balloons' and candle's colours, and `AppColors.flameOuter` and `flameInner` paint the candle's flame; the pill, candle and balloon sizes are in `AppSizes` and the balloons' rise in `AppMotion` ([D131](../reference/ux-decision-log.md#decision-log)).
 
 | Name | Light card | Light ink | Light accent | Dark card | Dark ink | Dark accent |
 |---|---|---|---|---|---|---|
