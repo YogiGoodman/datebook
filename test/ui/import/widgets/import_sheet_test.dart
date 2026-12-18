@@ -105,7 +105,8 @@ void main() {
         expect(find.text('Add 1 card'), findsOneWidget);
       });
 
-      testWidgets('012 Add saves and shows the soonest card', (tester) async {
+      testWidgets('012 Add saves and shows the soonest card, with no note '
+          '(D123)', (tester) async {
         final library = FakeLibrary();
         final files = await _pump(tester, library, platform);
         await _openFile(tester, files, 'dates.csv', utf8.encode(_csv));
@@ -119,7 +120,7 @@ void main() {
           containsAll(['Mum', 'Priya']),
         );
         expect(find.text('Mum'), findsWidgets);
-        expect(find.text('2 cards added'), findsOneWidget);
+        expect(find.text('2 cards added'), findsNothing);
         // The notifications explanation follows, as after a first card (spec 007).
         expect(find.text('Not now'), findsOneWidget);
       });
