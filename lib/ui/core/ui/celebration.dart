@@ -5,6 +5,7 @@ import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a birthday or an anniversary celebrates with on the day (D131).
@@ -86,21 +87,6 @@ class TodayPill extends StatelessWidget {
   }
 }
 
-/// One striped candle standing on the date tile (D131).
-class TileCandle extends StatelessWidget {
-  const TileCandle({required this.stripes, super.key});
-
-  final (Color, Color) stripes;
-
-  static const height = AppSizes.flameHeight + AppSizes.candleHeight;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size(AppSizes.flameWidth, height),
-    painter: _CandlePainter(stripes),
-  );
-}
-
 /// Three balloons behind [child] that rise once from the card's bottom
 /// edge when [rise] is set, then rest in the top trailing corner; a tap on
 /// them, or on the Today pill, plays the rise again (D131).
@@ -153,50 +139,6 @@ class _CardBalloonsState extends State<CardBalloons>
     value: 1,
   );
   late final _lifecycle = AppLifecycleListener(onResume: _maybeRise);
-
-  late final _curved = CurvedAnimation(
-    parent: _controller,
-    curve: AppMotion.balloonRiseCurve,
-  );
-
-  static final _lift = TweenSequence<double>([
-    TweenSequenceItem(
-      tween: Tween(
-        begin: AppMotion.balloonRiseFrom,
-        end: -AppMotion.balloonOvershoot,
-      ),
-      weight: AppMotion.balloonOvershootAt,
-    ),
-    TweenSequenceItem(
-      tween: Tween(
-        begin: -AppMotion.balloonOvershoot,
-        end: AppMotion.balloonDip,
-      ),
-      weight: AppMotion.balloonDipAt - AppMotion.balloonOvershootAt,
-    ),
-    TweenSequenceItem(
-      tween: Tween(begin: AppMotion.balloonDip, end: 0),
-      weight: 1 - AppMotion.balloonDipAt,
-    ),
-  ]);
-
-  static final _tilt = TweenSequence<double>([
-    TweenSequenceItem(
-      tween: Tween(
-        begin: AppMotion.balloonTiltStartDegrees,
-        end: -AppMotion.balloonTiltDegrees,
-      ),
-      weight: AppMotion.balloonOvershootAt,
-    ),
-    TweenSequenceItem(
-      tween: Tween(begin: -AppMotion.balloonTiltDegrees, end: 1),
-      weight: AppMotion.balloonDipAt - AppMotion.balloonOvershootAt,
-    ),
-    TweenSequenceItem(
-      tween: Tween(begin: 1, end: 0),
-      weight: 1 - AppMotion.balloonDipAt,
-    ),
-  ]);
 
   @override
   void didChangeDependencies() {
@@ -266,7 +208,6 @@ class _CardBalloonsState extends State<CardBalloons>
   void dispose() {
     widget.replays?.removeListener(_play);
     _lifecycle.dispose();
-    _curved.dispose();
     _controller.dispose();
     _fade.dispose();
     super.dispose();
@@ -287,10 +228,8 @@ class _CardBalloonsState extends State<CardBalloons>
               child: RepaintBoundary(
                 child: CustomPaint(
                   painter: _BalloonsPainter(
-                    progress: _curved,
+                    progress: _controller,
                     fade: _fade,
-                    lift: _lift,
-                    tilt: _tilt,
                     colors: widget.colors,
                     ink: widget.ink,
                     shape: widget.shape,
@@ -330,12 +269,31 @@ const _balloons = [
 const _stringsMeet = Offset(36, 136);
 const _scale = AppSizes.balloonsWidth / 72;
 
+/// Where one balloon is, [seconds] into the rise: how far below its place
+/// (a spring, so it eases off as it arrives), how far to the side (a sway
+/// that calms), and its lean, which follows the sway (D131).
+({double dx, double dy, double lean}) balloonFlight(int index, double seconds) {
+  final delay = AppMotion.balloonDelays[index % AppMotion.balloonDelays.length];
+  final t = math.max(0, seconds - delay.inMicroseconds / 1e6).toDouble();
+  final rise = SpringSimulation(
+    AppMotion.balloonSpring,
+    AppMotion.balloonRiseFrom,
+    0,
+    AppMotion.balloonLaunch,
+  );
+  final sway = AppMotion.balloonSway[index % AppMotion.balloonSway.length];
+  final calm = math.exp(-t / AppMotion.balloonSwayCalm);
+  final dx =
+      sway.amplitude *
+      calm *
+      math.sin(2 * math.pi * sway.hertz * t + sway.phase);
+  return (dx: dx, dy: rise.x(t), lean: dx * AppMotion.balloonLeanPerPoint);
+}
+
 class _BalloonsPainter extends CustomPainter {
   _BalloonsPainter({
     required this.progress,
     required this.fade,
-    required this.lift,
-    required this.tilt,
     required this.colors,
     required this.ink,
     required this.shape,
@@ -345,8 +303,6 @@ class _BalloonsPainter extends CustomPainter {
 
   final Animation<double> progress;
   final Animation<double> fade;
-  final Animatable<double> lift;
-  final Animatable<double> tilt;
   final List<Color> colors;
   final Color ink;
   final CelebrationShape shape;
@@ -355,96 +311,129 @@ class _BalloonsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = progress.value;
     final shown = fade.value;
     if (shown == 0) return;
+    // At rest when the rise is over, whatever the spring's last few tenths.
+    final seconds = progress.value >= 1
+        ? double.infinity
+        : progress.value * AppMotion.balloonRise.inMicroseconds / 1e6;
+    final flights = [
+      for (var i = 0; i < _balloons.length; i++)
+        seconds.isInfinite
+            ? (dx: 0.0, dy: 0.0, lean: 0.0)
+            : balloonFlight(i, seconds),
+    ];
     // The card draws no clipping layer (spec 005 FR-008); the painter keeps
     // its own drawing inside the card's corners instead.
     canvas
       ..save()
-      ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, AppRadii.card));
-    const scale = _scale;
-    final left = rtl
-        ? AppSizes.balloonsEnd
-        : size.width - AppSizes.balloonsEnd - AppSizes.balloonsWidth;
-    final pivot = _stringsMeet * scale;
-    canvas
-      ..translate(left, AppSizes.balloonsTop + lift.transform(t))
-      ..translate(pivot.dx, pivot.dy)
-      ..rotate(tilt.transform(t) * math.pi / 180)
-      ..translate(-pivot.dx, -pivot.dy)
-      ..scale(scale);
+      ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, AppRadii.card))
+      ..translate(
+        rtl
+            ? AppSizes.balloonsEnd
+            : size.width - AppSizes.balloonsEnd - AppSizes.balloonsWidth,
+        AppSizes.balloonsTop,
+      )
+      ..scale(_scale);
 
+    // The strings gather under the balloon that lags most, so they trail.
+    final gather = _stringsMeet.translate(
+      flights.map((f) => f.dx).reduce((a, b) => a + b) / flights.length,
+      flights.map((f) => f.dy).reduce(math.max),
+    );
     final string = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = AppSizes.balloonString / scale
-      ..color =
-          (highContrast
-                  ? ink
-                  : ink.withValues(alpha: AppColors.balloonStringAlpha))
-              .withValues(
-                alpha:
-                    (highContrast ? 1 : AppColors.balloonStringAlpha) * shown,
-              );
-    final highlight = Paint()
-      ..color = AppColors.balloonHighlight.withValues(
-        alpha: highContrast ? 0 : AppColors.balloonHighlightAlpha * shown,
+      ..strokeWidth = AppSizes.balloonString / _scale
+      ..color = ink.withValues(
+        alpha: (highContrast ? 1 : AppColors.balloonStringAlpha) * shown,
       );
-
-    for (final (index, (cx, cy, rx, ry)) in _balloons.indexed) {
-      final colour = colors[index % colors.length];
-      final body = Paint()..color = colour.withValues(alpha: colour.a * shown);
-      final bottom = cy + ry;
+    for (final (index, (cx, cy, _, ry)) in _balloons.indexed) {
+      final f = flights[index];
+      final knot = Offset(cx + f.dx, cy + ry + f.dy + 2);
       canvas.drawPath(
         Path()
-          ..moveTo(cx, bottom + 3)
+          ..moveTo(knot.dx, knot.dy)
           ..cubicTo(
-            cx - 6,
-            bottom + 26,
-            _stringsMeet.dx,
-            108,
-            _stringsMeet.dx,
-            _stringsMeet.dy,
+            knot.dx - f.dx * 1.5,
+            knot.dy + 28,
+            gather.dx,
+            gather.dy - 34,
+            gather.dx,
+            gather.dy,
           ),
         string,
       );
-      switch (shape) {
-        case CelebrationShape.round:
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: Offset(cx, cy),
-              width: rx * 2,
-              height: ry * 2,
-            ),
-            body,
-          );
-        case CelebrationShape.heart:
-          canvas.drawPath(_heartBalloon(cx, cy, rx, ry), body);
-      }
+    }
+
+    for (final (index, (cx, cy, rx, ry)) in _balloons.indexed) {
+      final f = flights[index];
+      final colour = colors[index % colors.length];
+      final centre = Offset(cx + f.dx, cy + f.dy);
+      final bounds = Rect.fromCenter(
+        center: centre,
+        width: rx * 2,
+        height: ry * 2,
+      );
+      final body = Paint()
+        ..color = colour.withValues(alpha: colour.a * shown)
+        ..shader = highContrast
+            ? null
+            : RadialGradient(
+                center: const Alignment(-0.35, -0.45),
+                radius: 0.95,
+                colors: [
+                  Color.lerp(
+                    colour,
+                    AppColors.balloonHighlight,
+                    AppDepth.balloonShine,
+                  )!,
+                  colour,
+                  Color.lerp(colour, AppColors.shade, AppDepth.balloonShade)!,
+                ].map((c) => c.withValues(alpha: c.a * shown)).toList(),
+                stops: const [0, 0.55, 1],
+              ).createShader(bounds);
       canvas
+        ..save()
+        ..translate(centre.dx, centre.dy + ry)
+        ..rotate(f.lean * math.pi / 180)
+        ..translate(-centre.dx, -(centre.dy + ry))
+        ..drawPath(switch (shape) {
+          CelebrationShape.round => _teardrop(centre, rx, ry),
+          CelebrationShape.heart => _heartBalloon(centre.dx, centre.dy, rx, ry),
+        }, body)
         ..drawPath(
           Path()
-            ..moveTo(cx - 2.5, bottom + 3)
-            ..lineTo(cx, bottom - 1)
-            ..lineTo(cx + 2.5, bottom + 3)
+            ..moveTo(centre.dx - 1.8, centre.dy + ry + 2.2)
+            ..lineTo(centre.dx, centre.dy + ry - 0.6)
+            ..lineTo(centre.dx + 1.8, centre.dy + ry + 2.2)
             ..close(),
-          body,
-        )
-        ..save()
-        ..translate(cx - rx * 0.38, cy - ry * 0.42)
-        ..rotate(-20 * math.pi / 180)
-        ..drawOval(
-          Rect.fromCenter(
-            center: Offset.zero,
-            width: rx * 0.44,
-            height: ry * 0.6,
-          ),
-          highlight,
+          Paint()..color = colour.withValues(alpha: colour.a * shown),
         )
         ..restore();
     }
     canvas.restore();
   }
+
+  /// A balloon fuller at the top than at the knot.
+  static Path _teardrop(Offset c, double rx, double ry) => Path()
+    ..moveTo(c.dx, c.dy - ry)
+    ..cubicTo(
+      c.dx + rx * 1.33,
+      c.dy - ry * 0.98,
+      c.dx + rx * 1.12,
+      c.dy + ry * 0.72,
+      c.dx,
+      c.dy + ry,
+    )
+    ..cubicTo(
+      c.dx - rx * 1.12,
+      c.dy + ry * 0.72,
+      c.dx - rx * 1.33,
+      c.dy - ry * 0.98,
+      c.dx,
+      c.dy - ry,
+    )
+    ..close();
 
   /// A heart drawn on a 24 × 23 board, fitted to the balloon's box.
   static Path _heartBalloon(double cx, double cy, double rx, double ry) {
@@ -523,72 +512,4 @@ class _PillIconPainter extends CustomPainter {
   @override
   bool shouldRepaint(_PillIconPainter old) =>
       old.shape != shape || old.color != color;
-}
-
-class _CandlePainter extends CustomPainter {
-  const _CandlePainter(this.stripes);
-
-  final (Color, Color) stripes;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The flame, on a 12 × 16 board.
-    canvas
-      ..save()
-      ..scale(size.width / AppSizes.flameWidth, 1)
-      ..drawPath(
-        Path()
-          ..moveTo(6, 0)
-          ..cubicTo(8, 4, 11, 6.5, 11, 10)
-          ..arcToPoint(const Offset(1, 10), radius: const Radius.circular(5))
-          ..cubicTo(1, 6.5, 4, 4, 6, 0)
-          ..close(),
-        Paint()..color = AppColors.flameOuter,
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(6, 6)
-          ..cubicTo(7, 8, 8.6, 9.2, 8.6, 11)
-          ..arcToPoint(
-            const Offset(3.4, 11),
-            radius: const Radius.circular(2.6),
-          )
-          ..cubicTo(3.4, 9.2, 5, 8, 6, 6)
-          ..close(),
-        Paint()..color = AppColors.flameInner,
-      )
-      ..restore();
-
-    final (accent, light) = stripes;
-    final stick = RRect.fromRectAndCorners(
-      Rect.fromLTWH(
-        (size.width - AppSizes.candleWidth) / 2,
-        AppSizes.flameHeight,
-        AppSizes.candleWidth,
-        AppSizes.candleHeight,
-      ),
-      topLeft: const Radius.circular(AppSizes.candleTop),
-      topRight: const Radius.circular(AppSizes.candleTop),
-    );
-    canvas
-      ..save()
-      ..clipRRect(stick)
-      ..drawRRect(stick, Paint()..color = light);
-    final stripe = Paint()
-      ..color = accent
-      ..strokeWidth = AppSizes.candleStripe / math.sqrt2;
-    const period = AppSizes.candleStripe * 2;
-    final rect = stick.outerRect;
-    for (var x = rect.left - rect.height; x < rect.right; x += period) {
-      canvas.drawLine(
-        Offset(x, rect.top),
-        Offset(x + rect.height, rect.bottom),
-        stripe,
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_CandlePainter old) => old.stripes != stripes;
 }

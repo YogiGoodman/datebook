@@ -139,24 +139,18 @@ abstract final class AppSizes {
   /// The border of a birthday or anniversary card on the day itself (D127).
   static const double todayEdge = 2;
 
-  /// The Today pill, the candle on the date tile and the balloons on a
+  /// The Today pill and the balloons on a
   /// birthday or anniversary card on the day itself (D131).
   static const double todayPillHeight = 28;
   static const double todayPillStart = 10;
   static const double todayPillEnd = 12;
   static const double todayPillGap = 6;
   static const double todayPillIcon = 12;
-  static const double candleWidth = 6;
-  static const double candleHeight = 15;
-  static const double candleStripe = 3;
-  static const double candleTop = 2;
-  static const double flameWidth = 12;
-  static const double flameHeight = 16;
   static const double balloonsWidth = 72;
   static const double balloonsHeight = 140;
   static const double balloonsEnd = 12;
   static const double balloonsTop = 62;
-  static const double balloonString = 1.1;
+  static const double balloonString = 1;
   static const double shareHeight = 450;
   static const double sharePixelRatio = 3;
   static const double shareSphere = 168;

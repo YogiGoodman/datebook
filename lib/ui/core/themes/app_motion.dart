@@ -62,17 +62,34 @@ abstract final class AppMotion {
 
   static const expandDuration = Duration(milliseconds: 450);
 
-  /// The balloons' one rise on the day itself: from below the card, past
-  /// their place and back, tilting as they go (D131).
-  static const balloonRise = Duration(milliseconds: 2400);
-  static const balloonRiseCurve = Cubic(0.25, 0.8, 0.3, 1);
+  /// The balloons' rise on the day itself (D131): each floats up from
+  /// below the card on a soft spring, a little after the one before, and
+  /// sways side to side, calming to still as it arrives. The sway is slower
+  /// than a second a swing and dies away, never a steady 0.2 Hz wobble.
+  static const balloonRise = Duration(milliseconds: 3600);
   static const balloonRiseFrom = 470.0;
-  static const balloonOvershoot = 10.0;
-  static const balloonDip = 3.0;
-  static const balloonTiltStartDegrees = 4.0;
-  static const balloonTiltDegrees = 3.0;
-  static const balloonOvershootAt = 0.55;
-  static const balloonDipAt = 0.8;
+  static final balloonSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 4,
+    ratio: 0.86,
+  );
+
+  /// Points a second upward as each balloon is let go.
+  static const balloonLaunch = -90.0;
+  static const balloonDelays = [
+    Duration.zero,
+    Duration(milliseconds: 70),
+    Duration(milliseconds: 140),
+  ];
+  static const balloonSway = [
+    (amplitude: 7.0, hertz: 0.55, phase: 0.0),
+    (amplitude: 5.0, hertz: 0.65, phase: 1.9),
+    (amplitude: 6.0, hertz: 0.5, phase: 3.6),
+  ];
+
+  /// Seconds for the sway to fall to about a third.
+  static const balloonSwayCalm = 1.1;
+  static const balloonLeanPerPoint = 0.6;
   static final expandCurve = SpringCurve(expand, expandDuration);
 }
 

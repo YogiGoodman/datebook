@@ -138,22 +138,11 @@ class DateCard extends StatelessWidget {
         .copyWith(color: ink);
     final footer = Row(
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.topCenter,
-          children: [
-            DateTile(
-              month: words.tileMonth(card.on),
-              day: words.tileDay(card.on),
-              fill: today ? ink : Color.lerp(fill, page, AppDepth.tile)!,
-              ink: today ? fill : ink,
-            ),
-            if (celebrating)
-              Positioned(
-                top: -TileCandle.height,
-                child: TileCandle(stripes: swatch.candle(brightness)),
-              ),
-          ],
+        DateTile(
+          month: words.tileMonth(card.on),
+          day: words.tileDay(card.on),
+          fill: today ? ink : Color.lerp(fill, page, AppDepth.tile)!,
+          ink: today ? fill : ink,
         ),
         const SizedBox(width: AppSpacing.m),
         Expanded(

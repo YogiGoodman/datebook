@@ -10,11 +10,8 @@ abstract final class AppColors {
   static const inkOnPageDark = Color(0xFFFBFAF7);
   static const secondaryInkAlpha = 0.75;
 
-  /// The candle's flame, the same on every card and in both themes (D131).
-  static const flameOuter = Color(0xFFF2A23A);
-  static const flameInner = Color(0xFFFFE3A1);
+  /// What the balloons' shine is mixed towards (D131).
   static const balloonHighlight = Color(0xFFFFFFFF);
-  static const balloonHighlightAlpha = 0.35;
   static const balloonStringAlpha = 0.35;
 
   /// A filled field's container: Material's neutral tone 90 and tone 22 (D89).
@@ -76,12 +73,13 @@ abstract final class AppDepth {
   static const inactiveDot = 0.3;
 
   /// The balloons' second and third colours: the accent mixed towards the
-  /// fill or the ink, and the candle's stripe towards white (D131).
+  /// fill or the ink; and their shine and shade (D131).
   static const balloonLightMid = 0.45;
   static const balloonLightDeep = 0.35;
   static const balloonDarkMid = 0.5;
   static const balloonDarkDeep = 0.35;
-  static const candleStripe = 0.55;
+  static const balloonShine = 0.4;
+  static const balloonShade = 0.12;
 
   /// How much of the page covers the stack while search is empty (spec 011).
   static const searchScrim = 0.7;
@@ -139,15 +137,6 @@ final class CardSwatch {
             Color.lerp(accent, light, AppDepth.balloonLightMid)!,
             Color.lerp(accent, inkLight, AppDepth.balloonLightDeep)!,
           ];
-  }
-
-  /// The candle's two stripes (D131).
-  (Color, Color) candle(Brightness brightness) {
-    final accent = this.accent(brightness);
-    return (
-      accent,
-      Color.lerp(accent, AppColors.balloonHighlight, AppDepth.candleStripe)!,
-    );
   }
 
   /// The face sphere's diagonal fill (D82).

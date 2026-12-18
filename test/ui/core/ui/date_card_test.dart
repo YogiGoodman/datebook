@@ -144,7 +144,7 @@ void main() {
     CardView today(OccasionKind kind) =>
         mum().copyWith(daysAway: 0, kind: kind);
 
-    testWidgets('a birthday shows the pill, the candle and round balloons', (
+    testWidgets('a birthday shows the pill and round balloons, and no candle', (
       tester,
     ) async {
       await pumpCard(tester, today(OccasionKind.birthday));
@@ -154,7 +154,6 @@ void main() {
         tester.widget<TodayPill>(find.byType(TodayPill)).shape,
         CelebrationShape.round,
       );
-      expect(find.byType(TileCandle), findsOneWidget);
       expect(
         tester.widget<CardBalloons>(find.byType(CardBalloons)).shape,
         CelebrationShape.round,
@@ -180,7 +179,6 @@ void main() {
 
         expect(find.text('Today'), findsOneWidget);
         expect(find.byType(TodayPill), findsNothing);
-        expect(find.byType(TileCandle), findsNothing);
         expect(find.byType(CardBalloons), findsNothing);
       });
     }
@@ -196,13 +194,10 @@ void main() {
       await pumpCard(tester, mum());
 
       expect(find.byType(TodayPill), findsNothing);
-      expect(find.byType(TileCandle), findsNothing);
       expect(find.byType(CardBalloons), findsNothing);
     });
 
-    testWidgets('a short card keeps the pill and candle without balloons', (
-      tester,
-    ) async {
+    testWidgets('a short card keeps the pill without balloons', (tester) async {
       await pumpCard(
         tester,
         today(OccasionKind.birthday),
@@ -211,7 +206,6 @@ void main() {
       );
 
       expect(find.byType(TodayPill), findsOneWidget);
-      expect(find.byType(TileCandle), findsOneWidget);
       expect(find.byType(CardBalloons), findsNothing);
     });
 

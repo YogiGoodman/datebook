@@ -18,7 +18,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 4. **Given** a shared anniversary, **when** its card shows, **then** it names "Sam & Leah" and reads "10 years".
 5. **Given** an "In memory" card, **when** it shows, **then** it has no number and no celebratory words (D70).
 6. **Given** Mum's birthday on Thursday 10 December, born 1966, and today is 7 December 2026, **when** her card shows, **then** it reads, top to bottom: "In 3 days" on the left of the header, the circle mark on the right, an "MJ" initials sphere, "Mum Jones", a date tile "DEC" over "10", "Turns 60" and "Birthday · Thursday" (see [Card words](#card-words)).
-7. **Given** a birthday or anniversary today, **when** its card shows, **then** "Today" is a pill in the card's ink with a sparkle (birthday) or a heart (anniversary), a candle stands on the date tile, and three balloons in the card's hue (round, or hearts for an anniversary) rest in the top trailing corner; "In memory" and Other show none of these, and a short side-by-side card leaves out the balloons (D131).
+7. **Given** a birthday or anniversary today, **when** its card shows, **then** "Today" is a pill in the card's ink with a sparkle (birthday) or a heart (anniversary), and three balloons in the card's hue (round, or hearts for an anniversary) rest in the top trailing corner; "In memory" and Other show none of these, and a short side-by-side card leaves out the balloons (D131).
 8. **Given** that card is the front card for the first time that local day, **when** Coming up shows, **then** its balloons rise once from the bottom edge in 2.4s and stop, waiting while the app is in the background or another screen or sheet covers Coming up; a touch puts them at rest; reopening the app that day shows them at rest; with Reduce Motion or Remove animations they are simply in place (D131).
 9. **Given** a birthday or anniversary card on the day, **when** the resting balloons or the Today pill are tapped, **then** the balloons rise again and the card doesn't open; with Reduce Motion they cross-fade in over 150ms instead (D131, D23).
 
@@ -109,7 +109,7 @@ Settings, Add, Open, Circles and Import from Contacts are drawn here but their s
 - **FR-009**: The riffle's gap between cards MUST shrink from 55ms when needed so the whole riffle takes at most 450ms (D65).
 - **FR-010**: With Increase Contrast, secondary text MUST be full ink and the closing card's button a solid primary button (D75).
 - **FR-011**: The day's mark MUST be the date tile in the ink and, for a birthday or anniversary, a steady border in the card's accent colour, at least 3:1 against its fill, drawn from tokens; nothing is added for a screen reader (D127).
-- **FR-012**: A birthday or anniversary on the day MUST also show the Today pill, the candle and the balloons, drawn from tokens with no image assets and no clipping layer; the day's rise MUST play at most once per local day, only while the card can be seen, stored in settings (`celebration.lastDay`), and never with Reduce Motion; a tap on the balloons or the Today pill MUST replay it (D131).
+- **FR-012**: A birthday or anniversary on the day MUST also show the Today pill and the balloons, drawn from tokens with no image assets and no clipping layer; the day's rise MUST play at most once per local day, only while the card can be seen, stored in settings (`celebration.lastDay`), and never with Reduce Motion, easing in on a spring with a sway that calms to still; a tap on the balloons or the Today pill MUST replay it (D131).
 
 ## Success criteria
 
