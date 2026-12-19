@@ -7,13 +7,14 @@ part 'card_draft.freezed.dart';
 
 /// Someone on a card being edited: an existing person, or a new one whose
 /// id is made when the draft starts. [photoPath] is a file name, as on
-/// `Person`.
+/// `Person`; [contactId] links the person to a contact (spec 019).
 @freezed
 abstract class DraftPerson with _$DraftPerson {
   const factory DraftPerson({
     required String id,
     required String name,
     String? photoPath,
+    String? contactId,
   }) = _DraftPerson;
 }
 
@@ -85,6 +86,7 @@ abstract class CardDraft with _$CardDraft {
           .copyWith(
             name: draft.name.trim(),
             photoPath: draft.photoPath,
+            contactId: draft.contactId,
             color: index == 0 ? color : existing[draft.id]?.color ?? newColor,
             remindDayBefore: remindDayBefore,
           ),

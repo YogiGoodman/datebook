@@ -1,6 +1,7 @@
 import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
+import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
 import 'package:datebook/domain/models/card_color.dart';
@@ -38,11 +39,33 @@ abstract class CardEditorState with _$CardEditorState {
     /// Where photos are, to show the draft's.
     required String photosDirectory,
     required bool isNew,
+
+    /// Linked contacts' names by contact id: read from Contacts, or as the
+    /// picker gave them; never stored (spec 019 FR-004).
+    @Default(<String, String>{}) Map<String, String> contactNames,
+
+    /// The linked contacts Datebook can read now, so their numbers can be
+    /// read on the day (spec 019 story 2).
+    @Default(<String>{}) Set<String> readableContacts,
   }) = _CardEditorState;
 
   const CardEditorState._();
 
   bool get hasChanges => draft != original;
+
+  /// The people whose contact row shows: none on "In memory" (spec 019
+  /// FR-001).
+  bool get showsContacts => draft.kind != OccasionKind.memorial;
+
+  /// A linked contact whose number can't be read, so Call and Message
+  /// won't show until Contacts is on (spec 019 story 2.2 and 2.3).
+  bool get contactsBlocked =>
+      showsContacts &&
+      draft.people.any(
+        (person) =>
+            person.contactId != null &&
+            !readableContacts.contains(person.contactId),
+      );
 
   /// The draft's circles in their order, as the card marks them.
   List<Circle> get cardCircles => {
@@ -124,6 +147,7 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
                   id: person.id,
                   name: person.name,
                   photoPath: person.photoPath,
+                  contactId: person.contactId,
                 ),
             ],
             kind: editing.occasion.kind,
@@ -144,7 +168,11 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
                   circle.id,
             },
           );
+    // Read without asking: the prompt waits for a pick (FR-005).
+    final names = await _contactNames(draft);
     return CardEditorState(
+      contactNames: names,
+      readableContacts: names.keys.toSet(),
       draft: draft,
       original: draft,
       today: today,
@@ -205,6 +233,80 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
       ],
     ),
   );
+
+  /// The system picker for person [index]; asks for Contacts after a pick
+  /// when it hasn't been answered (spec 019 story 1.2, story 2, story 4).
+  /// True when a contact was picked.
+  Future<bool> pickContact(int index) async {
+    final contacts = ref.read(contactsServiceProvider);
+    final picked = await contacts.pick();
+    if (picked == null) return false;
+    final current = state.requireValue;
+    edit((draft) {
+      final person = draft.people[index];
+      final named = current.isNew && index == 0 && person.name.trim().isEmpty;
+      return draft.copyWith(
+        people: [
+          for (final (i, p) in draft.people.indexed)
+            i == index
+                ? person.copyWith(
+                    contactId: picked.id,
+                    name: named ? picked.name : person.name,
+                  )
+                : p,
+        ],
+      );
+    });
+    if (await contacts.access() == DeviceAccess.notAsked) {
+      await contacts.request();
+    }
+    final readable = await contacts.nameOf(picked.id) != null;
+    final after = state.requireValue;
+    state = AsyncData(
+      after.copyWith(
+        contactNames: {...after.contactNames, picked.id: picked.name},
+        readableContacts: readable
+            ? {...after.readableContacts, picked.id}
+            : ({...after.readableContacts}..remove(picked.id)),
+      ),
+    );
+    return true;
+  }
+
+  /// Takes the link off person [index]; Contacts is never changed.
+  void unlinkContact(int index) => edit(
+    (draft) => draft.copyWith(
+      people: [
+        for (final (i, person) in draft.people.indexed)
+          i == index ? person.copyWith(contactId: null) : person,
+      ],
+    ),
+  );
+
+  /// Datebook's page in the system settings, to turn Contacts on.
+  Future<void> openContactsSettings() =>
+      ref.read(contactsServiceProvider).openSettings();
+
+  Future<Map<String, String>> _contactNames(CardDraft draft) async {
+    final contacts = ref.read(contactsServiceProvider);
+    return {
+      for (final person in draft.people)
+        if (person.contactId case final id?)
+          if (await contacts.nameOf(id) case final name?) id: name,
+    };
+  }
+
+  /// Reads the linked contacts again, as when coming back from Settings.
+  Future<void> refreshContacts() async {
+    final names = await _contactNames(state.requireValue.draft);
+    final current = state.requireValue;
+    state = AsyncData(
+      current.copyWith(
+        contactNames: {...current.contactNames, ...names},
+        readableContacts: names.keys.toSet(),
+      ),
+    );
+  }
 
   /// Photos picked here and not yet saved, removed if the editor is left.
   final _picked = <String>[];

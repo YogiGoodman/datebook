@@ -651,6 +651,37 @@
   "@secondPerson": {
     "description": "Label of an anniversary's second person field."
   },
+  "contactField": "Contact",
+  "@contactField": {
+    "description": "Editor row that links the person to a contact in the phone's Contacts, for Call and Message on the day (spec 019)."
+  },
+  "contactFieldOf": "{name}’s contact",
+  "@contactFieldOf": {
+    "description": "Editor row on an anniversary that links one of the two people to a contact.",
+    "placeholders": {
+      "name": {"type": "String", "example": "Sam"}
+    }
+  },
+  "contactNone": "None",
+  "@contactNone": {
+    "description": "Value of the Contact row when no contact is linked."
+  },
+  "contactLinked": "Linked",
+  "@contactLinked": {
+    "description": "Value of the Contact row when a contact is linked but its name can't be read, such as when Contacts is off."
+  },
+  "chooseContactAgain": "Choose another contact",
+  "@chooseContactAgain": {
+    "description": "In the Contact row's action sheet: opens the system contact picker to link a different contact."
+  },
+  "unlinkContact": "Unlink contact",
+  "@unlinkContact": {
+    "description": "In the Contact row's action sheet: removes the link. The phone's Contacts is not changed."
+  },
+  "contactsOffForCalls": "Call and Message on the day need Contacts.",
+  "@contactsOffForCalls": {
+    "description": "Line under the Contact row when a linked contact can't be read because Contacts is off or limited."
+  },
   "colorField": "Colour",
   "@colorField": {
     "description": "Label above the card colour swatches."

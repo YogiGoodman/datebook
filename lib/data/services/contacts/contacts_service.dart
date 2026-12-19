@@ -1,7 +1,11 @@
 import 'package:datebook/domain/contract/contacts_reader.dart';
 import 'package:datebook/domain/contract/device_access.dart';
 import 'package:datebook/domain/models/occasion.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
+
+/// A contact chosen in the system picker (spec 019).
+typedef PickedContact = ({String id, String name});
 
 abstract interface class ContactsService {
   /// The access as it stands, without asking.
@@ -17,6 +21,14 @@ abstract interface class ContactsService {
   /// The contact's mobile number, else its first; null without access or
   /// a number. Read when needed, never stored (spec 012 FR-005).
   Future<String?> phoneOf(String contactId);
+
+  /// The system contact picker, which needs no permission; null when
+  /// cancelled (spec 019 FR-002).
+  Future<PickedContact?> pick();
+
+  /// The contact's name, read when shown and never stored; null without
+  /// access or a match (spec 019 FR-004).
+  Future<String?> nameOf(String contactId);
 
   /// Datebook's page in the system settings, to turn Contacts on.
   Future<void> openSettings();
@@ -99,6 +111,33 @@ final class ContactsServiceLocal implements ContactsService {
           orElse: () => phones.first,
         )
         .number;
+  }
+
+  @override
+  Future<PickedContact?> pick() async {
+    try {
+      final contact = await FlutterContacts.native.showPicker();
+      if (contact?.id case final id?) {
+        return (id: id, name: contact?.displayName ?? '');
+      }
+    } on PlatformException {
+      return null;
+    }
+    return null;
+  }
+
+  @override
+  Future<String?> nameOf(String contactId) async {
+    if (await access() != DeviceAccess.allowed) return null;
+    try {
+      final contact = await FlutterContacts.get(
+        contactId,
+        properties: {ContactProperty.name},
+      );
+      return contact?.displayName;
+    } on PlatformException {
+      return null;
+    }
   }
 
   @override

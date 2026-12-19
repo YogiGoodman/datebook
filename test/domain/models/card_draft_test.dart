@@ -137,6 +137,36 @@ void main() {
       expect(people.single.photoPath, 'new.jpg');
     });
 
+    test('S1.4 the contact link is the draft\'s, so it can be set, changed '
+        'or removed (spec 019 FR-003)', () {
+      Person saved(String? contactId) => draft
+          .copyWith(
+            people: [DraftPerson(id: 'p1', name: 'Mum', contactId: contactId)],
+          )
+          .toPeople({
+            'p1': const Person(
+              id: 'p1',
+              name: 'Mum',
+              color: CardColor.peach,
+              contactId: 'old',
+            ),
+          }, newColor: CardColor.rose)
+          .single;
+
+      expect(saved('new').contactId, 'new');
+      expect(saved(null).contactId, isNull);
+      expect(
+        draft
+            .copyWith(
+              people: const [DraftPerson(id: 'p1', name: 'Mum', contactId: 'c')],
+            )
+            .toPeople({}, newColor: CardColor.rose)
+            .single
+            .contactId,
+        'c',
+      );
+    });
+
     test('an existing person keeps notes', () {
       final people = draft.toPeople({
         'p1': const Person(
