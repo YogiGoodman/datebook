@@ -62,7 +62,7 @@ Yogi opens Sam and Leah's anniversary. In the animal sheet the first face is a b
 
 - The same animal on several cards: each card gets its own copy of the picture, as if the same photo had been chosen twice, so removing it from one card leaves the others alone.
 - A card's kind changes from anniversary to another kind with the couple face on it: the picture is removed on save, as spec 018 removes a couple photo.
-- An animal on a card that is exported: it is a picture like any photo, so it travels in a `.datebook` file only when Include photos is on (spec 013 FR-003); vCard, iCalendar and CSV never carry it. See open questions.
+- An animal on a card that is exported: it is a picture like any photo, so it travels in a `.datebook` file only when Include photos is on (spec 013 FR-003); vCard, iCalendar and CSV never carry it (see Decided).
 - A `.datebook` file with an animal imported on another device: the card shows the animal, because the file carries the picture itself, not a reference to the app's set.
 - A later version drops or redraws an animal: cards that already chose it keep the picture they have.
 - Text at 200% (C8): the grid keeps each face at its size and shows fewer per row; the sheet scrolls.
@@ -127,16 +127,19 @@ Couple face, for anniversaries only: Bear and cat with a heart (prepared).
 
 - Animals of the person's own design, colours, accessories or editing a face.
 - Other emoji, illustrated people or Memoji-style avatars.
-- Remembering which animal a card uses, or showing the chosen one as selected in the grid (the picture becomes a photo; see open questions).
+- Remembering which animal a card uses, or showing the chosen one as selected in the grid (the picture becomes a photo; see Decided).
 - Downloading more faces later.
 - Choosing an animal anywhere other than the card editor (for example during import).
 
 ## Open questions
 
 - [NEEDS CLARIFICATION: Milestone. v1 matches the store screenshots, which already use these faces; v1.1 keeps the release as it is. Which does the owner want?]
-- [NEEDS CLARIFICATION: Storage. FR-003 copies the face in as a photo, so nothing in the data changes, but an animal is then left out of a `.datebook` export unless Include photos is on. The alternative stores the animal's id on the person and occasion (a schema 4 migration and an additive `avatar` field in `.datebook`), so it always travels and the grid can show the current choice. Copy as a photo, or store the id?]
 - [NEEDS CLARIFICATION: "In memory" cards. Offer the animals there too, or only the photo picker, given the calm tone those cards keep (writing guide, Voice)?]
 - [NEEDS CLARIFICATION: Confirm the eight proposed animals (13 to 20) from a preview sheet, or name replacements.]
+
+## Decided
+
+- **Copied in as a photo** (owner, 19 December 2026): a chosen animal becomes an ordinary photo file (FR-003), with no schema or `.datebook` change. An animal therefore travels in an export only when Include photos is on, and the grid doesn't show which animal a card uses.
 
 ## Decisions this spec adds
 
