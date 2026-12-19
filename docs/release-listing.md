@@ -40,7 +40,7 @@ Apple searches the name and subtitle as well as the keywords, so the keywords do
 >
 > Each date is a card in a deck, the soonest on top. Swipe through what's coming, or open All dates to see every month at once. Group people into circles, such as Family or School, and open a circle to see just their dates.
 >
-> A week before each month, Datebook sends one quiet note saying what's coming, so you have time to plan, and a nudge the day before for the people you choose. On the day, call or message the person straight from their card.
+> A week before each month, Datebook sends one quiet note saying what's coming, so you have time to plan, and a nudge the day before for the people you choose.
 >
 > Bring your dates in from a Datebook file, from Calendar or from Contacts, and take them out again as a Datebook file, vCard, iCalendar or a spreadsheet, whenever you like.
 >

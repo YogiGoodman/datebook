@@ -1,8 +1,10 @@
 # 019. Link a contact
 
-**Status:** Accepted · **Milestone:** M5, in v1 (owner, 19 December 2026) · **Depends on:** 007, 012
+**Status:** Dropped (owner, 19 December 2026) · **Milestone:** none · **Depends on:** 007, 012
 
 Call and Message on the day (spec 012 story 4) only show for people imported from Contacts, because the phone number comes from the contact a person was imported from. A card typed into the editor has no way to get one, so most people never see the buttons, although the website and the store description say you can "call or message the person straight from their card". This spec adds a Contact row to the editor, so any person on a card can be linked to a contact from the system picker. The number is still read from Contacts on the day and never stored (spec 012 FR-005). The owner chose this on 19 December 2026 over rewording the claim.
+
+**Dropped.** On 19 December 2026, before any code landed, the owner decided the feature isn't worth it: it saves a tap or two on the day, it opens only Phone and Messages (most birthday wishes go by WhatsApp), and it adds an editor row and a Contacts prompt (C1). The website and store description no longer promise call or message. Call and Message for people imported from Contacts (spec 012 story 4) are unchanged. The spec stays for the record; its number isn't reused.
 
 ## User stories
 
