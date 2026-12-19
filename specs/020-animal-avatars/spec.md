@@ -1,8 +1,8 @@
 # 020. Animal faces for a card
 
-**Status:** Draft · **Milestone:** [NEEDS CLARIFICATION: v1 or v1.1, see open questions] · **Depends on:** 007, 009, 018
+**Status:** Draft · **Milestone:** v1.1 (owner, 19 December 2026) · **Depends on:** 007, 009, 018
 
-Many people don't have a photo of everyone they keep a date for, and a card with only initials can feel bare. This spec adds a small set of ready-made animal faces, offered next to Choose a photo, so any card can have a friendly face in two taps without hunting through the photo library. The faces ship inside the app, so nothing is downloaded and nothing leaves the device (C2). They come from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D set, which is published under the MIT licence; the licence is shown with the app's other open-source licences, and nothing in the app suggests Microsoft made or endorses Datebook. The owner asked for it on 19 December 2026.
+Many people don't have a photo of everyone they keep a date for, and a card with only initials can feel bare. This spec adds a small set of ready-made animal faces, offered next to Choose a photo, so a birthday or anniversary card can have a friendly face in two taps without hunting through the photo library. The faces ship inside the app, so nothing is downloaded and nothing leaves the device (C2). They come from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D set, which is published under the MIT licence; the licence is shown with the app's other open-source licences, and nothing in the app suggests Microsoft made or endorses Datebook. The owner asked for it on 19 December 2026.
 
 ## User stories
 
@@ -16,12 +16,13 @@ Yogi adds his little brother but has no good photo of him. He taps the sphere at
 
 **Acceptance scenarios**
 
-1. **Given** a card in the editor with no photo, **when** the sphere is tapped, **then** an action sheet (a modal bottom sheet on Android) offers Choose a photo, Choose an animal and Cancel (D132).
+1. **Given** a birthday or anniversary in the editor with no photo, **when** the sphere is tapped, **then** an action sheet (a modal bottom sheet on Android) offers Choose a photo, Choose an animal and Cancel (D132).
 2. **Given** that sheet, **when** Choose a photo is tapped, **then** the system photo picker opens and works exactly as today (spec 007 story 5.1).
 3. **Given** that sheet, **when** Choose an animal is tapped, **then** a sheet opens with every animal face in a grid, each a circle the size of a target (D132); **when** a face is tapped, **then** the selection haptic plays (C11), the sheet closes and the editor's card shows that face at once.
-4. **Given** a card with a photo or an animal, **when** the sphere is tapped, **then** the sheet offers Choose another photo, Choose an animal, Remove photo (destructive) and Cancel; Remove photo shows the initials again (D86, D132).
+4. **Given** a birthday or anniversary with a photo or an animal, **when** the sphere is tapped, **then** the sheet offers Choose another photo, Choose an animal, Remove photo (destructive) and Cancel; Remove photo shows the initials again (D86, D132).
 5. **Given** an animal chosen, replaced or removed, **when** the editor is cancelled, **then** the card is as it was and anything chosen in this visit is discarded; **when** saved, **then** a replaced or removed picture's file is deleted (D86).
-6. **Given** the animal sheet, **when** it is closed without a choice (✕, swipe down or the back gesture), **then** the card is unchanged.
+6. **Given** an "In memory" or Other card, **when** the sphere is tapped, **then** it behaves exactly as today: the picker with no photo, D86's sheet with one, and Choose an animal is never offered.
+7. **Given** the animal sheet, **when** it is closed without a choice (✕, swipe down or the back gesture), **then** the card is unchanged.
 
 ### Story 2: An animal wherever the card shows (P1)
 
@@ -61,6 +62,7 @@ Yogi opens Sam and Leah's anniversary. In the animal sheet the first face is a b
 ## Edge cases
 
 - The same animal on several cards: each card gets its own copy of the picture, as if the same photo had been chosen twice, so removing it from one card leaves the others alone.
+- A birthday with an animal changed to "In memory" or Other: the animal is now an ordinary photo, so it stays, as a photo would; the person can remove it there with Remove photo.
 - A card's kind changes from anniversary to another kind with the couple face on it: the picture is removed on save, as spec 018 removes a couple photo.
 - An animal on a card that is exported: it is a picture like any photo, so it travels in a `.datebook` file only when Include photos is on (spec 013 FR-003); vCard, iCalendar and CSV never carry it (see Decided).
 - A `.datebook` file with an animal imported on another device: the card shows the animal, because the file carries the picture itself, not a reference to the app's set.
@@ -82,6 +84,7 @@ Yogi opens Sam and Leah's anniversary. In the animal sheet the first face is a b
 - **FR-009**: The Fluent Emoji MIT notice MUST be registered with Flutter's licence registry so it shows in the existing Open-source licences page (spec 009), under the name Fluent Emoji. The notice MUST also be kept beside the assets in the repository.
 - **FR-010**: The app, its strings, its store listing and its screenshots MUST NOT name Microsoft or Fluent outside the licences page, and MUST NOT use Microsoft logos or suggest Microsoft made, sponsors or endorses Datebook ([A36](../../docs/architecture/decisions.md)).
 - **FR-011**: Choose a photo, its picker and its size MUST work exactly as before; only the sheet in front of them changes.
+- **FR-012**: Animals MUST be offered only on birthdays and anniversaries. "In memory" and Other cards keep today's photo flow unchanged (owner, 19 December 2026).
 
 ## The set
 
@@ -133,13 +136,14 @@ Couple face, for anniversaries only: Bear and cat with a heart (prepared).
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Milestone. v1 matches the store screenshots, which already use these faces; v1.1 keeps the release as it is. Which does the owner want?]
-- [NEEDS CLARIFICATION: "In memory" cards. Offer the animals there too, or only the photo picker, given the calm tone those cards keep (writing guide, Voice)?]
 - [NEEDS CLARIFICATION: Confirm the eight proposed animals (13 to 20) from a preview sheet, or name replacements.]
 
 ## Decided
 
 - **Copied in as a photo** (owner, 19 December 2026): a chosen animal becomes an ordinary photo file (FR-003), with no schema or `.datebook` change. An animal therefore travels in an export only when Include photos is on, and the grid doesn't show which animal a card uses.
+
+- **v1.1, not v1** (owner, 19 December 2026): the first release ships without animal faces.
+- **Birthdays and anniversaries only** (owner, 19 December 2026): "In memory" and Other cards don't offer animals (FR-012).
 
 ## Decisions this spec adds
 
