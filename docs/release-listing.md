@@ -100,8 +100,10 @@ Datebook reads Contacts, Calendar and photos only on the device and never sends 
 
 ## Privacy policy and support pages
 
-Both stores need a privacy policy URL and a support URL. They're the pages in `site/`, published to GitHub Pages by `.github/workflows/pages.yml` whenever `site/` changes on `main`. To turn it on once: in the repository's **Settings › Pages**, set **Source** to **GitHub Actions**, then run the Pages workflow. Keep the privacy page in step with the app: if Datebook ever sends anything off the device, the page and both privacy forms change first.
+Both stores need a privacy policy URL and a support URL. They're the pages in `site/`, beside the home page used as the App Store marketing URL, published to GitHub Pages by `.github/workflows/pages.yml` whenever `site/` changes on `main`. To turn it on once: in the repository's **Settings › Pages**, set **Source** to **GitHub Actions**, then run the Pages workflow. Keep the privacy page in step with the app: if Datebook ever sends anything off the device, the page and both privacy forms change first.
 
 ## Still to make
+
+- **App Store link on the home page.** When the listing is live, replace the "Coming soon to the App Store" badge in `site/index.html` with a link to it.
 
 - **Play screenshots** from an Android phone. The iPhone captures are taller than Play's 2:1 limit, so they can't be reused.

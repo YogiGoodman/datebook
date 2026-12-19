@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes site/ (privacy policy and support page the stores link to).
+# Publishes site/ (home page, privacy policy and support page the stores link to).
 on:
   push:
     branches: [main]
