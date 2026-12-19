@@ -57,6 +57,8 @@ Apple searches the name and subtitle as well as the keywords, so the keywords do
 - iPhone 6.9-inch, 1320 x 2868. App Store Connect also asks for the 6.3-inch set (1206 x 2622); upload the copies resized to that size, or let it scale the 6.9-inch set if it offers to.
 - iPad 13-inch, 2064 x 2752, because the app runs on iPad.
 
+**Devices**: the build is universal (`TARGETED_DEVICE_FAMILY = "1,2"`, iOS 15 or later), so it reaches iPhone and iPad. App Store Connect also offers iPhone and iPad apps on Apple silicon Macs and on Apple Vision Pro by default. Until Datebook has been tried there, untick both under **Pricing and Availability**, and keep the website saying "iPhone and iPad".
+
 **Review notes**:
 
 > Datebook opens to an empty welcome card. To see it with dates, tap "Start with an empty card", type a name, pick a date and tap Save; repeat for two or three people. Contacts and Calendar are only asked for when you tap Import and pick them. Nothing is sent anywhere: the app makes no network calls.
