@@ -23,7 +23,6 @@ Every v1 spec has its plan and tasks. 016 belongs to M4 next to 011; it was buil
 | | [016 All dates](016-all-dates/spec.md) | See every coming date for the year, grouped by month | Done |
 | **M5 Data in and out** | [012 Import](012-import/spec.md) | Bring dates in from Contacts, Calendar and files; call or message on the day | Done |
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Done |
-| | [019 Link a contact](019-link-a-contact/spec.md) | Link any person to a contact, so Call and Message show on the day | Specified |
 | **M6 Release** | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | In progress; store steps left to the owner |
 | | [017 App icon](017-app-icon/spec.md) | The teal planner icon on every platform, from one SVG source | Done |
 | **v1.1** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Moved to v1.1 |
@@ -35,6 +34,7 @@ Each of these was considered and left out of v1 (C1). Adding one needs a new spe
 - Accounts, sync or any server. Backup is the operating system's plus manual export ([D69](../docs/reference/ux-decision-log.md#decision-log)).
 - Lunar and Hindu calendar dates ([date and time guide](../docs/guides/date-and-time.md#calendars)).
 - Gift lists, budgets, sending messages or cards from the app.
+- Linking a hand-made card to a contact for Call and Message ([019](019-link-a-contact/spec.md), dropped by the owner on 19 December 2026: it saves a tap or two, doesn't reach WhatsApp, and adds a row and a permission prompt).
 - One-off or future-dated days (such as a due date). Every day repeats each year, and a year, when known, is in the past (owner's choice, 15 December 2026).
 - More than one notification a month by default, badges or streaks (C11).
 - Purchases. When added later: one non-consumable unlock with Restore ([v1 plan](../docs/reference/v1-architecture-plan.md#decisions-from-the-pre-build-review)).
