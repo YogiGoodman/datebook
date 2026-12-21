@@ -143,6 +143,7 @@ class _CardBalloonsState extends State<CardBalloons>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _waitOrRest();
     _maybeRise();
   }
 
@@ -153,7 +154,17 @@ class _CardBalloonsState extends State<CardBalloons>
       old.replays?.removeListener(_play);
       widget.replays?.addListener(_play);
     }
+    _waitOrRest();
     _maybeRise();
+  }
+
+  /// Balloons yet to rise wait at the bottom edge where the rise starts,
+  /// so a drawing that can't rise yet doesn't show them at rest first.
+  void _waitOrRest() {
+    if (_controller.isAnimating) return;
+    final waiting =
+        widget.rise && !_risen && !MediaQuery.disableAnimationsOf(context);
+    _controller.value = waiting ? 0 : 1;
   }
 
   void _tapped() {
@@ -166,7 +177,8 @@ class _CardBalloonsState extends State<CardBalloons>
   }
 
   /// The day's rise waits until the card can be seen: the app in front
-  /// and no screen or sheet over Coming up, so it isn't spent unseen.
+  /// and no screen or sheet over Coming up, nor one still leaving, so it
+  /// isn't spent unseen or cut short as the card lands from its detail.
   void _maybeRise() {
     if (_risen || !widget.rise || !mounted) return;
     // With Reduce Motion the balloons are simply in place (D23).
@@ -174,13 +186,36 @@ class _CardBalloonsState extends State<CardBalloons>
     final appInFront =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-    if (!appInFront || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+    // A card flying back from its detail draws in its navigator's overlay,
+    // outside its route; it lands as a new drawing that rises.
+    final route = ModalRoute.of(context);
+    final onItsScreen =
+        route != null && route.navigator == Navigator.maybeOf(context);
+    _watchCover(route);
+    final uncovered = _cover?.isDismissed ?? true;
+    if (!appInFront || !onItsScreen || !route.isCurrent || !uncovered) {
+      return;
+    }
     _risen = true;
     // Reported after the frame, as it may change state that builds this.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onRise?.call();
     });
     _controller.forward(from: 0);
+  }
+
+  /// The screen over this card's route, as it comes and goes.
+  Animation<double>? _cover;
+
+  void _watchCover(ModalRoute<Object?>? route) {
+    final cover = route?.secondaryAnimation;
+    if (cover == _cover) return;
+    _cover?.removeStatusListener(_onCover);
+    _cover = cover?..addStatusListener(_onCover);
+  }
+
+  void _onCover(AnimationStatus status) {
+    if (status.isDismissed) _maybeRise();
   }
 
   void _play() {
@@ -207,6 +242,7 @@ class _CardBalloonsState extends State<CardBalloons>
   @override
   void dispose() {
     widget.replays?.removeListener(_play);
+    _cover?.removeStatusListener(_onCover);
     _lifecycle.dispose();
     _controller.dispose();
     _fade.dispose();
