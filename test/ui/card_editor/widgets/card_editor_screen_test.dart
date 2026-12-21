@@ -185,15 +185,15 @@ Future<void> tapInEditor(WidgetTester tester, Finder finder) async {
 /// Opens the sphere's sheet on a card that offers animals and picks the
 /// photo picker (spec 020 story 1.2).
 Future<void> choosePhotoInSheet(WidgetTester tester) async {
-  await tapInEditor(tester, find.bySemanticsLabel('Choose a photo or animal'));
+  await tapInEditor(tester, find.bySemanticsLabel('Choose a photo or avatar'));
   await tester.tap(find.text('Choose a photo'));
   await tester.pumpAndSettle();
 }
 
 /// Opens the animal sheet from a card with no photo.
 Future<void> openAnimals(WidgetTester tester) async {
-  await tapInEditor(tester, find.bySemanticsLabel('Choose a photo or animal'));
-  await tester.tap(find.text('Choose an animal'));
+  await tapInEditor(tester, find.bySemanticsLabel('Choose a photo or avatar'));
+  await tester.tap(find.text('Choose an avatar'));
   await tester.pumpAndSettle();
 }
 
@@ -1231,7 +1231,7 @@ void main() {
           isNull,
         );
         expect(
-          find.bySemanticsLabel('Choose a photo or animal'),
+          find.bySemanticsLabel('Choose a photo or avatar'),
           findsOneWidget,
         );
         expect(photos.deleted, isEmpty);
@@ -1318,11 +1318,11 @@ void main() {
 
           await tapInEditor(
             tester,
-            find.bySemanticsLabel('Choose a photo or animal'),
+            find.bySemanticsLabel('Choose a photo or avatar'),
           );
 
           expect(find.text('Choose a photo'), findsOneWidget);
-          expect(find.text('Choose an animal'), findsOneWidget);
+          expect(find.text('Choose an avatar'), findsOneWidget);
           expect(find.text('Cancel'), findsWidgets);
           expect(find.text('Remove photo'), findsNothing);
         });
@@ -1336,7 +1336,7 @@ void main() {
         await openAnimals(tester);
         haptics.clear();
 
-        expect(find.text('Choose an animal'), findsOneWidget);
+        expect(find.text('Choose an avatar'), findsOneWidget);
         await tester.tap(find.bySemanticsLabel('Panda'));
         await tester.pumpAndSettle();
 
@@ -1364,9 +1364,9 @@ void main() {
         await tapInEditor(tester, find.bySemanticsLabel('Change photo'));
 
         expect(find.text('Choose another photo'), findsOneWidget);
-        expect(find.text('Choose an animal'), findsOneWidget);
+        expect(find.text('Choose an avatar'), findsOneWidget);
         expect(find.text('Remove photo'), findsOneWidget);
-        await tester.tap(find.text('Choose an animal'));
+        await tester.tap(find.text('Choose an avatar'));
         await tester.pumpAndSettle();
         await tester.tap(find.bySemanticsLabel('Koala'));
         await tester.pumpAndSettle();
@@ -1423,7 +1423,7 @@ void main() {
 
         await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
 
-        expect(find.text('Choose an animal'), findsNothing);
+        expect(find.text('Choose an avatar'), findsNothing);
         expect(editorPhoto(tester), '/photos/nana.jpg');
       });
 

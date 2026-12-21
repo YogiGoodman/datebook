@@ -52,7 +52,7 @@ Future<AnimalFace?> chooseAnimalFace(BuildContext context, List<AnimalFace> face
 ## Decisions
 
 - **JPEG assets, not WebP or PNG.** A chosen face is copied as it is, so it must already be what a photo is: a JPEG at 588 px. That needs no image encoding at run time and no package (C1). The 21 faces come to about 280 KB, well inside FR-007.
-- **The sphere's spoken name** becomes "Choose a photo or animal" on cards that offer animals, because a tap no longer opens the picker directly (writing guide: a button says what will happen). "In memory" and Other keep "Choose a photo".
+- **The sphere's spoken name** becomes "Choose a photo or avatar" on cards that offer animals, because a tap no longer opens the picker directly (writing guide: a button says what will happen). "In memory" and Other keep "Choose a photo".
 - **Raccoon and Octopus replace Unicorn and Turtle**, which face sideways in Fluent's art (FR-002); recorded in the spec's set.
 - **The licence goes in through `LicenseRegistry`**, Flutter's own route into `showLicensePage`, from an asset copy of the upstream file, so the text is word for word (FR-009). Decision A36.
 - **D132** records the sheet and the grid.

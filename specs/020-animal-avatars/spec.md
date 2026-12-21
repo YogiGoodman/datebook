@@ -8,7 +8,7 @@ Many people don't have a photo of everyone they keep a date for, and a card with
 
 ### Story 1: Give a card an animal face (P1)
 
-Yogi adds his little brother but has no good photo of him. He taps the sphere at the top of the editor and chooses Choose an animal. A sheet of animal faces opens; he taps the panda, the sheet closes and the card shows the panda at once. Later he opens the card, taps the panda and picks the koala instead, or removes it and the initials come back.
+Yogi adds his little brother but has no good photo of him. He taps the sphere at the top of the editor and chooses Choose an avatar. A sheet of animal faces opens; he taps the panda, the sheet closes and the card shows the panda at once. Later he opens the card, taps the panda and picks the koala instead, or removes it and the initials come back.
 
 **Why P1:** it is the whole feature: a face for a card without a photo.
 
@@ -16,12 +16,12 @@ Yogi adds his little brother but has no good photo of him. He taps the sphere at
 
 **Acceptance scenarios**
 
-1. **Given** a birthday or anniversary in the editor with no photo, **when** the sphere is tapped, **then** an action sheet (a modal bottom sheet on Android) offers Choose a photo, Choose an animal and Cancel (D132).
+1. **Given** a birthday or anniversary in the editor with no photo, **when** the sphere is tapped, **then** an action sheet (a modal bottom sheet on Android) offers Choose a photo, Choose an avatar and Cancel (D132).
 2. **Given** that sheet, **when** Choose a photo is tapped, **then** the system photo picker opens and works exactly as today (spec 007 story 5.1).
-3. **Given** that sheet, **when** Choose an animal is tapped, **then** a sheet opens with every animal face in a grid, each a circle the size of a target (D132); **when** a face is tapped, **then** the selection haptic plays (C11), the sheet closes and the editor's card shows that face at once.
-4. **Given** a birthday or anniversary with a photo or an animal, **when** the sphere is tapped, **then** the sheet offers Choose another photo, Choose an animal, Remove photo (destructive) and Cancel; Remove photo shows the initials again (D86, D132).
+3. **Given** that sheet, **when** Choose an avatar is tapped, **then** a sheet opens with every animal face in a grid, each a circle the size of a target (D132); **when** a face is tapped, **then** the selection haptic plays (C11), the sheet closes and the editor's card shows that face at once.
+4. **Given** a birthday or anniversary with a photo or an animal, **when** the sphere is tapped, **then** the sheet offers Choose another photo, Choose an avatar, Remove photo (destructive) and Cancel; Remove photo shows the initials again (D86, D132).
 5. **Given** an animal chosen, replaced or removed, **when** the editor is cancelled, **then** the card is as it was and anything chosen in this visit is discarded; **when** saved, **then** a replaced or removed picture's file is deleted (D86).
-6. **Given** an "In memory" or Other card, **when** the sphere is tapped, **then** it behaves exactly as today: the picker with no photo, D86's sheet with one, and Choose an animal is never offered.
+6. **Given** an "In memory" or Other card, **when** the sphere is tapped, **then** it behaves exactly as today: the picker with no photo, D86's sheet with one, and Choose an avatar is never offered.
 7. **Given** the animal sheet, **when** it is closed without a choice (✕, swipe down or the back gesture), **then** the card is unchanged.
 
 ### Story 2: An animal wherever the card shows (P1)
@@ -76,7 +76,7 @@ Yogi opens Sam and Leah's anniversary. In the animal sheet the first face is a b
 - **FR-001**: The app MUST bundle about 20 animal faces as assets: the single animals in [The set](#the-set) and one couple face for anniversaries. Nothing is downloaded at run time (C2).
 - **FR-002**: Every face MUST be friendly at a glance: looking forward, smiling or calm, with no bared teeth, frown or narrowed eyes. The fox, wolf, dragon and gorilla are left out for this reason (owner, 19 December 2026, on the fox).
 - **FR-003**: Choosing an animal MUST save it as the card's picture in the same way as a chosen photo: copied into the app's photos folder as a JPEG at the sphere's display size at 3x, its file name stored in the existing `photo_path` (spec 007 story 5.1, spec 018 FR-001). There MUST be no schema change and no `.datebook` change (C1, C3).
-- **FR-004**: The editor's photo sheet MUST follow D132: Choose an animal joins D86's choices on both platforms, and the photo picker stays one tap from it.
+- **FR-004**: The editor's photo sheet MUST follow D132: Choose an avatar joins D86's choices on both platforms, and the photo picker stays one tap from it.
 - **FR-005**: The animal sheet MUST be a platform sheet with ✕ and a title, faces in a grid of circles at least the target size (C8), in the fixed order of [The set](#the-set), with the couple face first on an anniversary only.
 - **FR-006**: Each face MUST have its name in `lib/l10n/app_en.arb` as its screen-reader label (C9); new strings follow the [writing guide](../../docs/standards/writing.md).
 - **FR-007**: All face assets together MUST add less than 1 MB to the app, measured as the size of the bundled asset files. Grid thumbnails MUST be decoded at their shown size, not at full size.
@@ -121,7 +121,7 @@ Couple face, for anniversaries only: Bear and cat with a heart (prepared).
 
 ## Success criteria
 
-- **SC-001**: A card gets an animal face in three taps from the editor: the sphere, Choose an animal, the face.
+- **SC-001**: A card gets an animal face in three taps from the editor: the sphere, Choose an avatar, the face.
 - **SC-002**: The bundled faces add under 1 MB to the app (a test sums the asset files). The 21 faces as JPEG at 588 px come to about 280 KB.
 - **SC-003**: The licences page shows the Fluent Emoji notice word for word (widget test).
 - **SC-004**: Every face passes the screen checklist: a spoken name, a target of at least the minimum size, and recognisable at the search result sphere's size.
@@ -143,11 +143,12 @@ None.
 - **Copied in as a photo** (owner, 19 December 2026): a chosen animal becomes an ordinary photo file (FR-003), with no schema or `.datebook` change. An animal therefore travels in an export only when Include photos is on, and the grid doesn't show which animal a card uses.
 
 - **In v1, as an update during Android closed testing** (owner, 21 December 2026). This replaces the owner's choice of v1.1 on 19 December 2026: Google Play asks for two or three updates during closed testing, and this is one.
+- **"Choose an avatar", not "Choose an animal"** (owner, 21 December 2026): the sheet's choice and title, and the sphere's spoken name "Choose a photo or avatar". Each face keeps its animal's name.
 - **Birthdays and anniversaries only** (owner, 19 December 2026): "In memory" and Other cards don't offer animals (FR-012).
 
 ## Decisions this spec adds
 
 These are recorded when the spec is accepted, in the same change.
 
-- **D132** (UX decision log): the photo sheet with Choose a photo, Choose an animal and Cancel when there is no picture, and Choose another photo, Choose an animal, Remove photo and Cancel when there is one; the animal grid sheet. Sources: [HIG Action sheets](https://developer.apple.com/design/human-interface-guidelines/action-sheets), [M3 bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines), the Contacts photo editor (which offers Memoji and emoji next to Photos), D86.
+- **D132** (UX decision log): the photo sheet with Choose a photo, Choose an avatar and Cancel when there is no picture, and Choose another photo, Choose an avatar, Remove photo and Cancel when there is one; the animal grid sheet. Sources: [HIG Action sheets](https://developer.apple.com/design/human-interface-guidelines/action-sheets), [M3 bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines), the Contacts photo editor (which offers Memoji and emoji next to Photos), D86.
 - **A36** (architecture decisions): bundling third-party images under the MIT licence: Fluent Emoji 3D, its notice in the licence registry and the repository, and no use of Microsoft's name or marks beyond that notice.
