@@ -7,6 +7,7 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/card_hero.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/celebration.dart';
@@ -428,6 +429,87 @@ void main() {
       await tester.pump();
       expect(risen, 1);
       expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    testWidgets('the day\'s rise waits for the card to fly back from its '
+        'detail, so it plays whole', (tester) async {
+      var risen = 0;
+      final navigator = GlobalKey<NavigatorState>();
+      final rise = ValueNotifier(false);
+      addTearDown(rise.dispose);
+      List<double> progress() => [
+        for (final paint
+            in find
+                .descendant(
+                  of: find.byType(CardBalloons),
+                  matching: find.byType(CustomPaint),
+                )
+                .evaluate())
+          if ((paint.widget as CustomPaint).painter case final painter?
+              when '${painter.runtimeType}' == '_BalloonsPainter')
+            ((painter as dynamic).progress as Animation<double>).value,
+      ];
+      await pumpComponent(
+        tester,
+        Navigator(
+          key: navigator,
+          observers: [HeroController()],
+          onGenerateInitialRoutes: (_, _) => [
+            MaterialPageRoute<void>(
+              builder: (_) => Center(
+                child: SizedBox(
+                  width: 334,
+                  height: 557,
+                  child: CardHero(
+                    occasionId: 'today',
+                    child: ValueListenableBuilder(
+                      valueListenable: rise,
+                      builder: (_, value, _) => DateCard(
+                        card: today(OccasionKind.birthday),
+                        riseBalloons: value,
+                        onBalloonsRise: () {
+                          risen++;
+                          rise.value = false;
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                const CardHero(occasionId: 'today', child: SizedBox.expand()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The card was edited to today from its detail.
+      rise.value = true;
+      await tester.pumpAndSettle();
+      expect(risen, 0);
+
+      navigator.currentState!.pop();
+      await tester.pump();
+      expect(risen, 0, reason: 'not while the card is in flight');
+      expect(
+        progress(),
+        everyElement(0.0),
+        reason: 'in flight the balloons wait at the bottom edge',
+      );
+
+      // The flight lands well within the rise.
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(risen, 1);
+      expect(progress(), everyElement(inExclusiveRange(0.0, 1.0)));
     });
 
     testWidgets('a screen reader hears nothing new', (tester) async {
