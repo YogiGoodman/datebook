@@ -7,9 +7,9 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
 import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
+import 'package:datebook/ui/core/ui/countdown_pill.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
-import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:datebook/ui/core/ui/name_room.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -127,20 +127,25 @@ class EditorHeader extends StatelessWidget {
         ? Row(
             children: [
               Expanded(
-                child: Row(
-                  children: [
-                    if (kind case final kind? when countdown.isNotEmpty) ...[
-                      KindIcon(kind: kind, color: ink, size: AppSizes.kindIcon),
-                      const SizedBox(width: AppSizes.kindIconGap),
-                    ],
-                    Flexible(
-                      child: Text(
-                        countdown,
-                        style: AppText.of(context).cardDetail
-                            .copyWith(color: ink),
-                      ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: switch (kind) {
+                    final kind? when countdown.isNotEmpty => CountdownPill(
+                      label: countdown,
+                      kind: kind,
+                      ink: ink,
+                      style: AppText.of(context).cardDetail,
+                      iconSize: AppSizes.kindIcon,
+                      gap: AppSizes.kindIconGap,
+                      padding: AppSizes.cardPillPadding,
+                      wraps: true,
                     ),
-                  ],
+                    _ => Text(
+                      countdown,
+                      style: AppText.of(context).cardDetail
+                          .copyWith(color: ink),
+                    ),
+                  },
                 ),
               ),
               if (circle case final circle?)

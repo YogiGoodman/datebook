@@ -3,7 +3,9 @@ import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/countdown_pill.dart';
 import 'package:datebook/ui/core/ui/date_stack.dart';
+import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,5 +62,39 @@ void main() {
     );
 
     expect(unclippedShadows(tester), cards.length);
+  });
+
+  testWidgets('D133 every countdown pill in a list shares the widest '
+      "one's width, and carries the card's kind icon", (tester) async {
+    final cards = [
+      teal('a', 'Aditi', 3),
+      teal('b', 'Yo', 9).copyWith(kind: OccasionKind.anniversary),
+      teal('c', 'Sam', 1).copyWith(daysAway: 358),
+    ];
+    await pumpComponent(
+      tester,
+      SingleChildScrollView(
+        child: DateStack(
+          cards: cards,
+          open: DateStack.firstOpen(cards),
+          onTap: (_) {},
+        ),
+      ),
+    );
+
+    final pills = find.byType(CountdownPill);
+    expect(pills, findsNWidgets(cards.length));
+    final widths = {
+      for (final pill in pills.evaluate())
+        tester.getSize(find.byWidget(pill.widget)).width,
+    };
+    expect(widths, hasLength(1));
+    expect(
+      [
+        for (final icon in find.byType(KindIcon).evaluate())
+          (icon.widget as KindIcon).kind,
+      ],
+      [OccasionKind.birthday, OccasionKind.anniversary, OccasionKind.birthday],
+    );
   });
 }

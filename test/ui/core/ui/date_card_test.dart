@@ -12,6 +12,7 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/celebration.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
+import 'package:datebook/ui/core/ui/countdown_pill.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
@@ -147,7 +148,10 @@ void main() {
       testWidgets('$kind shows its icon before the countdown', (tester) async {
         await pumpCard(tester, mum().copyWith(kind: kind));
 
-        final icon = find.byType(KindIcon);
+        final icon = find.descendant(
+          of: find.byType(CountdownPill),
+          matching: find.byType(KindIcon),
+        );
         expect(icon, findsOneWidget);
         expect(tester.widget<KindIcon>(icon).kind, kind);
         expect(

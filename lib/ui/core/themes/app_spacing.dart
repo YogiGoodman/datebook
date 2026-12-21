@@ -145,6 +145,12 @@ abstract final class AppSizes {
   /// pill of a stack's card (D133).
   static const double kindIcon = 16;
   static const double kindIconGap = 6;
+
+  /// A card's countdown pill, padded as the circle mark beside it (D133).
+  static const cardPillPadding = EdgeInsets.symmetric(
+    horizontal: AppSpacing.s,
+    vertical: AppSpacing.xs,
+  );
   static const double stackKindIcon = 14;
   static const double stackPillStart = 8;
   static const double stackPillEnd = 10;

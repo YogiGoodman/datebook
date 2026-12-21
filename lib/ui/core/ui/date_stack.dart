@@ -5,9 +5,9 @@ import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
+import 'package:datebook/ui/core/ui/countdown_pill.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
-import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,10 +23,25 @@ class DateStack extends StatelessWidget {
     this.actions,
     this.wrap,
     this.wrapSlot,
+    this.pillsFrom,
     super.key,
   });
 
   final List<CardView> cards;
+
+  /// The cards whose countdown pills share one width, such as every month
+  /// in All dates; [cards] when null (D133).
+  final List<CardView>? pillsFrom;
+
+  static TextStyle pillStyle(ThemeData theme) =>
+      theme.textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w600);
+
+  static const pillPadding = EdgeInsetsDirectional.only(
+    start: AppSizes.stackPillStart,
+    end: AppSizes.stackPillEnd,
+    top: AppSizes.stackPillVertical,
+    bottom: AppSizes.stackPillVertical,
+  );
 
   /// The occasion id of the card shown whole.
   final String open;
@@ -61,6 +76,22 @@ class DateStack extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     const padding = AppSpacing.s + AppSpacing.xs;
     final peek = 2 * padding + scaler.scale(AppSizes.stackPeek - 2 * padding);
+    final words = CardWords.of(context);
+    final style = pillStyle(Theme.of(context));
+    final direction = Directionality.of(context);
+    final pillWidth = (pillsFrom ?? cards)
+        .map(
+          (card) => CountdownPill.widthOf(
+            words.countdown(card.daysAway),
+            style: style,
+            scaler: scaler,
+            direction: direction,
+            iconSize: AppSizes.stackKindIcon,
+            gap: AppSizes.stackPillGap,
+            padding: pillPadding.resolve(direction),
+          ),
+        )
+        .fold(0.0, math.max);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -82,6 +113,7 @@ class DateStack extends StatelessWidget {
                     card: card,
                     reveal: t,
                     tucked: i < cards.length - 1,
+                    pillWidth: pillWidth,
                     actions: actions?.call(card),
                     onTap: card.occasionId != open
                         ? () => onTap(card)
@@ -210,11 +242,15 @@ class _StackCard extends StatefulWidget {
     required this.card,
     required this.reveal,
     required this.tucked,
+    required this.pillWidth,
     this.actions,
     this.onTap,
   });
 
   final CardView card;
+
+  /// The width every countdown pill in the list shares (D133).
+  final double pillWidth;
 
   /// 0 shows the line under the name, 1 the date tile and what it means.
   final double reveal;
@@ -250,38 +286,17 @@ class _StackCardState extends State<_StackCard> {
     final under = widget.tucked
         ? AppRadii.sheet.y * widget.reveal.clamp(0.0, 1.0)
         : 0.0;
-    // The kind icon rides in a capsule with the countdown, like the circle
-    // mark's, so a skim down the right edge shows what each date is (D133).
-    final countdownText = Text(
-      words.countdown(card.daysAway),
-      style: theme.textTheme.labelLarge!.copyWith(
-        color: ink,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-    final countdown = DecoratedBox(
-      decoration: ShapeDecoration(
-        color: ink.withValues(alpha: AppColors.barFillAlpha),
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: AppSizes.stackPillStart,
-          end: AppSizes.stackPillEnd,
-          top: AppSizes.stackPillVertical,
-          bottom: AppSizes.stackPillVertical,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSizes.stackPillGap,
-          children: [
-            KindIcon(kind: card.kind, color: ink, size: AppSizes.stackKindIcon),
-            // Beside the name it sizes itself; under it, at large text, it
-            // wraps within the row's width.
-            if (stacked) Flexible(child: countdownText) else countdownText,
-          ],
-        ),
-      ),
+    final countdown = CountdownPill(
+      label: words.countdown(card.daysAway),
+      kind: card.kind,
+      ink: ink,
+      style: DateStack.pillStyle(theme),
+      iconSize: AppSizes.stackKindIcon,
+      gap: AppSizes.stackPillGap,
+      padding: DateStack.pillPadding,
+      // Under the name, at large text, it wraps within the row instead.
+      minWidth: stacked ? 0 : widget.pillWidth,
+      wraps: stacked,
     );
     final header = Row(
       spacing: AppSpacing.m,
