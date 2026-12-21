@@ -379,6 +379,72 @@ void main() {
       expect(find.byType(DatePickerDialog), findsOneWidget);
     });
 
+    testWidgets('S1.4 Android: the year opens on the date already picked', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      // 3 January is still ahead of today, 1 January 2027.
+      await pickMaterial(tester, monthsOn: 0, day: 3);
+
+      await tester.tap(find.text('Include the year'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+            .initialDate,
+        DateTime(2026, 1, 3),
+      );
+    });
+
+    testWidgets('S1.4 Android: the year keeps 29 February', (tester) async {
+      await pumpApp(tester);
+      await openNew(tester);
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      await pickMaterial(tester, monthsOn: 1, day: 29);
+
+      await tester.tap(find.text('Include the year'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+            .initialDate,
+        DateTime(2024, 2, 29),
+      );
+    });
+
+    testWidgets('S1.4 iOS: the year opens on the date already picked', (
+      tester,
+    ) async {
+      await pumpApp(tester, platform: TargetPlatform.iOS);
+      await openNew(tester);
+      await tester.tap(find.text('Add the date'));
+      await tester.pumpAndSettle();
+      final days = tester
+          .widgetList<CupertinoPicker>(find.byType(CupertinoPicker))
+          .last;
+      days.scrollController!.jumpTo(days.itemExtent * 2);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('January 3'), findsWidgets);
+
+      await tester.tap(find.byType(CupertinoSwitch).hitTestable().first);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+            .initialDateTime,
+        DateTime(2026, 1, 3),
+      );
+    });
+
     testWidgets('S1.4 Android: a shorter month keeps the day in it', (
       tester,
     ) async {

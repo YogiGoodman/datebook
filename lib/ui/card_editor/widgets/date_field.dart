@@ -25,8 +25,10 @@ Future<PickedDate?> pickDate(
   int? day,
   int? year,
 }) async {
-  final shownYear = withYear ? (year ?? today.year) : _nextLeapYear(today.year);
   final initialMonth = month ?? today.month;
+  final shownYear = withYear
+      ? (year ?? _latestYear(today, initialMonth, day ?? today.day))
+      : _nextLeapYear(today.year);
   final initialDay = (day ?? today.day).clamp(
     1,
     daysInMonth(shownYear, initialMonth),
@@ -61,6 +63,19 @@ Future<PickedDate?> pickDate(
     day: picked.day,
     year: withYear ? picked.year : null,
   );
+}
+
+/// The latest year up to today with this month and day, so turning the year
+/// on keeps the date already picked instead of jumping to today.
+int _latestYear(LocalDate today, int month, int day) {
+  var year = today.year;
+  if (month > today.month || (month == today.month && day > today.day)) {
+    year--;
+  }
+  while (day > daysInMonth(year, month)) {
+    year--;
+  }
+  return year;
 }
 
 int _nextLeapYear(int from) {
