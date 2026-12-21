@@ -232,3 +232,10 @@ Each entry records one decision: what was chosen, why, and what it costs. The fo
 - **Decision.** An occasion gains an optional `photo`, in the same `photos/<id>.<ext>` form as a person's, and `formatVersion` stays 1. Readers pass over unknown fields by contract, and v1 hadn't shipped when it was added.
 - **Consequences.** An older reader imports the file and drops only the couple's photo; a bump would have made it refuse the whole file. Any later reader must treat a missing occasion `photo` as none.
 - **Source.** Spec 018, the data model's rules for the `.datebook` file (C3); the owner chose v1 for spec 018 on 17 December 2026.
+
+### A36. Fluent Emoji 3D animals are bundled under the MIT licence
+
+- **Context.** Spec 020 offers ready-made animal faces beside Choose a photo. The app makes no network calls (C2), so the images have to ship inside it, and they have to be ones Datebook may redistribute.
+- **Decision.** Bundle 21 faces built from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D PNGs (MIT licence), as JPEGs at the sphere's size at 3x in `assets/avatars/`. The unmodified sources, the upstream commit and `tool/avatars/generate.sh` live in `tool/avatars/`, so the assets can be rebuilt. The MIT notice ships as `assets/avatars/LICENSE.txt` and is added to Flutter's licence registry at start-up, so it shows in Open-source licences under Fluent Emoji. No package is added.
+- **Consequences.** About 280 KB of assets. Microsoft's name appears only in that notice: the MIT licence grants no trademark rights, so the app, its strings, the store listing and screenshots never name Microsoft or Fluent or suggest endorsement. A chosen face is stored as an ordinary photo, so cards never depend on the bundled set staying the same.
+- **Source.** Spec 020 FR-001, FR-008 to FR-010; the owner's request of 19 December 2026.

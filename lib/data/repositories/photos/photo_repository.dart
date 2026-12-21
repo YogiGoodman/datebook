@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:datebook/data/services/photos/photo_picker.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/domain/models/ids.dart';
 import 'package:datebook/utils/result.dart';
+import 'package:flutter/services.dart';
 
 /// People's photos: files in a `photos` folder beside the database, named
 /// in `Person.photoPath` by file name only (data model).
@@ -16,6 +18,10 @@ abstract interface class PhotoRepository {
   /// Stores a photo that came with an import; its file name.
   Future<Result<String>> store(List<int> bytes);
 
+  /// Stores a copy of an animal face as a photo; its file name (spec 020
+  /// FR-003).
+  Future<Result<String>> storeFace(AnimalFace face);
+
   /// A stored photo's bytes, for an export; null when it's gone.
   Future<List<int>?> read(String fileName);
 
@@ -23,10 +29,12 @@ abstract interface class PhotoRepository {
 }
 
 final class PhotoRepositoryLocal implements PhotoRepository {
-  PhotoRepositoryLocal(this._picker, this._base);
+  PhotoRepositoryLocal(this._picker, this._base, [AssetBundle? assets])
+    : _assets = assets ?? rootBundle;
 
   final PhotoPicker _picker;
   final Future<Directory> Function() _base;
+  final AssetBundle _assets;
 
   @override
   Future<String> directory() async => _join((await _base()).path, 'photos');
@@ -49,6 +57,15 @@ final class PhotoRepositoryLocal implements PhotoRepository {
     await File(_join(folder.path, name)).writeAsBytes(bytes);
     return name;
   });
+
+  @override
+  Future<Result<String>> storeFace(AnimalFace face) async {
+    final loaded = await Result.guard(() => _assets.load(face.asset));
+    return switch (loaded) {
+      Ok(:final value) => store(value.buffer.asUint8List()),
+      Err(:final error, :final stackTrace) => Err(error, stackTrace),
+    };
+  }
 
   @override
   Future<List<int>?> read(String fileName) async {

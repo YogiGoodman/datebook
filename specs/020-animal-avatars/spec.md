@@ -1,6 +1,6 @@
 # 020. Animal faces for a card
 
-**Status:** Accepted · **Milestone:** v1, in an update during Android closed testing (owner, 21 December 2026) · **Depends on:** 007, 009, 018
+**Status:** Built; device check left · **Milestone:** v1, in an update during Android closed testing (owner, 21 December 2026) · **Depends on:** 007, 009, 018
 
 Many people don't have a photo of everyone they keep a date for, and a card with only initials can feel bare. This spec adds a small set of ready-made animal faces, offered next to Choose a photo, so a birthday or anniversary card can have a friendly face in two taps without hunting through the photo library. The faces ship inside the app, so nothing is downloaded and nothing leaves the device (C2). They come from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D set, which is published under the MIT licence; the licence is shown with the app's other open-source licences, and nothing in the app suggests Microsoft made or endorses Datebook. The owner asked for it on 19 December 2026.
 

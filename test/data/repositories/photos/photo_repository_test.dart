@@ -2,8 +2,22 @@ import 'dart:io';
 
 import 'package:datebook/data/repositories/photos/photo_repository.dart';
 import 'package:datebook/data/services/photos/photo_picker.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/utils/result.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final class FakeAssets extends CachingAssetBundle {
+  final loaded = <String>[];
+  Object? error;
+
+  @override
+  Future<ByteData> load(String key) async {
+    loaded.add(key);
+    if (error case final error?) throw error;
+    return ByteData.sublistView(Uint8List.fromList([7, 8, 9]));
+  }
+}
 
 final class FakePicker implements PhotoPicker {
   String? path;
@@ -22,11 +36,13 @@ void main() {
   late Directory base;
   late FakePicker picker;
   late PhotoRepositoryLocal photos;
+  late FakeAssets assets;
 
   setUp(() {
     base = Directory.systemTemp.createTempSync('photos_test');
     picker = FakePicker();
-    photos = PhotoRepositoryLocal(picker, () async => base);
+    assets = FakeAssets();
+    photos = PhotoRepositoryLocal(picker, () async => base, assets);
   });
   tearDown(() => base.deleteSync(recursive: true));
 
@@ -65,5 +81,27 @@ void main() {
     await photos.delete('a.jpg');
 
     expect(file.existsSync(), isFalse);
+  });
+
+  test('S20 FR-003 an animal face is stored as a copy, like a photo', () async {
+    final result = await photos.storeFace(AnimalFace.panda);
+
+    final name = (result as Ok<String>).value;
+    expect(name, endsWith('.jpg'));
+    expect(assets.loaded, ['assets/avatars/panda.jpg']);
+    expect(File('${await photos.directory()}/$name').readAsBytesSync(), [
+      7,
+      8,
+      9,
+    ]);
+    final again =
+        (await photos.storeFace(AnimalFace.panda) as Ok<String>).value;
+    expect(again, isNot(name));
+  });
+
+  test('a face that fails to load is an error, not a throw', () async {
+    assets.error = StateError('no asset');
+
+    expect(await photos.storeFace(AnimalFace.owl), isA<Err<String>>());
   });
 }

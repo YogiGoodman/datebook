@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/routing/router.dart';
 import 'package:datebook/routing/routes.dart';
+import 'package:datebook/ui/card_editor/widgets/animal_sheet.dart';
 import 'package:datebook/ui/card_editor/widgets/card_editor_screen.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_header.dart';
@@ -179,6 +181,24 @@ Future<void> tapInEditor(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
+
+/// Opens the sphere's sheet on a card that offers animals and picks the
+/// photo picker (spec 020 story 1.2).
+Future<void> choosePhotoInSheet(WidgetTester tester) async {
+  await tapInEditor(tester, find.bySemanticsLabel('Choose a photo or animal'));
+  await tester.tap(find.text('Choose a photo'));
+  await tester.pumpAndSettle();
+}
+
+/// Opens the animal sheet from a card with no photo.
+Future<void> openAnimals(WidgetTester tester) async {
+  await tapInEditor(tester, find.bySemanticsLabel('Choose a photo or animal'));
+  await tester.tap(find.text('Choose an animal'));
+  await tester.pumpAndSettle();
+}
+
+String? editorPhoto(WidgetTester tester) =>
+    tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo;
 
 Future<void> chooseKind(WidgetTester tester, String to) async {
   await tapInEditor(tester, find.byType(KindField));
@@ -1095,7 +1115,7 @@ void main() {
       await openNew(tester);
       photos.next = 'mum.jpg';
 
-      await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
+      await choosePhotoInSheet(tester);
 
       expect(
         tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
@@ -1114,7 +1134,7 @@ void main() {
       await pumpApp(tester);
       await openNew(tester);
       photos.next = 'mum.jpg';
-      await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
+      await choosePhotoInSheet(tester);
 
       await tester.tap(cancelButton);
       await tester.pumpAndSettle();
@@ -1144,7 +1164,10 @@ void main() {
           tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
           isNull,
         );
-        expect(find.bySemanticsLabel('Choose a photo'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Choose a photo or animal'),
+          findsOneWidget,
+        );
         expect(photos.deleted, isEmpty);
         await save(tester);
 
@@ -1204,7 +1227,7 @@ void main() {
       await tester.pumpAndSettle();
       photos.next = 'us.jpg';
 
-      await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
+      await choosePhotoInSheet(tester);
 
       expect(
         tester.widget<FaceSphere>(inEditor(find.byType(FaceSphere))).photo,
@@ -1218,6 +1241,172 @@ void main() {
       expect(occasion.photoPath, 'us.jpg');
       final sam = library.people.values.singleWhere((p) => p.name == 'Sam K');
       expect(sam.photoPath, isNull);
+    });
+
+    group('spec 020 animal faces', () {
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        testWidgets('S20.1.1 a birthday offers a photo or an animal '
+            '(${platform.name})', (tester) async {
+          await pumpApp(tester, platform: platform);
+          await openNew(tester);
+
+          await tapInEditor(
+            tester,
+            find.bySemanticsLabel('Choose a photo or animal'),
+          );
+
+          expect(find.text('Choose a photo'), findsOneWidget);
+          expect(find.text('Choose an animal'), findsOneWidget);
+          expect(find.text('Cancel'), findsWidgets);
+          expect(find.text('Remove photo'), findsNothing);
+        });
+      }
+
+      testWidgets('S20.1.3 a tapped animal shows on the card and is saved', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openNew(tester);
+        await openAnimals(tester);
+        haptics.clear();
+
+        expect(find.text('Choose an animal'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Panda'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AnimalSheet), findsNothing);
+        expect(haptics, ['HapticFeedbackType.selectionClick']);
+        expect(photos.faces, [AnimalFace.panda]);
+        expect(editorPhoto(tester), '/photos/panda-1.jpg');
+        expect(find.bySemanticsLabel('Change photo'), findsOneWidget);
+        await nameAndDate(tester, 'Mum');
+        await save(tester);
+
+        final mum = library.people.values.singleWhere((p) => p.name == 'Mum');
+        expect(mum.photoPath, 'panda-1.jpg');
+      });
+
+      testWidgets('S20.1.4 with a picture the sheet also offers Remove', (
+        tester,
+      ) async {
+        library.people['Pat'] = library.people['Pat']!.copyWith(
+          photoPath: 'pat.jpg',
+        );
+        await pumpApp(tester);
+        await editFront(tester, 'Pat');
+
+        await tapInEditor(tester, find.bySemanticsLabel('Change photo'));
+
+        expect(find.text('Choose another photo'), findsOneWidget);
+        expect(find.text('Choose an animal'), findsOneWidget);
+        expect(find.text('Remove photo'), findsOneWidget);
+        await tester.tap(find.text('Choose an animal'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Koala'));
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(library.people['Pat']!.photoPath, 'koala-1.jpg');
+        expect(photos.deleted, ['pat.jpg']);
+      });
+
+      testWidgets('S20.1.5 cancelling the editor discards the animal', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openNew(tester);
+        await openAnimals(tester);
+        await tester.tap(find.bySemanticsLabel('Panda'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(cancelButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+
+        expect(photos.deleted, ['panda-1.jpg']);
+      });
+
+      testWidgets('S20.1.7 closing the animal sheet changes nothing', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openNew(tester);
+        await openAnimals(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AnimalSheet),
+            matching: find.byType(BarCloseButton),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AnimalSheet), findsNothing);
+        expect(photos.faces, isEmpty);
+        expect(editorPhoto(tester), isNull);
+      });
+
+      testWidgets('S20.1.6 an In memory card opens the picker directly', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openNew(tester);
+        await chooseKind(tester, 'In memory');
+        photos.next = 'nana.jpg';
+
+        await tapInEditor(tester, find.bySemanticsLabel('Choose a photo'));
+
+        expect(find.text('Choose an animal'), findsNothing);
+        expect(editorPhoto(tester), '/photos/nana.jpg');
+      });
+
+      testWidgets('S20.4 the couple face comes first on an anniversary only', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openNew(tester);
+        await openAnimals(tester);
+        expect(
+          tester.widget<AnimalSheet>(find.byType(AnimalSheet)).faces,
+          AnimalFace.offeredFor(OccasionKind.birthday),
+        );
+        expect(find.bySemanticsLabel('Bear and cat'), findsNothing);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AnimalSheet),
+            matching: find.byType(BarCloseButton),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await nameAndDate(tester, 'Sam K');
+        await chooseKind(tester, 'Anniversary');
+        await openAnimals(tester);
+
+        final faces = tester
+            .widget<AnimalSheet>(find.byType(AnimalSheet))
+            .faces;
+        expect(faces.first, AnimalFace.couple);
+        expect(faces, hasLength(21));
+        expect(find.bySemanticsLabel('Bear and cat'), findsOneWidget);
+      });
+
+      testWidgets('a face that could not be stored says so', (tester) async {
+        photos.faceError = StateError('no space');
+        await pumpApp(tester);
+        await openNew(tester);
+        await openAnimals(tester);
+
+        await tester.tap(find.bySemanticsLabel('Panda'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text("Couldn't add the photo. Try another one."),
+          findsOneWidget,
+        );
+        expect(editorPhoto(tester), isNull);
+      });
     });
 
     testWidgets('a new card can join an existing circle', (tester) async {

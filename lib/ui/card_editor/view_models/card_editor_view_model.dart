@@ -3,6 +3,7 @@ import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/data/repositories/settings/settings_repository.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/card_draft.dart';
 import 'package:datebook/domain/models/circle.dart';
@@ -217,6 +218,17 @@ class CardEditorViewModel extends AsyncNotifier<CardEditorState> {
         .read(photoRepositoryProvider)
         .choose(maxSize: photoMaxSize);
     if (result case Ok(value: final name?)) {
+      _picked.add(name);
+      edit((draft) => _withPhoto(draft, name));
+    }
+    return result is Ok;
+  }
+
+  /// Stores a copy of [face] as the card's photo, as [choosePhoto] stores
+  /// a picked one (spec 020 FR-003). False when it failed.
+  Future<bool> chooseAnimal(AnimalFace face) async {
+    final result = await ref.read(photoRepositoryProvider).storeFace(face);
+    if (result case Ok(value: final name)) {
       _picked.add(name);
       edit((draft) => _withPhoto(draft, name));
     }
