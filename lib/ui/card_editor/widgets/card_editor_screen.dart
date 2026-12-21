@@ -223,6 +223,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       color: draft.color,
       lines: lines,
       countdown: countdown,
+      kind: draft.kind,
       circle: words.circlesLabel([
         for (final circle in state.cardCircles)
           CircleMark(id: circle.id, name: circle.name, color: circle.color),

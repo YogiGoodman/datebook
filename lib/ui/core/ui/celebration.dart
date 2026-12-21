@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_colors.dart';
 import 'package:datebook/ui/core/themes/app_motion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/themes/app_typography.dart';
+import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,13 +20,14 @@ class BalloonReplay extends ChangeNotifier {
   void play() => notifyListeners();
 }
 
-/// "Today" in a pill of the card's ink, after a sparkle or a heart (D131).
+/// "Today" in a pill of the card's ink, after the card's kind icon (D131,
+/// D133).
 class TodayPill extends StatelessWidget {
   const TodayPill({
     required this.label,
     required this.fill,
     required this.ink,
-    required this.shape,
+    required this.kind,
     this.replays = false,
     super.key,
   });
@@ -39,7 +42,7 @@ class TodayPill extends StatelessWidget {
 
   /// The card's ink, drawn as the pill.
   final Color ink;
-  final CelebrationShape shape;
+  final OccasionKind kind;
 
   @override
   Widget build(BuildContext context) {
@@ -68,10 +71,7 @@ class TodayPill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CustomPaint(
-                size: const Size.square(AppSizes.todayPillIcon),
-                painter: _PillIconPainter(shape: shape, color: fill),
-              ),
+              KindIcon(kind: kind, color: fill, size: AppSizes.todayPillIcon),
               const SizedBox(width: AppSizes.todayPillGap),
               Flexible(
                 child: Text(
@@ -508,44 +508,3 @@ final _bodies = _balloons
       (b) => Rect.fromLTRB(b.$1 - b.$3, b.$2 - b.$4, b.$1 + b.$3, b.$2 + b.$4),
     )
     .reduce((a, b) => a.expandToInclude(b));
-
-class _PillIconPainter extends CustomPainter {
-  const _PillIconPainter({required this.shape, required this.color});
-
-  final CelebrationShape shape;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final path = switch (shape) {
-      // A four-point sparkle.
-      CelebrationShape.round =>
-        Path()
-          ..moveTo(12, 2)
-          ..lineTo(14.2, 8.6)
-          ..lineTo(21, 11)
-          ..lineTo(14.2, 13.4)
-          ..lineTo(12, 20)
-          ..lineTo(9.8, 13.4)
-          ..lineTo(3, 11)
-          ..lineTo(9.8, 8.6)
-          ..close(),
-      CelebrationShape.heart =>
-        Path()
-          ..moveTo(12, 21)
-          ..cubicTo(12, 21, 4.5, 16.4, 2.4, 11.8)
-          ..cubicTo(1, 8.6, 3, 5, 6.6, 5)
-          ..cubicTo(8.8, 5, 10.2, 6.2, 12, 8.2)
-          ..cubicTo(13.8, 6.2, 15.2, 5, 17.4, 5)
-          ..cubicTo(21, 5, 23, 8.6, 21.6, 11.8)
-          ..cubicTo(19.5, 16.4, 12, 21, 12, 21)
-          ..close(),
-    };
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_PillIconPainter old) =>
-      old.shape != shape || old.color != color;
-}

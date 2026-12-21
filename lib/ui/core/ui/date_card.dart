@@ -11,6 +11,7 @@ import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/day_actions.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
+import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:datebook/ui/core/ui/name_room.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,13 +103,26 @@ class DateCard extends StatelessWidget {
                     label: words.countdown(card.daysAway),
                     fill: fill,
                     ink: ink,
-                    shape: shape,
+                    kind: card.kind,
                     replays: !sideBySide,
                   ),
                 )
-              : Text(
-                  words.countdown(card.daysAway),
-                  style: AppText.of(context).cardDetail.copyWith(color: ink),
+              : Row(
+                  children: [
+                    KindIcon(
+                      kind: card.kind,
+                      color: ink,
+                      size: AppSizes.kindIcon,
+                    ),
+                    const SizedBox(width: AppSizes.kindIconGap),
+                    Flexible(
+                      child: Text(
+                        words.countdown(card.daysAway),
+                        style: AppText.of(context).cardDetail
+                            .copyWith(color: ink),
+                      ),
+                    ),
+                  ],
                 ),
         ),
         if (circleLabel != null)

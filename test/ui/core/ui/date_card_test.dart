@@ -15,6 +15,7 @@ import 'package:datebook/ui/core/ui/circle_mark.dart';
 import 'package:datebook/ui/core/ui/date_card.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,6 +142,36 @@ void main() {
     });
   });
 
+  group('D133 kind icon', () {
+    for (final kind in OccasionKind.values) {
+      testWidgets('$kind shows its icon before the countdown', (tester) async {
+        await pumpCard(tester, mum().copyWith(kind: kind));
+
+        final icon = find.byType(KindIcon);
+        expect(icon, findsOneWidget);
+        expect(tester.widget<KindIcon>(icon).kind, kind);
+        expect(
+          tester.getCenter(icon).dx,
+          lessThan(tester.getCenter(find.textContaining('days')).dx),
+        );
+      });
+    }
+
+    testWidgets('on the day the icon moves into the Today pill', (
+      tester,
+    ) async {
+      await pumpCard(tester, mum().copyWith(daysAway: 0));
+
+      expect(
+        find.descendant(
+          of: find.byType(TodayPill),
+          matching: find.byType(KindIcon),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('D131 celebrating on the day', () {
     CardView today(OccasionKind kind) =>
         mum().copyWith(daysAway: 0, kind: kind);
@@ -152,8 +183,8 @@ void main() {
 
       expect(find.text('Today'), findsOneWidget);
       expect(
-        tester.widget<TodayPill>(find.byType(TodayPill)).shape,
-        CelebrationShape.round,
+        tester.widget<TodayPill>(find.byType(TodayPill)).kind,
+        OccasionKind.birthday,
       );
       expect(
         tester.widget<CardBalloons>(find.byType(CardBalloons)).shape,
@@ -165,8 +196,8 @@ void main() {
       await pumpCard(tester, today(OccasionKind.anniversary));
 
       expect(
-        tester.widget<TodayPill>(find.byType(TodayPill)).shape,
-        CelebrationShape.heart,
+        tester.widget<TodayPill>(find.byType(TodayPill)).kind,
+        OccasionKind.anniversary,
       );
       expect(
         tester.widget<CardBalloons>(find.byType(CardBalloons)).shape,

@@ -7,6 +7,7 @@ import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
+import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -249,11 +250,37 @@ class _StackCardState extends State<_StackCard> {
     final under = widget.tucked
         ? AppRadii.sheet.y * widget.reveal.clamp(0.0, 1.0)
         : 0.0;
-    final countdown = Text(
+    // The kind icon rides in a capsule with the countdown, like the circle
+    // mark's, so a skim down the right edge shows what each date is (D133).
+    final countdownText = Text(
       words.countdown(card.daysAway),
       style: theme.textTheme.labelLarge!.copyWith(
         color: ink,
         fontWeight: FontWeight.w600,
+      ),
+    );
+    final countdown = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: ink.withValues(alpha: AppColors.barFillAlpha),
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: AppSizes.stackPillStart,
+          end: AppSizes.stackPillEnd,
+          top: AppSizes.stackPillVertical,
+          bottom: AppSizes.stackPillVertical,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSizes.stackPillGap,
+          children: [
+            KindIcon(kind: card.kind, color: ink, size: AppSizes.stackKindIcon),
+            // Beside the name it sizes itself; under it, at large text, it
+            // wraps within the row's width.
+            if (stacked) Flexible(child: countdownText) else countdownText,
+          ],
+        ),
       ),
     );
     final header = Row(
