@@ -1,4 +1,4 @@
-# 019. Animal faces for a card
+# 020. Animal faces for a card
 
 **Status:** Draft · **Milestone:** [NEEDS CLARIFICATION: v1 or v1.1, see open questions] · **Depends on:** 007, 009, 018
 
