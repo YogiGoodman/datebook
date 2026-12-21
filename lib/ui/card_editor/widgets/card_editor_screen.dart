@@ -5,12 +5,14 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/upcoming.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/domain/models/card_draft.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/domain/models/occasion_card.dart';
 import 'package:datebook/domain/models/person.dart';
 import 'package:datebook/l10n/generated/app_localizations.dart';
 import 'package:datebook/ui/card_editor/view_models/card_editor_view_model.dart';
+import 'package:datebook/ui/card_editor/widgets/animal_sheet.dart';
 import 'package:datebook/ui/card_editor/widgets/date_field.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_fields.dart';
 import 'package:datebook/ui/card_editor/widgets/editor_header.dart';
@@ -114,14 +116,33 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     if (!await _viewModel.choosePhoto() && mounted) _say(strings.photoFailed);
   }
 
-  /// With a photo, the choices go in the platform's action sheet (D86).
-  Future<void> _photoTapped({required bool hasPhoto}) async {
-    if (!hasPhoto) return _choosePhoto();
-    final action = await choosePhotoAction(context);
+  Future<void> _chooseAnimal(List<AnimalFace> faces) async {
+    final strings = AppLocalizations.of(context);
+    final face = await chooseAnimalFace(context, faces);
+    if (face == null || !mounted) return;
+    if (!await _viewModel.chooseAnimal(face) && mounted) {
+      _say(strings.photoFailed);
+    }
+  }
+
+  /// With a photo, or where animals are offered, the choices go in the
+  /// platform's action sheet (D86, D132); otherwise the picker opens.
+  Future<void> _photoTapped({
+    required bool hasPhoto,
+    required List<AnimalFace> faces,
+  }) async {
+    if (!hasPhoto && faces.isEmpty) return _choosePhoto();
+    final action = await choosePhotoAction(
+      context,
+      hasPhoto: hasPhoto,
+      animals: faces.isNotEmpty,
+    );
     if (!mounted) return;
     switch (action) {
-      case PhotoAction.replace:
+      case PhotoAction.photo:
         await _choosePhoto();
+      case PhotoAction.animal:
+        await _chooseAnimal(faces);
       case PhotoAction.remove:
         _viewModel.removePhoto();
       case null:
@@ -174,6 +195,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final canPhoto =
         draft.kind == OccasionKind.anniversary || draft.people.length == 1;
     final photoPath = canPhoto ? draft.shownPhoto : null;
+    final faces = AnimalFace.offeredFor(draft.kind);
     final (month, day) = (draft.month, draft.day);
     final List<String> lines;
     var countdown = '';
@@ -208,9 +230,15 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       circleColor: state.cardCircles.firstOrNull?.color,
       photo: photoPath == null ? null : '${state.photosDirectory}/$photoPath',
       onPhoto: canPhoto
-          ? () => unawaited(_photoTapped(hasPhoto: photoPath != null))
+          ? () => unawaited(
+              _photoTapped(hasPhoto: photoPath != null, faces: faces),
+            )
           : null,
-      photoLabel: photoPath == null ? strings.choosePhoto : strings.changePhoto,
+      photoLabel: photoPath != null
+          ? strings.changePhoto
+          : faces.isEmpty
+          ? strings.choosePhoto
+          : strings.choosePicture,
     );
   }
 

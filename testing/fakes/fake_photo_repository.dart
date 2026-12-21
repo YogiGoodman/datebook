@@ -1,4 +1,5 @@
 import 'package:datebook/data/repositories/photos/photo_repository.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/utils/result.dart';
 
 final class FakePhotoRepository implements PhotoRepository {
@@ -26,6 +27,20 @@ final class FakePhotoRepository implements PhotoRepository {
     final name = 'stored-${stored.length}.jpg';
     stored[name] = bytes;
     return Result.ok(name);
+  }
+
+  /// Faces stored by [storeFace], in order; each is stored as
+  /// `<face>-<n>.jpg`.
+  final faces = <AnimalFace>[];
+
+  /// When set, [storeFace] fails with it.
+  Object? faceError;
+
+  @override
+  Future<Result<String>> storeFace(AnimalFace face) async {
+    if (faceError case final error?) return Result.err(error);
+    faces.add(face);
+    return Result.ok('${face.name}-${faces.length}.jpg');
   }
 
   /// Bytes [read] returns, by file name.

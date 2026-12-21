@@ -62,6 +62,7 @@ On iOS every other style uses Apple's SF Pro tracking for its size, from `AppTyp
 | `AppSizes.cardMaxWidth` | 430 | [D73](../reference/ux-decision-log.md#decision-log), [D74](../reference/ux-decision-log.md#decision-log) |
 | `AppSizes.cardMargin` | 28 each side on compact windows | [D73](../reference/ux-decision-log.md#decision-log) |
 | `AppSizes.sphere` | 196 on phones, shrinking at large text sizes | [The card](../reference/ux-decision-log.md#the-card) |
+| `AppSizes.animalFace`, `animalTile` | 72 for each face in the animal sheet, in columns at most 96 wide | [D132](../reference/ux-decision-log.md#decision-log) |
 
 Window size classes come from one helper using `AppBreakpoints`: compact under 600, medium 600 to 840, expanded 840 and above ([D15](../reference/ux-decision-log.md#decision-log)).
 

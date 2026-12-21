@@ -2,6 +2,7 @@ import 'package:datebook/config/dependencies.dart';
 import 'package:datebook/data/repositories/card/card_repository.dart';
 import 'package:datebook/domain/dates/date_validation.dart';
 import 'package:datebook/domain/dates/local_date.dart';
+import 'package:datebook/domain/models/animal_face.dart';
 import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/card_editor/view_models/card_editor_view_model.dart';
@@ -275,6 +276,52 @@ void main() {
       await viewModel.discard();
 
       expect(photos.deleted, ['new.jpg']);
+    });
+  });
+
+  group('animal faces (spec 020)', () {
+    const target = (occasionId: 'mum-birthday', circleId: null, name: null);
+
+    test(
+      'FR-003 a chosen face is stored as the first person\'s photo',
+      () async {
+        final viewModel = await open(target);
+
+        expect(await viewModel.chooseAnimal(AnimalFace.owl), isTrue);
+
+        expect(photos.faces, [AnimalFace.owl]);
+        expect(stateOf(target).draft.people.first.photoPath, 'owl-1.jpg');
+      },
+    );
+
+    test('S20.1.5 Save keeps the last choice and removes the others', () async {
+      final viewModel = await open(target);
+      await viewModel.chooseAnimal(AnimalFace.owl);
+      photos.next = 'photo.jpg';
+      await viewModel.choosePhoto();
+      await viewModel.chooseAnimal(AnimalFace.cat);
+
+      await viewModel.save();
+
+      expect(library.people['mum']!.photoPath, 'cat-2.jpg');
+      expect(photos.deleted, ['owl-1.jpg', 'photo.jpg']);
+    });
+
+    test('S20.1.5 leaving without saving removes the face', () async {
+      final viewModel = await open(target);
+      await viewModel.chooseAnimal(AnimalFace.owl);
+
+      await viewModel.discard();
+
+      expect(photos.deleted, ['owl-1.jpg']);
+    });
+
+    test('a face that fails changes nothing', () async {
+      photos.faceError = StateError('no space');
+      final viewModel = await open(target);
+
+      expect(await viewModel.chooseAnimal(AnimalFace.owl), isFalse);
+      expect(stateOf(target).hasChanges, isFalse);
     });
   });
 

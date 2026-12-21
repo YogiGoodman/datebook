@@ -44,10 +44,10 @@ Adding and editing a card in four taps or fewer: a name and a date are all it ne
 
 **Acceptance scenarios**
 
-1. **Given** the photo in the editor's header, **when** tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x and saved in the app's photos folder.
+1. **Given** the photo in the editor's header, **when** tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x and saved in the app's photos folder. On a birthday or anniversary, a sheet with Choose a photo and Choose an animal comes first ([spec 020](../020-animal-avatars/spec.md), D132).
 2. **Given** the day-before toggle, **when** turned on, **then** the person's `remindDayBefore` is saved and a nudge is booked.
 3. **Given** the colour swatches, **when** one is tapped, **then** the card preview changes colour live.
-4. **Given** a card for one person that has a photo, **when** the photo is tapped, **then** an action sheet offers Choose another photo, Remove photo (destructive) and Cancel; Remove photo shows the initials again, and the photo file is deleted only when the card is saved (D86). Without a photo, a tap opens the picker directly.
+4. **Given** a card for one person that has a photo, **when** the photo is tapped, **then** an action sheet offers Choose another photo, Remove photo (destructive) and Cancel; Remove photo shows the initials again, and the photo file is deleted only when the card is saved (D86). Without a photo, a tap opens the picker directly on "In memory" and Other cards; on a birthday or anniversary the sheet also offers Choose an animal (spec 020, D132).
 
 ## Edge cases
 

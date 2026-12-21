@@ -16,7 +16,7 @@ Yogi adds Sam and Leah's anniversary. He taps the sphere at the top of the edito
 
 **Acceptance scenarios**
 
-1. **Given** an anniversary in the editor with no photo, **when** the sphere is tapped, **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x, saved in the app's photos folder and shown on the editor's card at once (as spec 007 story 5.1).
+1. **Given** an anniversary in the editor with no photo, **when** the sphere is tapped and Choose a photo chosen (spec 020 puts that sheet first, D132), **then** the system photo picker opens; a chosen photo is resized to the sphere's display size at 3x, saved in the app's photos folder and shown on the editor's card at once (as spec 007 story 5.1).
 2. **Given** an anniversary with a photo, **when** the sphere is tapped, **then** the same action sheet as a person's photo offers Choose another photo, Remove photo (destructive) and Cancel; Remove photo shows the initials again (D86).
 3. **Given** a photo chosen, replaced or removed, **when** the editor is cancelled, **then** the card is as it was and any photo picked in this visit is deleted; **when** saved, **then** a replaced or removed photo's file is deleted (D86).
 4. **Given** Sam has his own photo on his birthday card, **when** the anniversary gets a photo, **then** Sam's birthday card still shows his own photo, and the anniversary never shows Sam's photo in place of its own.

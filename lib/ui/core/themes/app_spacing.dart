@@ -51,6 +51,11 @@ abstract final class AppSizes {
   static const int previewColumns = 2;
   static const double previewSphere = 48;
 
+  /// The animal sheet's grid: each face, and the widest a column grows
+  /// (D132).
+  static const double animalFace = 72;
+  static const double animalTile = 96;
+
   /// The people picker's grid: tile width, sphere and tick (D50).
   static const double pickerTile = 96;
   static const double pickerSphere = 64;

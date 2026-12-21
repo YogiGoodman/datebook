@@ -704,6 +704,27 @@
   "@changePhoto": {
     "description": "Opens the system photo picker to replace the person's photo."
   },
+  "choosePicture": "Choose a photo or animal",
+  "@choosePicture": {
+    "description": "The sphere's spoken name on a birthday or anniversary with no photo: opens a sheet with Choose a photo and Choose an animal."
+  },
+  "chooseAnimal": "Choose an animal",
+  "@chooseAnimal": {
+    "description": "In the photo's action sheet: opens the sheet of animal faces."
+  },
+  "animalSheetTitle": "Choose an animal",
+  "@animalSheetTitle": {
+    "description": "Title of the sheet of animal faces a card can use instead of a photo."
+  },
+  "animalFace": "{face, select, couple{Bear and cat} bear{Bear} bunny{Bunny} cat{Cat} puppy{Puppy} panda{Panda} koala{Koala} lion{Lion} monkey{Monkey} hamster{Hamster} frog{Frog} owl{Owl} penguin{Penguin} pig{Pig} mouse{Mouse} tiger{Tiger} raccoon{Raccoon} cow{Cow} chick{Chick} polarBear{Polar bear} octopus{Octopus} other{Animal}}",
+  "@animalFace": {
+    "description": "An animal face's name, read by screen readers on its button in the animal sheet. couple is a bear and a cat together, for an anniversary.",
+    "placeholders": {
+      "face": {
+        "type": "String"
+      }
+    }
+  },
   "photoFailed": "Couldn't add the photo. Try another one.",
   "@photoFailed": {
     "description": "Shown briefly when a picked photo couldn't be saved."
