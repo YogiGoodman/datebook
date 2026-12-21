@@ -1,6 +1,6 @@
 # 020. Animal faces for a card
 
-**Status:** Draft · **Milestone:** v1.1 (owner, 19 December 2026) · **Depends on:** 007, 009, 018
+**Status:** Accepted · **Milestone:** v1, in an update during Android closed testing (owner, 21 December 2026) · **Depends on:** 007, 009, 018
 
 Many people don't have a photo of everyone they keep a date for, and a card with only initials can feel bare. This spec adds a small set of ready-made animal faces, offered next to Choose a photo, so a birthday or anniversary card can have a friendly face in two taps without hunting through the photo library. The faces ship inside the app, so nothing is downloaded and nothing leaves the device (C2). They come from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D set, which is published under the MIT licence; the licence is shown with the app's other open-source licences, and nothing in the app suggests Microsoft made or endorses Datebook. The owner asked for it on 19 December 2026.
 
@@ -88,30 +88,30 @@ Yogi opens Sam and Leah's anniversary. In the animal sheet the first face is a b
 
 ## The set
 
-Single animals, in the order they show. The first twelve are prepared in the project's `fluent-avatars` folder; the last eight are proposed from the same Fluent Emoji 3D set and are confirmed against FR-002 on a preview sheet before this spec is accepted.
+Single animals, in the order they show. The first twelve were prepared for the store screenshots; the last eight come from the same Fluent Emoji 3D set. The owner asked to go ahead with 20 on 21 December 2026. Two of the eight first proposed, Unicorn and Turtle, face sideways in Fluent's art and so fail FR-002; Raccoon and Octopus, both front-facing, take their places.
 
-| # | Face | Prepared |
+| # | Face | Source |
 |---|---|---|
-| 1 | Bear | Yes |
-| 2 | Bunny | Yes |
-| 3 | Cat | Yes |
-| 4 | Puppy | Yes |
-| 5 | Panda | Yes |
-| 6 | Koala | Yes |
-| 7 | Lion | Yes |
-| 8 | Monkey | Yes |
-| 9 | Hamster | Yes |
-| 10 | Frog | Yes |
-| 11 | Owl | Yes |
-| 12 | Penguin | Yes |
-| 13 | Pig | Proposed |
-| 14 | Mouse | Proposed |
-| 15 | Tiger | Proposed |
-| 16 | Unicorn | Proposed |
-| 17 | Cow | Proposed |
-| 18 | Chick | Proposed |
-| 19 | Polar bear | Proposed |
-| 20 | Turtle | Proposed |
+| 1 | Bear | Prepared |
+| 2 | Bunny | Prepared |
+| 3 | Cat | Prepared |
+| 4 | Puppy | Prepared |
+| 5 | Panda | Prepared |
+| 6 | Koala | Prepared |
+| 7 | Lion | Prepared |
+| 8 | Monkey | Prepared |
+| 9 | Hamster | Prepared |
+| 10 | Frog | Prepared |
+| 11 | Owl | Prepared |
+| 12 | Penguin | Prepared |
+| 13 | Pig | Added |
+| 14 | Mouse | Added |
+| 15 | Tiger | Added |
+| 16 | Raccoon | Added |
+| 17 | Cow | Added |
+| 18 | Chick | Added |
+| 19 | Polar bear | Added |
+| 20 | Octopus | Added |
 
 Couple face, for anniversaries only: Bear and cat with a heart (prepared).
 
@@ -122,7 +122,7 @@ Couple face, for anniversaries only: Bear and cat with a heart (prepared).
 ## Success criteria
 
 - **SC-001**: A card gets an animal face in three taps from the editor: the sphere, Choose an animal, the face.
-- **SC-002**: The bundled faces add under 1 MB to the app (a test sums the asset files). A first measurement of the twelve prepared faces as WebP at 588 px came to about 92 KB.
+- **SC-002**: The bundled faces add under 1 MB to the app (a test sums the asset files). The 21 faces as JPEG at 588 px come to about 280 KB.
 - **SC-003**: The licences page shows the Fluent Emoji notice word for word (widget test).
 - **SC-004**: Every face passes the screen checklist: a spoken name, a target of at least the minimum size, and recognisable at the search result sphere's size.
 
@@ -136,13 +136,13 @@ Couple face, for anniversaries only: Bear and cat with a heart (prepared).
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Confirm the eight proposed animals (13 to 20) from a preview sheet, or name replacements.]
+None.
 
 ## Decided
 
 - **Copied in as a photo** (owner, 19 December 2026): a chosen animal becomes an ordinary photo file (FR-003), with no schema or `.datebook` change. An animal therefore travels in an export only when Include photos is on, and the grid doesn't show which animal a card uses.
 
-- **v1.1, not v1** (owner, 19 December 2026): the first release ships without animal faces.
+- **In v1, as an update during Android closed testing** (owner, 21 December 2026). This replaces the owner's choice of v1.1 on 19 December 2026: Google Play asks for two or three updates during closed testing, and this is one.
 - **Birthdays and anniversaries only** (owner, 19 December 2026): "In memory" and Other cards don't offer animals (FR-012).
 
 ## Decisions this spec adds

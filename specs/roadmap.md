@@ -25,8 +25,8 @@ Every v1 spec has its plan and tasks. 016 belongs to M4 next to 011; it was buil
 | | [013 Export](013-export/spec.md) | Take dates out as Datebook, vCard, iCalendar or CSV | Done |
 | **M6 Release** | [015 Release readiness](015-release-readiness/spec.md) | Ship to the App Store and Google Play | In progress; store steps left to the owner |
 | | [017 App icon](017-app-icon/spec.md) | The teal planner icon on every platform, from one SVG source | Done |
+| | [020 Animal faces for a card](020-animal-avatars/spec.md) | Give a birthday or anniversary a friendly animal face instead of a photo | Accepted; ships in a closed-testing update (owner, 21 December 2026) |
 | **v1.1** | [014 Home screen widgets](014-home-widgets/spec.md) | See what's coming without opening the app | Moved to v1.1 |
-| | [020 Animal faces for a card](020-animal-avatars/spec.md) | Give a birthday or anniversary a friendly animal face instead of a photo | Draft; v1.1 (owner, 19 December 2026) |
 
 ## What is deliberately not on the roadmap
 
