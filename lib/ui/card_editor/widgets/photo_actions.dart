@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 enum PhotoAction { photo, animal, remove }
 
 /// The photo's choices: an action sheet on iOS, a bottom sheet elsewhere;
-/// null when cancelled (D86, D132, HIG Action sheets). Choose an animal
+/// null when cancelled (D86, D132, HIG Action sheets). Choose an avatar
 /// shows only when [animals] is true; Remove photo only with [hasPhoto].
 Future<PhotoAction?> choosePhotoAction(
   BuildContext context, {

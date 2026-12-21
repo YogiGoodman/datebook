@@ -70,11 +70,11 @@ xcrun simctl addmedia booted ~/Pictures/any-photo.jpg     # iOS simulator
 
 On the Android emulator, drag a JPEG from Finder onto its window; it lands in Downloads, which the photo picker shows. On a phone, use any photo you have.
 
-1. Edit a birthday for one person. Tap the photo circle (it has a small camera badge). A sheet offers **Choose a photo**, **Choose an animal** and **Cancel** (section 3b). Tap **Choose a photo**: the system photo picker opens. iOS doesn't ask for permission to your library, which is expected.
+1. Edit a birthday for one person. Tap the photo circle (it has a small camera badge). A sheet offers **Choose a photo**, **Choose an avatar** and **Cancel** (section 3b). Tap **Choose a photo**: the system photo picker opens. iOS doesn't ask for permission to your library, which is expected.
 2. Pick a photo. It shows in the circle at once. Tap **Save**.
 3. The photo shows on the card in Coming up, and in the detail when you tap the card.
 4. Edit again, pick a different photo, then **Cancel** and **Discard**. The card still shows the first photo.
-5. Edit again and tap the photo. iOS shows an action sheet with **Remove photo** (red, at the top), **Choose another photo**, **Choose an animal** and **Cancel**; Android shows the same choices in a sheet from the bottom. Tap **Remove photo**: the initials come back. Tap **Save**: the card shows the initials everywhere (D86).
+5. Edit again and tap the photo. iOS shows an action sheet with **Remove photo** (red, at the top), **Choose another photo**, **Choose an avatar** and **Cancel**; Android shows the same choices in a sheet from the bottom. Tap **Remove photo**: the initials come back. Tap **Save**: the card shows the initials everywhere (D86).
 6. On an anniversary, the circle shows both initials and is a button for the couple's own photo (section 3a).
 
 ## 3a. An anniversary's photo (spec 018)
@@ -87,13 +87,13 @@ On the Android emulator, drag a JPEG from Finder onto its window; it lands in Do
 
 ## 3b. Animal faces (spec 020)
 
-1. Add a birthday and tap the photo circle, then **Choose an animal**. A sheet titled "Choose an animal" shows 20 round animal faces: bear first, octopus last, no bear-and-cat pair. Each face is crisp, with its own pastel background, and none looks cross.
+1. Add a birthday and tap the photo circle, then **Choose an avatar**. A sheet titled "Choose an avatar" shows 20 round animal faces: bear first, octopus last, no bear-and-cat pair. Each face is crisp, with its own pastel background, and none looks cross.
 2. Tap the panda: you feel the selection tick, the sheet closes and the card shows the panda. Save: the panda shows on Coming up, in the opened card and in search, and is still clear at search's small size.
-3. Edit again, tap the panda: the sheet offers **Choose another photo**, **Choose an animal**, **Remove photo** and **Cancel**. Choose the koala, then **Cancel** and **Discard**: the card still shows the panda.
-4. On an anniversary, **Choose an animal** shows the bear and cat with a heart first. Choose it and Save; each partner's own card keeps their own picture.
+3. Edit again, tap the panda: the sheet offers **Choose another photo**, **Choose an avatar**, **Remove photo** and **Cancel**. Choose the koala, then **Cancel** and **Discard**: the card still shows the panda.
+4. On an anniversary, **Choose an avatar** shows the bear and cat with a heart first. Choose it and Save; each partner's own card keeps their own picture.
 5. On an "In memory" or Other card, tapping the circle opens the photo picker straight away, with no animals.
-6. Open **Choose an animal** and close it with ✕, then again with a swipe down (and the back gesture on Android): nothing changes.
-7. With VoiceOver or TalkBack, the circle reads "Choose a photo or animal", the sheet's title is read first, and each face reads its animal's name ("Panda", "Bear and cat"). At the largest text size the faces keep their size and the sheet scrolls.
+6. Open **Choose an avatar** and close it with ✕, then again with a swipe down (and the back gesture on Android): nothing changes.
+7. With VoiceOver or TalkBack, the circle reads "Choose a photo or avatar", the sheet's title is read first, and each face reads its animal's name ("Panda", "Bear and cat"). At the largest text size the faces keep their size and the sheet scrolls.
 8. In dark mode, the faces keep their light backgrounds and read as pictures on the card.
 9. **Settings › Open-source licences** lists **Fluent Emoji**; open it: Microsoft's MIT notice, "Copyright (c) Microsoft Corporation.", in full.
 

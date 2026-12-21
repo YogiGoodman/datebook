@@ -704,15 +704,15 @@
   "@changePhoto": {
     "description": "Opens the system photo picker to replace the person's photo."
   },
-  "choosePicture": "Choose a photo or animal",
+  "choosePicture": "Choose a photo or avatar",
   "@choosePicture": {
-    "description": "The sphere's spoken name on a birthday or anniversary with no photo: opens a sheet with Choose a photo and Choose an animal."
+    "description": "The sphere's spoken name on a birthday or anniversary with no photo: opens a sheet with Choose a photo and Choose an avatar."
   },
-  "chooseAnimal": "Choose an animal",
+  "chooseAnimal": "Choose an avatar",
   "@chooseAnimal": {
     "description": "In the photo's action sheet: opens the sheet of animal faces."
   },
-  "animalSheetTitle": "Choose an animal",
+  "animalSheetTitle": "Choose an avatar",
   "@animalSheetTitle": {
     "description": "Title of the sheet of animal faces a card can use instead of a photo."
   },
