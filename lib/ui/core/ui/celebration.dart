@@ -71,7 +71,7 @@ class TodayPill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              KindIcon(kind: kind, color: fill, size: AppSizes.todayPillIcon),
+              KindIcon(kind: kind, size: AppSizes.todayPillIcon),
               const SizedBox(width: AppSizes.todayPillGap),
               Flexible(
                 child: Text(

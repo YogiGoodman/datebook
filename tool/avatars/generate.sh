@@ -63,7 +63,7 @@ done
 # 96 px canvas, about 20pt at 3x and over.
 kinds="assets/kinds"
 mkdir -p "$kinds"
-for kind in "cake birthday_cake_3d" "heart red_heart_3d" "candle candle_3d" "sparkles sparkles_3d"; do
+for kind in "cake birthday_cake_3d" "heart red_heart_3d" "seedling seedling_3d" "sparkles sparkles_3d"; do
   read -r id file <<<"$kind"
   "${im[@]}" "$src/$file.png" -resize 96x96 -strip "$kinds/$id.png"
 done

@@ -109,11 +109,7 @@ class DateCard extends StatelessWidget {
                 )
               : Row(
                   children: [
-                    KindIcon(
-                      kind: card.kind,
-                      color: ink,
-                      size: AppSizes.kindIcon,
-                    ),
+                    KindIcon(kind: card.kind, size: AppSizes.kindIcon),
                     const SizedBox(width: AppSizes.kindIconGap),
                     Flexible(
                       child: Text(

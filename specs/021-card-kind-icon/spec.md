@@ -2,7 +2,7 @@
 
 **Status:** Built; device check left · **Milestone:** v1, in an update during Android closed testing · **Depends on:** 005, 007, 016
 
-People skimming Coming up or All dates can't tell a birthday from an anniversary or an "In memory" day without reading the footer, because two cards can share a colour and the header only says how far away the date is. This spec adds one small bare icon that names the kind: the full-colour cake emoji for a birthday, and a heart, a sprig or a sparkle in the card's ink. It goes where the eye already looks for "when", so nothing new competes for the corner the circle mark owns (D61). The owner asked for it on 21 December 2026 and chose the layout from mockups ([D133](../../docs/reference/ux-decision-log.md#decision-log)).
+People skimming Coming up or All dates can't tell a birthday from an anniversary or an "In memory" day without reading the footer, because two cards can share a colour and the header only says how far away the date is. This spec adds one small bare full-colour emoji that names the kind: a cake, a heart, a seedling or sparkles. It goes where the eye already looks for "when", so nothing new competes for the corner the circle mark owns (D61). The owner asked for it on 21 December 2026 and chose the layout from mockups ([D133](../../docs/reference/ux-decision-log.md#decision-log)).
 
 ## User stories
 
@@ -17,7 +17,7 @@ Swiping through the stack, a person sees at the top left of each card an icon be
 **Acceptance scenarios**
 
 1. **Given** a birthday in 3 days, **when** its card shows, **then** a balloon in the card's ink comes before "In 3 days" in a pill that matches the circle mark's, and the top right shows only the circle mark, if any.
-2. **Given** an anniversary, an "In memory" day and an Other day, **when** each card shows, **then** the icon is a heart, a sprig and a sparkle.
+2. **Given** an anniversary, an "In memory" day and an Other day, **when** each card shows, **then** the icon is a heart, a seedling and sparkles.
 3. **Given** a birthday or anniversary today, **when** its card shows, **then** the Today pill carries the same cake or heart (D131).
 4. **Given** the card editor with a date set, **when** the kind changes, **then** the icon in the header's countdown changes with it.
 
@@ -37,12 +37,11 @@ Scanning the year in All dates (and a circle's list), each row's countdown at th
 ## Edge cases
 
 - A screen reader hears nothing new: the icon is decorative and the spoken sentence already names the kind.
-- Increase Contrast: the icon is already the full ink.
 - The share picture is unchanged.
 
 ## Requirements
 
-- **FR-001**: Every card MUST show its kind's icon: the Fluent cake emoji for a birthday, the others in the card's ink (D133, WCAG 1.4.1).
+- **FR-001**: Every card MUST show its kind's Fluent emoji, each a distinct shape so colour is never the only cue (D133, WCAG 1.4.1).
 - **FR-002**: On a card the icon MUST lead the countdown at the top left, as a bare icon with no pill and no word for the kind; the top right stays the circle's alone (D61, D133).
 - **FR-003**: On the day, the Today pill MUST use the same icon (D131, D133).
 - **FR-004**: In All dates and a circle's list, the plain countdown MUST come after the bare icon (D133).
@@ -50,7 +49,7 @@ Scanning the year in All dates (and a circle's list), each row's countdown at th
 
 ## Success criteria
 
-- **SC-001**: In each kind, light and dark, the icon reads at least 3:1 against the card (it is the ink, at least 9:1).
+- **SC-001**: In each kind, light and dark, the emoji is recognisable at phone size on every card colour.
 - **SC-002**: Nothing clips at 200% text.
 
 ## Out of scope

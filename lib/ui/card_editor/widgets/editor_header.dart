@@ -130,7 +130,7 @@ class EditorHeader extends StatelessWidget {
                 child: Row(
                   children: [
                     if (kind case final kind? when countdown.isNotEmpty) ...[
-                      KindIcon(kind: kind, color: ink, size: AppSizes.kindIcon),
+                      KindIcon(kind: kind, size: AppSizes.kindIcon),
                       const SizedBox(width: AppSizes.kindIconGap),
                     ],
                     Flexible(

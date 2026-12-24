@@ -263,7 +263,7 @@ class _StackCardState extends State<_StackCard> {
       mainAxisSize: MainAxisSize.min,
       spacing: AppSizes.stackKindIconGap,
       children: [
-        KindIcon(kind: card.kind, color: ink, size: AppSizes.stackKindIcon),
+        KindIcon(kind: card.kind, size: AppSizes.stackKindIcon),
         if (stacked) Flexible(child: countdownText) else countdownText,
       ],
     );
