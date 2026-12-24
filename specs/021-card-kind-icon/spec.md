@@ -2,7 +2,7 @@
 
 **Status:** Built; device check left · **Milestone:** v1, in an update during Android closed testing · **Depends on:** 005, 007, 016
 
-People skimming Coming up or All dates can't tell a birthday from an anniversary or an "In memory" day without reading the footer, because two cards can share a colour and the header only says how far away the date is. This spec adds one small bare full-colour emoji that names the kind: a cake, a heart, a seedling or sparkles. It goes where the eye already looks for "when", so nothing new competes for the corner the circle mark owns (D61). The owner asked for it on 21 December 2026 and chose the layout from mockups ([D133](../../docs/reference/ux-decision-log.md#decision-log)).
+People skimming Coming up or All dates can't tell a birthday from an anniversary or an "In memory" day without reading the footer, because two cards can share a colour and the header only says how far away the date is. This spec adds one small bare full-colour emoji that names the kind: a cake, a heart, a green sprout (Fluent's seedling without its soil) or sparkles. It goes where the eye already looks for "when", so nothing new competes for the corner the circle mark owns (D61). The owner asked for it on 21 December 2026 and chose the layout from mockups ([D133](../../docs/reference/ux-decision-log.md#decision-log)).
 
 ## User stories
 
@@ -17,7 +17,7 @@ Swiping through the stack, a person sees at the top left of each card an icon be
 **Acceptance scenarios**
 
 1. **Given** a birthday in 3 days, **when** its card shows, **then** a balloon in the card's ink comes before "In 3 days" in a pill that matches the circle mark's, and the top right shows only the circle mark, if any.
-2. **Given** an anniversary, an "In memory" day and an Other day, **when** each card shows, **then** the icon is a heart, a seedling and sparkles.
+2. **Given** an anniversary, an "In memory" day and an Other day, **when** each card shows, **then** the icon is a heart, a green sprout and sparkles.
 3. **Given** a birthday or anniversary today, **when** its card shows, **then** the Today pill carries the same cake or heart (D131).
 4. **Given** the card editor with a date set, **when** the kind changes, **then** the icon in the header's countdown changes with it.
 

@@ -63,9 +63,17 @@ done
 # 96 px canvas, about 20pt at 3x and over.
 kinds="assets/kinds"
 mkdir -p "$kinds"
-for kind in "cake birthday_cake_3d" "heart red_heart_3d" "seedling seedling_3d" "sparkles sparkles_3d"; do
+for kind in "cake birthday_cake_3d" "heart red_heart_3d" "sparkles sparkles_3d"; do
   read -r id file <<<"$kind"
   "${im[@]}" "$src/$file.png" -resize 96x96 -strip "$kinds/$id.png"
 done
+
+# "In memory": the seedling without its soil, its leaves and stem only,
+# centred on a square as wide as they are (D133). The soil starts 166 px
+# down the 256 px source.
+"${im[@]}" "$src/seedling_3d.png" -crop 256x166+0+0 +repage -trim +repage \
+  -gravity center -background none -extent 236x236 -resize 96x96 -strip \
+  "$kinds/sprout.png"
+rm -f "$kinds/seedling.png"
 
 du -ch "$out"/*.jpg | tail -1
