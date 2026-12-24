@@ -1,7 +1,7 @@
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The glyph that says what kind of date a card is, at a glance: a balloon
+/// The glyph that says what kind of date a card is, at a glance: a cake
 /// for a birthday, a heart for an anniversary, a sprig for "In memory" and
 /// a sparkle for any other day (D133). Decorative: the card's words and its
 /// spoken sentence already name the kind.
@@ -44,25 +44,24 @@ class KindIconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     switch (kind) {
       case OccasionKind.birthday:
+        // A two-tier cake with one candle and its flame.
         canvas
-          ..drawOval(
-            Rect.fromCenter(center: const Offset(12, 9), width: 14, height: 15),
+          ..drawRRect(
+            RRect.fromLTRBR(3, 14, 21, 21.5, const Radius.circular(1.6)),
             fill,
           )
+          ..drawRRect(
+            RRect.fromLTRBR(5.5, 9, 18.5, 13, const Radius.circular(1.3)),
+            fill,
+          )
+          ..drawRect(const Rect.fromLTRB(10.8, 5.2, 13.2, 8.4), fill)
           ..drawPath(
             Path()
-              ..moveTo(10.6, 17.2)
-              ..lineTo(13.4, 17.2)
-              ..lineTo(12.6, 18.8)
-              ..lineTo(11.4, 18.8)
+              ..moveTo(12, 0.4)
+              ..quadraticBezierTo(15, 3, 12, 4.6)
+              ..quadraticBezierTo(9, 3, 12, 0.4)
               ..close(),
             fill,
-          )
-          ..drawPath(
-            Path()
-              ..moveTo(12, 19)
-              ..quadraticBezierTo(10.8, 20.6, 12.4, 22.4),
-            line,
           );
       case OccasionKind.anniversary:
         canvas.drawPath(

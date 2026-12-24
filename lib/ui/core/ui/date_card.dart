@@ -7,11 +7,11 @@ import 'package:datebook/ui/core/ui/card_surface.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
 import 'package:datebook/ui/core/ui/celebration.dart';
 import 'package:datebook/ui/core/ui/circle_mark.dart';
-import 'package:datebook/ui/core/ui/countdown_pill.dart';
 import 'package:datebook/ui/core/ui/date_tile.dart';
 import 'package:datebook/ui/core/ui/day_actions.dart';
 import 'package:datebook/ui/core/ui/face_sphere.dart';
 import 'package:datebook/ui/core/ui/fitted_name.dart';
+import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:datebook/ui/core/ui/name_room.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,18 +107,22 @@ class DateCard extends StatelessWidget {
                     replays: !sideBySide,
                   ),
                 )
-              : Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CountdownPill(
-                    label: words.countdown(card.daysAway),
-                    kind: card.kind,
-                    ink: ink,
-                    style: AppText.of(context).cardDetail,
-                    iconSize: AppSizes.kindIcon,
-                    gap: AppSizes.kindIconGap,
-                    padding: AppSizes.cardPillPadding,
-                    wraps: true,
-                  ),
+              : Row(
+                  children: [
+                    KindIcon(
+                      kind: card.kind,
+                      color: ink,
+                      size: AppSizes.kindIcon,
+                    ),
+                    const SizedBox(width: AppSizes.kindIconGap),
+                    Flexible(
+                      child: Text(
+                        words.countdown(card.daysAway),
+                        style: AppText.of(context).cardDetail
+                            .copyWith(color: ink),
+                      ),
+                    ),
+                  ],
                 ),
         ),
         if (circleLabel != null)

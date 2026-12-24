@@ -3,7 +3,6 @@ import 'package:datebook/domain/models/card_color.dart';
 import 'package:datebook/domain/models/occasion.dart';
 import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:datebook/ui/core/ui/card_view.dart';
-import 'package:datebook/ui/core/ui/countdown_pill.dart';
 import 'package:datebook/ui/core/ui/date_stack.dart';
 import 'package:datebook/ui/core/ui/kind_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,12 +63,12 @@ void main() {
     expect(unclippedShadows(tester), cards.length);
   });
 
-  testWidgets('D133 every countdown pill in a list shares the widest '
-      "one's width, and carries the card's kind icon", (tester) async {
+  testWidgets("D133 each row's countdown follows its kind icon, bare", (
+    tester,
+  ) async {
     final cards = [
       teal('a', 'Aditi', 3),
       teal('b', 'Yo', 9).copyWith(kind: OccasionKind.anniversary),
-      teal('c', 'Sam', 1).copyWith(daysAway: 358),
     ];
     await pumpComponent(
       tester,
@@ -82,19 +81,26 @@ void main() {
       ),
     );
 
-    final pills = find.byType(CountdownPill);
-    expect(pills, findsNWidgets(cards.length));
-    final widths = {
-      for (final pill in pills.evaluate())
-        tester.getSize(find.byWidget(pill.widget)).width,
-    };
-    expect(widths, hasLength(1));
+    final icons = find.byType(KindIcon);
     expect(
-      [
-        for (final icon in find.byType(KindIcon).evaluate())
-          (icon.widget as KindIcon).kind,
-      ],
-      [OccasionKind.birthday, OccasionKind.anniversary, OccasionKind.birthday],
+      [for (final e in icons.evaluate()) (e.widget as KindIcon).kind],
+      [OccasionKind.birthday, OccasionKind.anniversary],
+    );
+    expect(
+      tester.getCenter(icons.first).dx,
+      lessThan(tester.getCenter(find.text('In 3 days')).dx),
+    );
+    expect(
+      find.ancestor(of: icons.first, matching: find.byType(DecoratedBox)),
+      findsNWidgets(
+        find
+            .ancestor(
+              of: find.text('Aditi'),
+              matching: find.byType(DecoratedBox),
+            )
+            .evaluate()
+            .length,
+      ),
     );
   });
 }

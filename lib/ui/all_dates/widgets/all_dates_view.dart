@@ -49,8 +49,6 @@ class _AllDatesListState extends State<AllDatesList> {
     final words = CardWords.of(context);
     final theme = Theme.of(context);
     final firstYear = sections.isEmpty ? 0 : sections.first.month.year;
-    // Every month's countdown pills share one width (D133).
-    final everyCard = [for (final section in sections) ...section.cards];
     return ListView.builder(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.m,
@@ -102,7 +100,6 @@ class _AllDatesListState extends State<AllDatesList> {
                       : DateStack.firstOpen(cards);
                   return DateStack(
                     cards: cards,
-                    pillsFrom: everyCard,
                     open: open,
                     onTap: (card) =>
                         setState(() => _open[month] = card.occasionId),

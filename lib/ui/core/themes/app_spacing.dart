@@ -141,21 +141,12 @@ abstract final class AppSizes {
   /// show a photo uncropped, drawn at 1080 by 1350 pixels (D124).
   static const double shareWidth = 360;
 
-  /// The kind icon before a card's countdown, and inside the countdown
-  /// pill of a stack's card (D133).
+  /// The kind icon before the countdown on a card and on a stack's card
+  /// (D133).
   static const double kindIcon = 16;
   static const double kindIconGap = 6;
-
-  /// A card's countdown pill, padded as the circle mark beside it (D133).
-  static const cardPillPadding = EdgeInsets.symmetric(
-    horizontal: AppSpacing.s,
-    vertical: AppSpacing.xs,
-  );
   static const double stackKindIcon = 14;
-  static const double stackPillStart = 8;
-  static const double stackPillEnd = 10;
-  static const double stackPillVertical = 4;
-  static const double stackPillGap = 5;
+  static const double stackKindIconGap = 5;
 
   /// The border of a birthday or anniversary card on the day itself (D127).
   static const double todayEdge = 2;
