@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the animal faces in assets/avatars/ from the unmodified Fluent Emoji
+# Builds the animal faces in assets/avatars/ and the kind icons in
+# assets/kinds/ from the unmodified Fluent Emoji
 # 3D images in tool/avatars/fluent/ (spec 020, FR-008).
 # Usage: tool/avatars/generate.sh     Needs ImageMagick: brew install imagemagick
 #
@@ -57,5 +58,14 @@ done
   \( "$src/bear_3d.png" -resize 480x480 \) -geometry +70+380 -composite \
   \( "$src/cat_face_3d.png" -resize 480x480 \) -geometry +474+380 -composite \
   -resize "${size}x${size}" -strip -quality "$quality" "$out/couple.jpg"
+
+# The kind icons beside a card's countdown (D133): each emoji on a clear
+# 96 px canvas, about 20pt at 3x and over.
+kinds="assets/kinds"
+mkdir -p "$kinds"
+for kind in "cake birthday_cake_3d" "heart red_heart_3d" "candle candle_3d" "sparkles sparkles_3d"; do
+  read -r id file <<<"$kind"
+  "${im[@]}" "$src/$file.png" -resize 96x96 -strip "$kinds/$id.png"
+done
 
 du -ch "$out"/*.jpg | tail -1

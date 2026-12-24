@@ -1,9 +1,14 @@
 import 'package:datebook/domain/models/occasion.dart';
+import 'package:datebook/ui/core/themes/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The glyph that says what kind of date a card is, at a glance: a cake
-/// for a birthday, a heart for an anniversary, a sprig for "In memory" and
-/// a sparkle for any other day (D133). Decorative: the card's words and its
+/// Kinds drawn as a full-colour Fluent emoji rather than a glyph in the
+/// card's ink (D133).
+const kindEmoji = {OccasionKind.birthday: 'assets/kinds/cake.png'};
+
+/// The icon that says what kind of date a card is, at a glance: the cake
+/// emoji for a birthday, and a heart for an anniversary, a sprig for "In
+/// memory" and a sparkle for any other day in the card's ink (D133). Decorative: the card's words and its
 /// spoken sentence already name the kind.
 class KindIcon extends StatelessWidget {
   const KindIcon({
@@ -19,10 +24,19 @@ class KindIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: Size.square(size),
-      painter: KindIconPainter(kind: kind, color: color),
-    ),
+    child: switch (kindEmoji[kind]) {
+      // An emoji reads smaller than a solid glyph, so it is drawn larger.
+      final asset? => Image.asset(
+        asset,
+        width: size * AppSizes.kindEmojiScale,
+        height: size * AppSizes.kindEmojiScale,
+        filterQuality: FilterQuality.medium,
+      ),
+      null => CustomPaint(
+        size: Size.square(size),
+        painter: KindIconPainter(kind: kind, color: color),
+      ),
+    },
   );
 }
 

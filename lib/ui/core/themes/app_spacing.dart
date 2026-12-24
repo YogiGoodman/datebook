@@ -147,6 +147,7 @@ abstract final class AppSizes {
   static const double kindIconGap = 6;
   static const double stackKindIcon = 14;
   static const double stackKindIconGap = 5;
+  static const double kindEmojiScale = 1.25;
 
   /// The border of a birthday or anniversary card on the day itself (D127).
   static const double todayEdge = 2;
