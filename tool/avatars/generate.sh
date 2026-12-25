@@ -59,21 +59,24 @@ done
   \( "$src/cat_face_3d.png" -resize 480x480 \) -geometry +474+380 -composite \
   -resize "${size}x${size}" -strip -quality "$quality" "$out/couple.jpg"
 
-# The kind icons beside a card's countdown (D133): each emoji on a clear
-# 96 px canvas, about 20pt at 3x and over.
+# The kind icons beside a card's countdown (D133). Each emoji is trimmed to
+# what it draws and centred on a clear square as wide or tall as that, so
+# every icon's middle lines up with the text beside it; then 96 px, about
+# 20pt at 3x and over. The seedling loses its soil, which starts 166 px
+# down its 256 px source, to leave a green sprout.
 kinds="assets/kinds"
 mkdir -p "$kinds"
-for kind in "cake birthday_cake_3d" "heart red_heart_3d" "sparkles sparkles_3d"; do
-  read -r id file <<<"$kind"
-  "${im[@]}" "$src/$file.png" -resize 96x96 -strip "$kinds/$id.png"
+rm -f "$kinds"/*.png
+for kind in "cake birthday_cake_3d 256" "heart red_heart_3d 256" \
+  "sparkles sparkles_3d 256" "sprout seedling_3d 166"; do
+  read -r id file keep <<<"$kind"
+  trimmed=$("${im[@]}" "$src/$file.png" -crop "256x${keep}+0+0" +repage \
+    -trim -format "%w %h" info:)
+  read -r w h <<<"$trimmed"
+  side=$((w > h ? w : h))
+  "${im[@]}" "$src/$file.png" -crop "256x${keep}+0+0" +repage -trim +repage \
+    -gravity center -background none -extent "${side}x${side}" \
+    -resize 96x96 -strip "$kinds/$id.png"
 done
-
-# "In memory": the seedling without its soil, its leaves and stem only,
-# centred on a square as wide as they are (D133). The soil starts 166 px
-# down the 256 px source.
-"${im[@]}" "$src/seedling_3d.png" -crop 256x166+0+0 +repage -trim +repage \
-  -gravity center -background none -extent 236x236 -resize 96x96 -strip \
-  "$kinds/sprout.png"
-rm -f "$kinds/seedling.png"
 
 du -ch "$out"/*.jpg | tail -1
